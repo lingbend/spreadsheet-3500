@@ -50,6 +50,13 @@ public class Formula
     /// </summary>
     private const string VariableRegExPattern = @"[a-zA-Z]+\d+";
 
+    private List<string> _cleanOrderedTokens = [];
+    private HashSet<string> _cleanVariables = [];
+    
+    private string _canonicalStringRepr = string.Empty;
+    
+    private List<Delegate> _syntaxRules = [];
+
     /// <summary>
     ///   Initializes a new instance of the <see cref="Formula"/> class.
     ///   <para>
