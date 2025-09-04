@@ -104,8 +104,12 @@ public class Formula
     /// <returns> the set of variables (string names) representing the variables referenced by the formula. </returns>
     public ISet<string> GetVariables( )
     {
-        // 
-        // FIXME: implement your code here
+        // check if the private variable list var is populated
+        // if it is return it
+        // else:
+        // for all tokens in private token list check if they are a variable
+        // if variable add to a hashset
+        // return hashset
         return new HashSet<string>();
     }
 
