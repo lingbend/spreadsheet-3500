@@ -81,6 +81,7 @@ public class Formula
     {
         // Get tokens
         // Normalize tokens and store in private var ordered list
+        // Concat(ienumerable) the strings from var token list and store in private var
         // Get rules and store in list (each rule should take a list of tokens)
         // for each rule in list call func with list and store result in list
         // if failures not empty return exception with strings from rules
@@ -104,7 +105,7 @@ public class Formula
     /// <returns> the set of variables (string names) representing the variables referenced by the formula. </returns>
     public ISet<string> GetVariables( )
     {
-        // check if the private variable list var is populated
+        // check if the private variable hashset var is populated
         // if it is return it
         // else:
         // for all tokens in private token list check if they are a variable
@@ -148,7 +149,7 @@ public class Formula
     /// </returns>
     public override string ToString( )
     {
-        // FIXME: add your code here.
+        // return private variable of string
         return string.Empty;
     }
 
