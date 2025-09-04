@@ -79,7 +79,11 @@ public class Formula
     /// <param name="formula"> The string representation of the formula to be created.</param>
     public Formula( string formula )
     {
-        // FIXME: implement your code here
+        // Get tokens
+        // Normalize tokens and store in private var ordered list
+        // Get rules and store in list (each rule should take a list of tokens)
+        // for each rule in list call func with list and store result in list
+        // if failures not empty return exception with strings from rules
     }
 
     /// <summary>
@@ -100,6 +104,7 @@ public class Formula
     /// <returns> the set of variables (string names) representing the variables referenced by the formula. </returns>
     public ISet<string> GetVariables( )
     {
+        // 
         // FIXME: implement your code here
         return new HashSet<string>();
     }
