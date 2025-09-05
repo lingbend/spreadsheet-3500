@@ -92,13 +92,12 @@ public class Formula
         _cleanOrderedTokens = NormalizeTokens(tokens);
         _canonicalStringRepr = string.Concat(_cleanOrderedTokens);
         _syntaxRules = SyntaxRules.Get();
-        
-        // Get tokens
-        // Normalize tokens and store in private var ordered list
-        // Concat(ienumerable) the strings from var token list and store in private var
-        // Get rules and store in list (each rule should take a list of tokens)
-        // for each rule in list call func with list and store result in list
-        // if failures not empty return exception with strings from rules
+        List<string> ruleResults = CheckSyntaxRules();
+        if (ruleResults.Count >= 1)
+        {
+            string message = string.Join(" ", ruleResults);
+            throw new FormulaFormatException(message);
+        }
     }
 
     private List<string> NormalizeTokens(List<string> oldTokens)
@@ -112,11 +111,11 @@ public class Formula
         return newTokens;
     }
 
-    private List<string> CheckSyntaxRules(List<SyntaxRules._syntaxRule> rules)
+    private List<string> CheckSyntaxRules()
     {
         List<string> results = [];
 
-        foreach (SyntaxRules._syntaxRule rule in rules)
+        foreach (SyntaxRules._syntaxRule rule in _syntaxRules)
         {
             string returnedMessage = rule(_cleanOrderedTokens);
             if (returnedMessage != string.Empty)
