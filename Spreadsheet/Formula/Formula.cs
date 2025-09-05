@@ -200,8 +200,7 @@ public class Formula
     /// </returns>
     public override string ToString( )
     {
-        // return private variable of string
-        return string.Empty;
+        return _canonicalStringRepr;
     }
 
     /// <summary>
