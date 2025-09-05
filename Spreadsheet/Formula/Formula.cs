@@ -89,6 +89,8 @@ public class Formula
     public Formula( string formula )
     {
         List<string> tokens = GetTokens(formula);
+        _cleanOrderedTokens = NormalizeTokens(tokens);
+        _canonicalStringRepr = string.Concat(_cleanOrderedTokens);
         
         // Get tokens
         // Normalize tokens and store in private var ordered list
@@ -260,4 +262,17 @@ public class FormulaFormatException : Exception
     {
         // All this does is call the base constructor. No extra code needed.
     }
+}
+
+static class SyntaxRules
+{
+    private const List<Delegate> _ruleTestIndex = [];
+
+    static List<Delegate> Get()
+    {
+        return _ruleTestIndex;
+    }
+    
+    // List rules tests here should be of the form List<string> >>> boolean
+
 }
