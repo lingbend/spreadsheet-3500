@@ -52,8 +52,8 @@ public class Formula
     /// </summary>
     private const string VariableRegExPattern = @"[a-zA-Z]+\d+";
 
-    private List<string> _cleanOrderedTokens = [];
-    private HashSet<string> _cleanVariables = [];
+    private List<string> _cleanOrderedTokens = new List<string>();
+    private HashSet<string> _cleanVariables = new HashSet<string>();
     
     private string _canonicalStringRepr = string.Empty;
 
@@ -145,13 +145,24 @@ public class Formula
     /// <returns> the set of variables (string names) representing the variables referenced by the formula. </returns>
     public ISet<string> GetVariables( )
     {
-        // check if the private variable hashset var is populated
-        // if it is return it
-        // else:
-        // for all tokens in private token list check if they are a variable
-        // if variable add to a hashset
-        // return hashset
-        return new HashSet<string>();
+        if (_cleanVariables.Count >= 1)
+        {
+            return _cleanVariables;
+        }
+
+        HashSet<string> cleanVariables = new HashSet<string>();
+
+        foreach (string token in _cleanOrderedTokens)
+        {
+            if (IsVar(token))
+            {
+                cleanVariables.Add(token);
+            }
+        }
+
+        _cleanVariables = cleanVariables;
+        
+        return _cleanVariables;
     }
 
     /// <summary>
