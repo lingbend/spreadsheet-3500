@@ -56,8 +56,8 @@ public class Formula
     private HashSet<string> _cleanVariables = [];
     
     private string _canonicalStringRepr = string.Empty;
-    
-    private List<Delegate> _syntaxRules = [];
+
+    private List<SyntaxRules._syntaxRule> _syntaxRules = [];
 
     /// <summary>
     ///   Initializes a new instance of the <see cref="Formula"/> class.
@@ -91,6 +91,7 @@ public class Formula
         List<string> tokens = GetTokens(formula);
         _cleanOrderedTokens = NormalizeTokens(tokens);
         _canonicalStringRepr = string.Concat(_cleanOrderedTokens);
+        _syntaxRules = SyntaxRules.Get();
         
         // Get tokens
         // Normalize tokens and store in private var ordered list
@@ -109,6 +110,22 @@ public class Formula
         }
         
         return newTokens;
+    }
+
+    private List<string> CheckSyntaxRules(List<SyntaxRules._syntaxRule> rules)
+    {
+        List<string> results = [];
+
+        foreach (SyntaxRules._syntaxRule rule in rules)
+        {
+            string returnedMessage = rule(_cleanOrderedTokens);
+            if (returnedMessage != string.Empty)
+            {
+                results.Add(returnedMessage);
+            }
+        }
+
+        return results;
     }
 
     /// <summary>
@@ -266,9 +283,11 @@ public class FormulaFormatException : Exception
 
 static class SyntaxRules
 {
-    private const List<Delegate> _ruleTestIndex = [];
+    public delegate string _syntaxRule(List<string> tokens);
+    private const List<_syntaxRule> _ruleTestIndex = [];
+    
 
-    static List<Delegate> Get()
+    public static List<_syntaxRule> Get()
     {
         return _ruleTestIndex;
     }
