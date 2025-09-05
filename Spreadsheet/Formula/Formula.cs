@@ -11,6 +11,8 @@
 //   </para>
 // </summary>
 
+using System.Security.Cryptography;
+
 namespace Formula;
 
 using System.Text.RegularExpressions;
@@ -86,12 +88,25 @@ public class Formula
     /// <param name="formula"> The string representation of the formula to be created.</param>
     public Formula( string formula )
     {
+        List<string> tokens = GetTokens(formula);
+        
         // Get tokens
         // Normalize tokens and store in private var ordered list
         // Concat(ienumerable) the strings from var token list and store in private var
         // Get rules and store in list (each rule should take a list of tokens)
         // for each rule in list call func with list and store result in list
         // if failures not empty return exception with strings from rules
+    }
+
+    private List<string> NormalizeTokens(List<string> oldTokens)
+    {
+        List<string> newTokens = [];
+        foreach (string token in oldTokens)
+        {
+            newTokens.Add(token.ToUpper());
+        }
+        
+        return newTokens;
     }
 
     /// <summary>
