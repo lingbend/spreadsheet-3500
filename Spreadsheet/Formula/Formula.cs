@@ -6,8 +6,7 @@
 //     with any other required information.
 //   </para>
 //   <para>
-//     You should remove/add/adjust comments in your file as appropriate
-//     to represent your work and any changes you make.
+//     This code was fleshed out by Benjamin Lingwall.
 //   </para>
 // </summary>
 
@@ -28,17 +27,35 @@ using System.Text.RegularExpressions;
 ///     and "x 23" consists of a variable "x" and a number "23".  Otherwise, spaces are to be removed.
 ///   </para>
 ///   <para>
-///     For Assignment Two, you are to implement the following functionality:
+///     This class contains the following functionality:
 ///   </para>
 ///   <list type="bullet">
 ///     <item>
-///        Formula Constructor which checks the syntax of a formula.
+///        Formula Constructor which checks the syntax of a formula, using the subclasses Token and SyntaxRules.
 ///     </item>
 ///     <item>
 ///        Get Variables
 ///     </item>
 ///     <item>
 ///        ToString
+///     </item>
+///     <item>
+///         GetTokenObjects
+///     </item>
+///     <item>
+///         NormalizeTokens
+///     </item>
+///     <item>
+///         CheckSyntaxRules
+///     </item>
+///     <item>
+///         GetTokenStrings
+///     </item>
+///     <item>
+///         Class Token
+///     </item>
+///     <item>
+///         Class SyntaxRules
 ///     </item>
 ///   </list>
 /// </summary>
@@ -50,12 +67,35 @@ public class Formula
     /// </summary>
     private const string VariableRegExPattern = @"[a-zA-Z]+\d+";
 
+    /// <summary>
+    ///   This variable stores each token from the formula as strings in their original order.
+    /// </summary>
     private readonly List<string> _cleanOrderedStringTokens;
-    private HashSet<string> _cleanVariables = new HashSet<string>();
+    
+    /// <summary>
+    ///   This variable stores each token from the formula as Token class objects in the order they were
+    ///   in the original string.
+    /// </summary>
     private readonly List<Token> _cleanOrderedObjTokens;
     
+    /// <summary>
+    ///   This variable stores canonical variables as strings so the GetVariables method only needs to build
+    ///   it once.
+    /// </summary>
+    private HashSet<string> _cleanVariables = new HashSet<string>();
+
+        
+    /// <summary>
+    ///   This variable stores the canonical string form of the Formula, such that it can be used to reconstruct it,
+    ///   has no spaces, and has all letters capitalized.
+    /// </summary>
     private readonly string _canonicalStringRepr;
 
+        
+    /// <summary>
+    ///   This variable stores a list of rule methods (delegates) that take in list of Token objects and return an
+    ///   empty string if the rule passes and an error message string if it fails.
+    /// </summary>
     private readonly List<SyntaxRules.SyntaxRule> _syntaxRules;
 
     /// <summary>
@@ -81,6 +121,9 @@ public class Formula
     ///     </item>
     ///     <item>
     ///        Invalid Following Rule, e.g., "2x+5"
+    ///     </item>
+    ///     <item>
+    ///         IsVar
     ///     </item>
     ///   </list>
     /// </summary>
