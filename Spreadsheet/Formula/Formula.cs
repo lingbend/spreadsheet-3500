@@ -40,6 +40,9 @@ using System.Text.RegularExpressions;
 ///        ToString
 ///     </item>
 ///     <item>
+///         IsVar
+///     </item>
+///     <item>
 ///         GetTokenObjects
 ///     </item>
 ///     <item>
@@ -73,7 +76,7 @@ public class Formula
     private readonly List<string> _cleanOrderedStringTokens;
     
     /// <summary>
-    ///   This variable stores each token from the formula as Token class objects in the order they were
+    ///   This variable stores each token from the formula as <see cref="Token"/> class objects in the order they were
     ///   in the original string.
     /// </summary>
     private readonly List<Token> _cleanOrderedObjTokens;
@@ -86,25 +89,18 @@ public class Formula
 
         
     /// <summary>
-    ///   This variable stores the canonical string form of the Formula, such that it can be used to reconstruct it,
-    ///   has no spaces, and has all letters capitalized.
+    ///   This variable stores the canonical string form of the <see cref="Formula"/>, such that it can be used
+    ///   to reconstruct it, has no spaces, and has all letters capitalized.
     /// </summary>
     private readonly string _canonicalStringRepr;
-
-        
-    /// <summary>
-    ///   This variable stores a list of rule methods (delegates) that take in list of Token objects and return an
-    ///   empty string if the rule passes and an error message string if it fails.
-    /// </summary>
-    private readonly List<SyntaxRules.SyntaxRule> _syntaxRules;
 
     /// <summary>
     ///   Initializes a new instance of the <see cref="Formula"/> class.
     ///   <para>
     ///     Creates a Formula from a string that consists of an infix expression written as
     ///     described in the class comment.  If the expression is syntactically incorrect,
-    ///     throws a FormulaFormatException with an explanatory Message.  See the assignment
-    ///     specifications for the syntax rules you are to implement.
+    ///     throws a FormulaFormatException with an explanatory Message.  See <see cref="SyntaxRules"/>
+    ///     for the specific syntax rules.
     ///   </para>
     ///   <para>
     ///     Non-Exhaustive Example Errors:
@@ -122,9 +118,6 @@ public class Formula
     ///     <item>
     ///        Invalid Following Rule, e.g., "2x+5"
     ///     </item>
-    ///     <item>
-    ///         IsVar
-    ///     </item>
     ///   </list>
     /// </summary>
     /// <param name="formula"> The string representation of the formula to be created.</param>
@@ -134,8 +127,13 @@ public class Formula
         _cleanOrderedStringTokens = NormalizeTokens(tokens);
         _cleanOrderedObjTokens = GetTokenObjects(_cleanOrderedStringTokens);
         _canonicalStringRepr = string.Concat(_cleanOrderedStringTokens);
-        _syntaxRules = SyntaxRules.Get();
-        List<string> ruleResults = CheckSyntaxRules();
+        
+        // Gets a list of rule checking delegate methods of the form: List<Token> >>> string.Empty or string (if error) 
+        List<SyntaxRules.SyntaxRule> syntaxRules = SyntaxRules.Get();
+        
+        // Makes a list of error strings (if any) triggered by checking the tokens with the rule methods
+        List<string> ruleResults = CheckSyntaxRules(_cleanOrderedObjTokens, syntaxRules);
+        
         if (ruleResults.Count >= 1)
         {
             string message = string.Join(" ", ruleResults);
@@ -166,13 +164,13 @@ public class Formula
         return newTokens;
     }
 
-    private List<string> CheckSyntaxRules()
+    private List<string> CheckSyntaxRules(List<Token> orderedObjTokens, List<SyntaxRules.SyntaxRule> syntaxRules)
     {
         List<string> results = [];
 
-        foreach (SyntaxRules.SyntaxRule rule in _syntaxRules)
+        foreach (SyntaxRules.SyntaxRule rule in syntaxRules)
         {
-            string returnedMessage = rule(_cleanOrderedObjTokens);
+            string returnedMessage = rule(orderedObjTokens);
             if (returnedMessage != string.Empty)
             {
                 results.Add(returnedMessage);
