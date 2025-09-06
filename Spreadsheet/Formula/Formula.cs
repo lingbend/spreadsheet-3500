@@ -129,7 +129,7 @@ public class Formula
 
         foreach (SyntaxRules._syntaxRule rule in _syntaxRules)
         {
-            string returnedMessage = rule(_cleanOrderedStringTokens);
+            string returnedMessage = rule(_cleanOrderedObjTokens);
             if (returnedMessage != string.Empty)
             {
                 results.Add(returnedMessage);
@@ -340,9 +340,8 @@ public class Formula
 
 static class SyntaxRules
 {
-    public delegate string _syntaxRule(List<string> tokens);
-    private const List<_syntaxRule> _ruleTestIndex = [];
-    
+    public delegate string _syntaxRule(List<Formula.Token> tokens);
+    private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule];
 
     public static List<_syntaxRule> Get()
     {
@@ -350,6 +349,19 @@ static class SyntaxRules
     }
     
     // List rules tests here should be of the form List<string> >>> string / string.Empty
+
+    private static string OneTokenRule(List<Formula.Token> tokens)
+    {
+        foreach (Formula.Token token in tokens)
+        {
+            if (token.contents.Length == 0)
+            {
+                return "There must be at least one token.";
+            }
+        }
+
+        return string.Empty;
+    }
     
     
 }
