@@ -268,6 +268,57 @@ public class Formula
 
         return results;
     }
+    public class Token
+    {
+        public enum Type
+        {
+            openParen,
+            closeParen,
+            operate,
+            variable,
+            number,
+            invalid
+        }
+    
+        private Type _type;
+        private string _contents = String.Empty;
+        
+        public Token(string contents)
+        {
+            _contents = contents;
+            _type = GetTokenType();
+        }
+
+        private Type GetTokenType()
+        {
+            if (_contents.Length == 0)
+            {
+                return Type.invalid;
+            }
+            if (_contents == "(")
+            {
+                return Type.openParen;
+            }
+            if (_contents == ")")
+            {
+                return Type.closeParen;
+            }
+            if ("+-/*".Contains(_contents) && _contents.Length == 1)
+            {
+                return Type.operate;
+            }
+            if (IsVar(_contents))
+            {
+                return Type.variable;
+            }
+            if (float.TryParse(_contents, out _))
+            {
+                return Type.number;
+            }
+            return Type.invalid;
+        }
+
+    }
 }
 
 
@@ -301,6 +352,10 @@ static class SyntaxRules
         return _ruleTestIndex;
     }
     
-    // List rules tests here should be of the form List<string> >>> boolean
+    // List rules tests here should be of the form List<string> >>> string / string.Empty
+    
+    
+    
+    
 
 }
