@@ -481,8 +481,8 @@ static class SyntaxRules
             secondIndex++;
 
             if ((firstToken.type == Formula.Token.Type.openParen || firstToken.type == Formula.Token.Type.operate)
-                && (firstToken.type != Formula.Token.Type.openParen && firstToken.type != Formula.Token.Type.number
-                                                                    && firstToken.type != Formula.Token.Type.variable))
+                && (secondToken.type != Formula.Token.Type.openParen && secondToken.type != Formula.Token.Type.number
+                                                                     && secondToken.type != Formula.Token.Type.variable))
             {
                 return "The wrong character: " + secondToken.contents +
                     ", following a " + firstToken.contents + " was detected at index " + (secondIndex - 1);
