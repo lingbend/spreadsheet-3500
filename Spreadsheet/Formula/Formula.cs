@@ -103,6 +103,10 @@ public class Formula
     ///     for the specific syntax rules.
     ///   </para>
     ///   <para>
+    ///     Also normalizes tokens and stores as string and <see cref="Token"/> class objects,
+    ///     as well as a canonical string representation.
+    ///   </para>
+    ///   <para>
     ///     Non-Exhaustive Example Errors:
     ///   </para>
     ///   <list type="bullet">
