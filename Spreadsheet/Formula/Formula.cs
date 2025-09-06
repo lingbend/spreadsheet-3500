@@ -342,7 +342,7 @@ static class SyntaxRules
 {
     public delegate string _syntaxRule(List<Formula.Token> tokens);
     private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule,
-        ClosingParenRule, BalancedParenRule, FirstTokenRule, LastTokenRule];
+        ClosingParenRule, BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisFollowingRule];
 
     public static List<_syntaxRule> Get()
     {
@@ -465,6 +465,30 @@ static class SyntaxRules
                                                        && tokenType != Formula.Token.Type.variable)
         {
             return "The token " + lastToken.contents + " is the incorrect type for a last token.";
+        }
+
+        return string.Empty;
+    }
+
+    private static string ParenthesisFollowingRule(List<Formula.Token> tokens)
+    {
+        Formula.Token firstToken = tokens[0];
+        Formula.Token secondToken = tokens[1];
+        int secondIndex = 1;
+
+        while (secondIndex < tokens.Count)
+        {
+            if (firstToken.type == Formula.Token.Type.openParen && (firstToken.type != Formula.Token.Type.openParen
+                                                                    && firstToken.type != Formula.Token.Type.number
+                                                                    && firstToken.type != Formula.Token.Type.variable))
+            {
+                return "The wrong character: " + secondToken.contents +
+                    ", following an opening parentheses was detected at index" + (secondIndex - 1);
+            }
+            
+            secondIndex++;
+            firstToken = tokens[secondIndex - 1];
+            secondToken = tokens[secondIndex];
         }
 
         return string.Empty;
