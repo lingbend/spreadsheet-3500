@@ -338,6 +338,21 @@ public class Formula
     }
 }
 
+static class SyntaxRules
+{
+    public delegate string _syntaxRule(List<string> tokens);
+    private const List<_syntaxRule> _ruleTestIndex = [];
+    
+
+    public static List<_syntaxRule> Get()
+    {
+        return _ruleTestIndex;
+    }
+    
+    // List rules tests here should be of the form List<string> >>> string / string.Empty
+    
+    
+}
 
 /// <summary>
 ///   Used to report syntax errors in the argument to the Formula constructor.
@@ -356,20 +371,4 @@ public class FormulaFormatException : Exception
     {
         // All this does is call the base constructor. No extra code needed.
     }
-}
-
-static class SyntaxRules
-{
-    public delegate string _syntaxRule(List<string> tokens);
-    private const List<_syntaxRule> _ruleTestIndex = [];
-    
-
-    public static List<_syntaxRule> Get()
-    {
-        return _ruleTestIndex;
-    }
-    
-    // List rules tests here should be of the form List<string> >>> string / string.Empty
-    
-    
 }
