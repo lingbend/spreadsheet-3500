@@ -353,14 +353,10 @@ static class SyntaxRules
 
     private static string OneTokenRule(List<Formula.Token> tokens)
     {
-        foreach (Formula.Token token in tokens)
+        if (tokens.Count == 0)
         {
-            if (token.contents.Length == 0)
-            {
-                return "There must be at least one token.";
-            }
+            throw new FormulaFormatException("There must be at least one token.");
         }
-
         return string.Empty;
     }
 
