@@ -50,13 +50,13 @@ public class Formula
     /// </summary>
     private const string VariableRegExPattern = @"[a-zA-Z]+\d+";
 
-    private List<string> _cleanOrderedStringTokens = new List<string>();
+    private readonly List<string> _cleanOrderedStringTokens;
     private HashSet<string> _cleanVariables = new HashSet<string>();
-    private List<Token> _cleanOrderedObjTokens = new List<Token>();
+    private readonly List<Token> _cleanOrderedObjTokens;
     
-    private string _canonicalStringRepr = string.Empty;
+    private readonly string _canonicalStringRepr;
 
-    private List<SyntaxRules._syntaxRule> _syntaxRules = [];
+    private readonly List<SyntaxRules.SyntaxRule> _syntaxRules;
 
     /// <summary>
     ///   Initializes a new instance of the <see cref="Formula"/> class.
@@ -127,7 +127,7 @@ public class Formula
     {
         List<string> results = [];
 
-        foreach (SyntaxRules._syntaxRule rule in _syntaxRules)
+        foreach (SyntaxRules.SyntaxRule rule in _syntaxRules)
         {
             string returnedMessage = rule(_cleanOrderedObjTokens);
             if (returnedMessage != string.Empty)
@@ -284,55 +284,55 @@ public class Formula
     {
         public enum Type
         {
-            openParen,
-            closeParen,
-            operate,
-            variable,
-            number,
-            invalid
+            OpenParen,
+            CloseParen,
+            Operate,
+            Variable,
+            Number,
+            Invalid
         }
     
-        private Type _type;
-        private string _contents = String.Empty;
+        private readonly Type _type;
+        private readonly string _contents;
 
-        public Type type { get; private set; }
-        public string contents { get; private set; }
+        public Type TokenType { get; private set; }
+        public string Contents { get; private set; }
         
         public Token(string input)
         {
             _contents = input;
             _type = GetTokenType();
-            type = _type;
-            contents = _contents;
+            TokenType = _type;
+            Contents = _contents;
         }
 
         private Type GetTokenType()
         {
             if (_contents.Length == 0)
             {
-                return Type.invalid;
+                return Type.Invalid;
             }
             if (_contents == "(")
             {
-                return Type.openParen;
+                return Type.OpenParen;
             }
             if (_contents == ")")
             {
-                return Type.closeParen;
+                return Type.CloseParen;
             }
             if ("+-/*".Contains(_contents) && _contents.Length == 1)
             {
-                return Type.operate;
+                return Type.Operate;
             }
             if (IsVar(_contents))
             {
-                return Type.variable;
+                return Type.Variable;
             }
             if (float.TryParse(_contents, out _))
             {
-                return Type.number;
+                return Type.Number;
             }
-            return Type.invalid;
+            return Type.Invalid;
         }
 
     }
@@ -340,13 +340,13 @@ public class Formula
 
 static class SyntaxRules
 {
-    public delegate string _syntaxRule(List<Formula.Token> tokens);
-    private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule, ClosingParenRule,
+    public delegate string SyntaxRule(List<Formula.Token> tokens);
+    private static readonly List<SyntaxRule> RuleTestIndex = [OneTokenRule, ValidTokenRule, ClosingParenRule,
         BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisOperatorFollowingRule, ExtraFollowingRule];
 
-    public static List<_syntaxRule> Get()
+    public static List<SyntaxRule> Get()
     {
-        return _ruleTestIndex;
+        return RuleTestIndex;
     }
     
     // List rules tests here should be of the form List<string> >>> string / string.Empty
@@ -366,9 +366,9 @@ static class SyntaxRules
         
         foreach (Formula.Token token in tokens)
         {
-            if (token.type == Formula.Token.Type.invalid)
+            if (token.TokenType == Formula.Token.Type.Invalid)
             {
-                invalidTokens.Add(token.contents);
+                invalidTokens.Add(token.Contents);
             }
         }
 
@@ -389,11 +389,11 @@ static class SyntaxRules
         foreach (Formula.Token token in tokens)
         {
             index++;
-            if (token.type == Formula.Token.Type.openParen)
+            if (token.TokenType == Formula.Token.Type.OpenParen)
             {
                 openingParens++;
             }
-            else if (token.type == Formula.Token.Type.closeParen)
+            else if (token.TokenType == Formula.Token.Type.CloseParen)
             {
                 closingParens++;
             }
@@ -415,11 +415,11 @@ static class SyntaxRules
 
         foreach (Formula.Token token in tokens)
         {
-            if (token.type == Formula.Token.Type.openParen)
+            if (token.TokenType == Formula.Token.Type.OpenParen)
             {
                 openingParens++;
             }
-            else if (token.type == Formula.Token.Type.closeParen)
+            else if (token.TokenType == Formula.Token.Type.CloseParen)
             {
                 closingParens++;
             }
@@ -440,12 +440,12 @@ static class SyntaxRules
     private static string FirstTokenRule(List<Formula.Token> tokens)
     {
         Formula.Token firstToken = tokens[0];
-        Formula.Token.Type tokenType = firstToken.type;
+        Formula.Token.Type tokenType = firstToken.TokenType;
         
-        if (tokenType != Formula.Token.Type.openParen && tokenType != Formula.Token.Type.number
-                                                      && tokenType != Formula.Token.Type.variable)
+        if (tokenType != Formula.Token.Type.OpenParen && tokenType != Formula.Token.Type.Number
+                                                      && tokenType != Formula.Token.Type.Variable)
         {
-            return "The token " + firstToken.contents + " is the incorrect type for a first token.";
+            return "The token " + firstToken.Contents + " is the incorrect type for a first token.";
         }
 
         return string.Empty;
@@ -454,13 +454,13 @@ static class SyntaxRules
     private static string LastTokenRule(List<Formula.Token> tokens)
     {
         Formula.Token lastToken = tokens[^1];
-        Formula.Token.Type tokenType = lastToken.type;
+        Formula.Token.Type tokenType = lastToken.TokenType;
 
         
-        if (tokenType != Formula.Token.Type.closeParen && tokenType != Formula.Token.Type.number
-                                                       && tokenType != Formula.Token.Type.variable)
+        if (tokenType != Formula.Token.Type.CloseParen && tokenType != Formula.Token.Type.Number
+                                                       && tokenType != Formula.Token.Type.Variable)
         {
-            return "The token " + lastToken.contents + " is the incorrect type for a last token.";
+            return "The token " + lastToken.Contents + " is the incorrect type for a last token.";
         }
 
         return string.Empty;
@@ -476,12 +476,12 @@ static class SyntaxRules
             Formula.Token secondToken = tokens[secondIndex];
             secondIndex++;
 
-            if ((firstToken.type == Formula.Token.Type.openParen || firstToken.type == Formula.Token.Type.operate)
-                && (secondToken.type != Formula.Token.Type.openParen && secondToken.type != Formula.Token.Type.number
-                                                                     && secondToken.type != Formula.Token.Type.variable))
+            if ((firstToken.TokenType == Formula.Token.Type.OpenParen || firstToken.TokenType == Formula.Token.Type.Operate)
+                && (secondToken.TokenType != Formula.Token.Type.OpenParen && secondToken.TokenType != Formula.Token.Type.Number
+                                                                     && secondToken.TokenType != Formula.Token.Type.Variable))
             {
-                return "The wrong character: " + secondToken.contents +
-                    ", following a " + firstToken.contents + " was detected at index " + (secondIndex - 1);
+                return "The wrong character: " + secondToken.Contents +
+                    ", following a " + firstToken.Contents + " was detected at index " + (secondIndex - 1);
             }
         }
 
@@ -498,12 +498,12 @@ static class SyntaxRules
             Formula.Token secondToken = tokens[secondIndex];
             secondIndex++;
 
-            if ((firstToken.type == Formula.Token.Type.number || firstToken.type == Formula.Token.Type.variable 
-            || firstToken.type == Formula.Token.Type.closeParen) && (secondToken.type != Formula.Token.Type.operate
-                                                                && secondToken.type != Formula.Token.Type.closeParen))
+            if ((firstToken.TokenType == Formula.Token.Type.Number || firstToken.TokenType == Formula.Token.Type.Variable 
+            || firstToken.TokenType == Formula.Token.Type.CloseParen) && (secondToken.TokenType != Formula.Token.Type.Operate
+                                                                && secondToken.TokenType != Formula.Token.Type.CloseParen))
             {
-                return "The wrong character: " + secondToken.contents +
-                       ", following a " + firstToken.contents + " was detected at index " + (secondIndex - 1);
+                return "The wrong character: " + secondToken.Contents +
+                       ", following a " + firstToken.Contents + " was detected at index " + (secondIndex - 1);
             }
         }
 
