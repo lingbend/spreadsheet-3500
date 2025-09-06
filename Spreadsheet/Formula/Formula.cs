@@ -444,8 +444,10 @@ static class SyntaxRules
     private static string FirstTokenRule(List<Formula.Token> tokens)
     {
         Formula.Token firstToken = tokens[0];
-        if (firstToken.type != Formula.Token.Type.openParen && firstToken.type != Formula.Token.Type.number
-                                                            && firstToken.type != Formula.Token.Type.variable)
+        Formula.Token.Type tokenType = firstToken.type;
+        
+        if (tokenType != Formula.Token.Type.openParen && tokenType != Formula.Token.Type.number
+                                                      && tokenType != Formula.Token.Type.variable)
         {
             return "The token " + firstToken.contents + " is the incorrect type for a first token.";
         }
@@ -456,8 +458,11 @@ static class SyntaxRules
     private static string LastTokenRule(List<Formula.Token> tokens)
     {
         Formula.Token lastToken = tokens[^1];
-        if (lastToken.type != Formula.Token.Type.closeParen && lastToken.type != Formula.Token.Type.number
-                                                           && lastToken.type != Formula.Token.Type.variable)
+        Formula.Token.Type tokenType = lastToken.type;
+
+        
+        if (tokenType != Formula.Token.Type.closeParen && tokenType != Formula.Token.Type.number
+                                                       && tokenType != Formula.Token.Type.variable)
         {
             return "The token " + lastToken.contents + " is the incorrect type for a last token.";
         }
