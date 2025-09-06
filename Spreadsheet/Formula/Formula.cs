@@ -341,7 +341,7 @@ public class Formula
 static class SyntaxRules
 {
     public delegate string _syntaxRule(List<Formula.Token> tokens);
-    private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule];
+    private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule, ClosingParenRule];
 
     public static List<_syntaxRule> Get()
     {
@@ -380,6 +380,34 @@ static class SyntaxRules
             return "The tokens: " + string.Join(" ", invalidTokens) + " are invalid.";
         }
         
+        return string.Empty;
+    }
+
+    private static string ClosingParenRule(List<Formula.Token> tokens)
+    {
+        int openingParens = 0;
+        int closingParens = 0;
+        int index = 0;
+
+        foreach (Formula.Token token in tokens)
+        {
+            index++;
+            if (token.type == Formula.Token.Type.openParen)
+            {
+                openingParens++;
+            }
+            else if (token.type == Formula.Token.Type.closeParen)
+            {
+                closingParens++;
+            }
+
+            if (closingParens > openingParens)
+            {
+                return "Too many closing parenthesis before opening parenthesis were detected at character: " +
+                       index;
+            }
+        }
+
         return string.Empty;
     }
     
