@@ -4,6 +4,8 @@
 // <authors> [Insert Your Name] </authors>
 // <date> [Insert the Date] </date>
 
+using System.Security.Cryptography;
+
 namespace FormulaTests;
 
 using Formula; // Change this using statement to use different formula implementations.
@@ -420,6 +422,60 @@ public class FormulaSyntaxTests
     {
         _ = new Formula(" 1 + 1 ");
     }
+    
+    [TestMethod]
+    public void FormulaToString_Numbers_Valid()
+    {
+        Formula testFormula = new Formula("1.0000+2e4+2");
+        Assert.AreEqual("1+20000+2",testFormula.ToString());
+    }
+    
+    [TestMethod]
+    public void FormulaToString_Spaces_Valid()
+    {
+        Formula testFormula = new Formula("1 + 1");
+        Assert.AreEqual("1+1",testFormula.ToString());
+    }
+    
+    [TestMethod]
+    public void FormulaToString_MixedCaseString_Valid()
+    {
+        Formula testFormula = new Formula("xXx1+cc1+CC2");
+        Assert.AreEqual("XXX1+CC1+CC2",testFormula.ToString());
+    }
+    
+    [TestMethod]
+    public void FormulaGetVariables_LotsOfDuplicates_Valid()
+    {
+        Formula testFormula = new Formula("x1+x1+x1+c1+x1");
+        HashSet<string> testSet = new HashSet<string>(["X1", "C1"]);
+        Assert.IsTrue(testSet.SetEquals(testFormula.GetVariables()));
+    }
+    
+    [TestMethod]
+    public void FormulaGetVariables_NoVariables_Valid()
+    {
+        Formula testFormula = new Formula("1+1");
+        HashSet<string> testSet = new HashSet<string>([]);
+        Assert.IsTrue(testSet.SetEquals(testFormula.GetVariables()));
+    }
+    
+    [TestMethod]
+    public void FormulaGetVariables_PreStoredVariables_Valid()
+    {
+        Formula testFormula = new Formula("x1+1+c1");
+        HashSet<string> testSet = new HashSet<string>(["X1", "C1"]);
+        testFormula.GetVariables();
+        Assert.IsTrue(testSet.SetEquals(testFormula.GetVariables()));
+    }
+    
+    [TestMethod]
+    public void FormulaGetVariables_OneVariable_Valid()
+    {
+        Formula testFormula = new Formula("3*x1+1");
+        HashSet<string> testSet = new HashSet<string>(["X1"]);
+        testFormula.GetVariables();
+        Assert.IsTrue(testSet.SetEquals(testFormula.GetVariables()));
 
-
+    }
 }
