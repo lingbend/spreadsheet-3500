@@ -145,6 +145,11 @@ public class Formula
         }
     }
 
+    /// <summary>
+    ///   This method transforms a list of string tokens into a returned list of <see cref="Token"/> class objects
+    ///   in the same order.
+    /// </summary>
+    /// <param name="stringTokens"> An ordered list of string tokens </param>
     private List<Token> GetTokenObjects(List<string> stringTokens)
     {
         List<Token> objectTokens = new List<Token>();
@@ -157,6 +162,12 @@ public class Formula
         return objectTokens;
     }
     
+    /// <summary>
+    ///   This method transforms a list of string tokens into a returned list of normalized string tokens such that 
+    ///   they have all letters capitalized.
+    /// </summary>
+    /// <param name="oldTokens"> An ordered list of un-normalized string tokens </param>
+    /// <returns> a list of normalized string tokens </returns>
     private List<string> NormalizeTokens(List<string> oldTokens)
     {
         List<string> newTokens = [];
@@ -168,6 +179,16 @@ public class Formula
         return newTokens;
     }
 
+    /// <summary>
+    ///   This method transforms a list of string tokens into a returned list of normalized string tokens such that 
+    ///   they have all letters capitalized.
+    /// </summary>
+    /// <param name="orderedObjTokens"> An ordered list of <see cref="Token"/> class objects </param>
+    /// <param name="syntaxRules">
+    ///   A list of delegates taking a List of <see cref="Token"/> class objects and returning
+    ///   string.Empty or string (if there is an error)
+    /// </param>
+    /// <returns> a list of strings containing error messages (if any) </returns>
     private List<string> CheckSyntaxRules(List<Token> orderedObjTokens, List<SyntaxRules.SyntaxRule> syntaxRules)
     {
         List<string> results = [];
@@ -186,12 +207,13 @@ public class Formula
 
     /// <summary>
     ///   <para>
-    ///     Returns a set of all the variables in the formula.
+    ///     Returns a set of all the variables in the formula. Creates a new set if none has been created or
+    ///     defaults to the old set if it has already been created for the formula.
     ///   </para>
     ///   <remarks>
-    ///     Important: no variable may appear more than once in the returned set, even
+    ///     Important: no variable should appear more than once in the returned set, even
     ///     if it is used more than once in the Formula.
-	///     Variables should be returned in canonical form, having all letters converted
+	///     Variables are be returned in canonical form, having all letters converted
 	///     to uppercase.
     ///   </remarks>
     ///   <list type="bullet">
@@ -248,7 +270,8 @@ public class Formula
     ///       new("x1 + 5.0000").ToString() should return "X1+5".
     ///   </code>
     ///   <para>
-    ///     This method should execute in O(1) time.
+    ///     This method executes in O(1) time. In other words, it returns the canonical string that has already been
+    ///     created during the <see cref="Formula"/> class object's construction.
     ///   </para>
     /// </summary>
     /// <returns>
