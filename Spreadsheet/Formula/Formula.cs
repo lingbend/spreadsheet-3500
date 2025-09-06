@@ -164,7 +164,7 @@ public class Formula
     
     /// <summary>
     ///   This method transforms a list of string tokens into a returned list of normalized string tokens such that 
-    ///   they have all letters capitalized.
+    ///   they have all letters capitalized and all numbers are normalized using float.TryParse and double.ToString().
     /// </summary>
     /// <param name="oldTokens"> An ordered list of un-normalized string tokens </param>
     /// <returns> a list of normalized string tokens </returns>
@@ -173,7 +173,14 @@ public class Formula
         List<string> newTokens = [];
         foreach (string token in oldTokens)
         {
-            newTokens.Add(token.ToUpper());
+            if (float.TryParse(token, out float numberToken))
+            {
+                newTokens.Add(numberToken.ToString());
+            }
+            else
+            {
+                newTokens.Add(token.ToUpper());
+            }
         }
         
         return newTokens;
