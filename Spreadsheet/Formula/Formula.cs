@@ -462,19 +462,75 @@ public class Formula
     }
 }
 
+/// <summary>
+///   <para>
+///     This static class contains the individual tests of a Formula's validity according to standard infix notation.
+///     These are represented using <see cref="SyntaxRule"/> delegates that take in lists of
+///     <see cref="Formula.Token"/> objects and return an empty string if the test passes and
+///     a non-empty string containing an error message otherwise. 
+///   </para>
+///   <para>
+///     This class contains the following functionality:
+///   </para>
+///   <list type="bullet">
+///     <item>
+///         Get
+///     </item>
+///     <item>
+///        OneTokenRule
+///     </item>
+///     <item>
+///        ValidTokenRule
+///     </item>
+///     <item>
+///         ClosingParenRule
+///     </item>
+///     <item>
+///         BalancedParenRule
+///     </item>
+///     <item>
+///         FirstTokenRule
+///     </item>
+///     <item>
+///         LastTokenRule
+///     </item>
+///     <item>
+///         ParenthesisOperatorFollowingRule
+///     </item>
+///     <item>
+///         ExtraFollowingRule
+///     </item>
+///   </list>
+/// </summary>
 static class SyntaxRules
 {
+    /// <summary>
+    ///   This is the delegate type for syntax rules. It takes in a list of <see cref="Formula.Token"/> and
+    ///   returns a string.
+    /// </summary>
     public delegate string SyntaxRule(List<Formula.Token> tokens);
+    
+    /// <summary>
+    ///   This is an index of the <see cref="SyntaxRule"/> delegates for syntax checking.
+    /// </summary>
     private static readonly List<SyntaxRule> RuleTestIndex = [OneTokenRule, ValidTokenRule, ClosingParenRule,
         BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisOperatorFollowingRule, ExtraFollowingRule];
-
+    
+    /// <summary>
+    ///   This method is a getter for the variable <see cref="RuleTestIndex"/>
+    /// </summary>
+    /// <returns> a list of <see cref="SyntaxRule"/> delegates </returns>
     public static List<SyntaxRule> Get()
     {
         return RuleTestIndex;
     }
-    
-    // List rules tests here should be of the form List<string> >>> string / string.Empty
 
+    /// <summary>
+    ///   This method tests the rule that there must be at least 1 token.
+    /// </summary>
+    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
+    /// <returns> an empty string if the test passes </returns>
+    /// <returns> throws a FormulaFormatException if the test fails </returns>
     private static string OneTokenRule(List<Formula.Token> tokens)
     {
         if (tokens.Count == 0)
@@ -484,6 +540,12 @@ static class SyntaxRules
         return string.Empty;
     }
 
+    /// <summary>
+    ///   This method tests the rule that the only valid tokens are: (, ), +, -, *, /, variables, and numbers.
+    /// </summary>
+    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
+    /// <returns> an empty string if the test passes </returns>
+    /// <returns> an string with an error message if the test fails </returns>
     private static string ValidTokenRule(List<Formula.Token> tokens)
     {
         List<string> invalidTokens = new List<string>();
@@ -504,6 +566,13 @@ static class SyntaxRules
         return string.Empty;
     }
 
+    /// <summary>
+    ///   This method tests the rule that there must never be more closing parentheses than opening ones when reading
+    ///   left to right.
+    /// </summary>
+    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
+    /// <returns> an empty string if the test passes </returns>
+    /// <returns> an string with an error message if the test fails </returns>
     private static string ClosingParenRule(List<Formula.Token> tokens)
     {
         int openingParens = 0;
@@ -532,6 +601,12 @@ static class SyntaxRules
         return string.Empty;
     }
 
+    /// <summary>
+    ///   This method tests the rule that there must be the same number of opening and closing parentheses.
+    /// </summary>
+    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
+    /// <returns> an empty string if the test passes </returns>
+    /// <returns> an string with an error message if the test fails </returns>
     private static string BalancedParenRule(List<Formula.Token> tokens)
     {
         int openingParens = 0;
@@ -561,6 +636,12 @@ static class SyntaxRules
         return string.Empty;
     }
 
+    /// <summary>
+    ///   This method tests the rule that the first token must be a number, variable, or opening parenthesis.
+    /// </summary>
+    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
+    /// <returns> an empty string if the test passes </returns>
+    /// <returns> an string with an error message if the test fails </returns>
     private static string FirstTokenRule(List<Formula.Token> tokens)
     {
         Formula.Token firstToken = tokens[0];
@@ -575,6 +656,12 @@ static class SyntaxRules
         return string.Empty;
     }
     
+    /// <summary>
+    ///   This method tests the rule that the last token must be a number, variable, or closing parenthesis.
+    /// </summary>
+    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
+    /// <returns> an empty string if the test passes </returns>
+    /// <returns> an string with an error message if the test fails </returns>
     private static string LastTokenRule(List<Formula.Token> tokens)
     {
         Formula.Token lastToken = tokens[^1];
@@ -590,6 +677,13 @@ static class SyntaxRules
         return string.Empty;
     }
 
+    /// <summary>
+    ///   This method tests the rule that opening parentheses and operators must be followed only by
+    ///   a number, variable, or opening parenthesis.
+    /// </summary>
+    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
+    /// <returns> an empty string if the test passes </returns>
+    /// <returns> an string with an error message if the test fails </returns>
     private static string ParenthesisOperatorFollowingRule(List<Formula.Token> tokens)
     {
         int secondIndex = 1;
@@ -612,6 +706,13 @@ static class SyntaxRules
         return string.Empty;
     }
     
+    /// <summary>
+    ///   This method tests the rule that closing parentheses, variables, and numbers must be followed only by
+    ///   an operator or closing parenthesis.
+    /// </summary>
+    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
+    /// <returns> an empty string if the test passes </returns>
+    /// <returns> an string with an error message if the test fails </returns>
     private static string ExtraFollowingRule(List<Formula.Token> tokens)
     {
         int secondIndex = 1;
