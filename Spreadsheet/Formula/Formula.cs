@@ -341,8 +341,8 @@ public class Formula
 static class SyntaxRules
 {
     public delegate string _syntaxRule(List<Formula.Token> tokens);
-    private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule,
-        ClosingParenRule, BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisOperatorFollowingRule];
+    private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule, ClosingParenRule,
+        BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisOperatorFollowingRule, ExtraFollowingRule];
 
     public static List<_syntaxRule> Get()
     {
@@ -486,6 +486,28 @@ static class SyntaxRules
             {
                 return "The wrong character: " + secondToken.contents +
                     ", following a " + firstToken.contents + " was detected at index " + (secondIndex - 1);
+            }
+        }
+
+        return string.Empty;
+    }
+    
+    private static string ExtraFollowingRule(List<Formula.Token> tokens)
+    {
+        int secondIndex = 1;
+
+        while (secondIndex < tokens.Count)
+        {
+            Formula.Token firstToken = tokens[secondIndex - 1];
+            Formula.Token secondToken = tokens[secondIndex];
+            secondIndex++;
+
+            if ((firstToken.type == Formula.Token.Type.number || firstToken.type == Formula.Token.Type.variable 
+            || firstToken.type == Formula.Token.Type.closeParen) && (secondToken.type != Formula.Token.Type.operate
+                                                                && secondToken.type != Formula.Token.Type.closeParen))
+            {
+                return "The wrong character: " + secondToken.contents +
+                       ", following a " + firstToken.contents + " was detected at index " + (secondIndex - 1);
             }
         }
 
