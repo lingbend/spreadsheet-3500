@@ -341,7 +341,8 @@ public class Formula
 static class SyntaxRules
 {
     public delegate string _syntaxRule(List<Formula.Token> tokens);
-    private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule, ClosingParenRule, BalancedParenRule];
+    private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule,
+        ClosingParenRule, BalancedParenRule, FirstTokenRule];
 
     public static List<_syntaxRule> Get()
     {
@@ -435,6 +436,18 @@ static class SyntaxRules
         if (closingParens < openingParens)
         {
             return "More opening parenthesis than closing detected.";  
+        }
+
+        return string.Empty;
+    }
+
+    private static string FirstTokenRule(List<Formula.Token> tokens)
+    {
+        Formula.Token firstToken = tokens[0];
+        if (firstToken.type != Formula.Token.Type.openParen && firstToken.type != Formula.Token.Type.number
+                                                            && firstToken.type != Formula.Token.Type.variable)
+        {
+            return "The token " + firstToken.contents + " is the incorrect type for a first token.";
         }
 
         return string.Empty;
