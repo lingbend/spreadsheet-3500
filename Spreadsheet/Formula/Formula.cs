@@ -341,7 +341,7 @@ public class Formula
 static class SyntaxRules
 {
     public delegate string _syntaxRule(List<Formula.Token> tokens);
-    private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule];
+    private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule];
 
     public static List<_syntaxRule> Get()
     {
@@ -360,6 +360,26 @@ static class SyntaxRules
             }
         }
 
+        return string.Empty;
+    }
+
+    private static string ValidTokenRule(List<Formula.Token> tokens)
+    {
+        List<string> invalidTokens = new List<string>();
+        
+        foreach (Formula.Token token in tokens)
+        {
+            if (token.type == Formula.Token.Type.invalid)
+            {
+                invalidTokens.Add(token.contents);
+            }
+        }
+
+        if (invalidTokens.Count >= 1)
+        {
+            return "The tokens: " + string.Join(" ", invalidTokens) + " are invalid.";
+        }
+        
         return string.Empty;
     }
     
