@@ -342,7 +342,7 @@ static class SyntaxRules
 {
     public delegate string _syntaxRule(List<Formula.Token> tokens);
     private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule,
-        ClosingParenRule, BalancedParenRule, FirstTokenRule];
+        ClosingParenRule, BalancedParenRule, FirstTokenRule, LastTokenRule];
 
     public static List<_syntaxRule> Get()
     {
@@ -448,6 +448,18 @@ static class SyntaxRules
                                                             && firstToken.type != Formula.Token.Type.variable)
         {
             return "The token " + firstToken.contents + " is the incorrect type for a first token.";
+        }
+
+        return string.Empty;
+    }
+    
+    private static string LastTokenRule(List<Formula.Token> tokens)
+    {
+        Formula.Token lastToken = tokens[^1];
+        if (lastToken.type != Formula.Token.Type.closeParen && lastToken.type != Formula.Token.Type.number
+                                                           && lastToken.type != Formula.Token.Type.variable)
+        {
+            return "The token " + lastToken.contents + " is the incorrect type for a last token.";
         }
 
         return string.Empty;
