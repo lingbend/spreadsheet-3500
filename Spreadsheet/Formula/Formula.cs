@@ -342,7 +342,7 @@ static class SyntaxRules
 {
     public delegate string _syntaxRule(List<Formula.Token> tokens);
     private static List<_syntaxRule> _ruleTestIndex = [OneTokenRule, ValidTokenRule,
-        ClosingParenRule, BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisFollowingRule];
+        ClosingParenRule, BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisOperatorFollowingRule];
 
     public static List<_syntaxRule> Get()
     {
@@ -470,7 +470,7 @@ static class SyntaxRules
         return string.Empty;
     }
 
-    private static string ParenthesisFollowingRule(List<Formula.Token> tokens)
+    private static string ParenthesisOperatorFollowingRule(List<Formula.Token> tokens)
     {
         int secondIndex = 1;
 
@@ -480,12 +480,12 @@ static class SyntaxRules
             Formula.Token secondToken = tokens[secondIndex];
             secondIndex++;
 
-            if (firstToken.type == Formula.Token.Type.openParen && (firstToken.type != Formula.Token.Type.openParen
-                                                                    && firstToken.type != Formula.Token.Type.number
+            if ((firstToken.type == Formula.Token.Type.openParen || firstToken.type == Formula.Token.Type.operate)
+                && (firstToken.type != Formula.Token.Type.openParen && firstToken.type != Formula.Token.Type.number
                                                                     && firstToken.type != Formula.Token.Type.variable))
             {
                 return "The wrong character: " + secondToken.contents +
-                    ", following an opening parentheses was detected at index" + (secondIndex - 1);
+                    ", following a " + firstToken.contents + " was detected at index " + (secondIndex - 1);
             }
         }
 
