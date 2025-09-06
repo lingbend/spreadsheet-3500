@@ -348,8 +348,36 @@ public class Formula
 
         return results;
     }
+    
+    /// <summary>
+    ///   <para>
+    ///     This class represents an individual token of a formula written in standard infix notation.
+    ///     It identifies tokens as number, variables, opening parenthesis, closing parenthesis, operators, or invalid.
+    ///   </para>
+    ///   <para>
+    ///     This class contains the following functionality:
+    ///   </para>
+    ///   <list type="bullet">
+    ///     <item>
+    ///        <see cref="Token"/> Constructor which detects and stores the type of token and stores the contents.
+    ///     </item>
+    ///     <item>
+    ///        GetTokenType
+    ///     </item>
+    ///     <item>
+    ///        Getter for TokenType
+    ///     </item>
+    ///     <item>
+    ///         Getter for Contents
+    ///     </item>
+    ///   </list>
+    /// </summary>
     public class Token
     {
+        
+        /// <summary>
+        ///   This enum is used to quickly identify what kind a <see cref="Token"/> is.
+        /// </summary>
         public enum Type
         {
             OpenParen,
@@ -360,43 +388,71 @@ public class Formula
             Invalid
         }
     
+        /// <summary>
+        ///   This variable stores the <see cref="Type"/> value for the <see cref="Token"/>.
+        /// </summary>
         private readonly Type _type;
+        
+        /// <summary>
+        ///   This variable stores the string value for the <see cref="Token"/>.
+        /// </summary>
         private readonly string _contents;
 
+        /// <summary>
+        ///   This parameter is used as a getter for the private <see cref="_type"/> variable.
+        /// </summary>
         public Type TokenType { get; private set; }
+        
+        /// <summary>
+        ///   This parameter is used as a getter for the private <see cref="_contents"/> variable.
+        /// </summary>
         public string Contents { get; private set; }
         
+        /// <summary>
+        ///   Initializes a new instance of the <see cref="Token"/> class.
+        ///   <para>
+        ///     Creates a Token from a string that consists of an infix token written as
+        ///     described previously.  If the token is unrecognized it is labeled invalid. See <see cref="Type"/> for
+        ///     specific token types.
+        ///   </para>
+        /// </summary>
+        /// <param name="input"> The string representation of the token </param>
         public Token(string input)
         {
             _contents = input;
-            _type = GetTokenType();
+            _type = GetTokenType(input);
             TokenType = _type;
             Contents = _contents;
         }
 
-        private Type GetTokenType()
+        /// <summary>
+        ///   Detects the <see cref="Type"/> of the string token (see <see cref="Type"/>).
+        /// </summary>
+        /// <param name="input"> The string representation of the token </param>
+        /// <returns> a <see cref="Type"/> corresponding the string </returns>
+        private Type GetTokenType(string input)
         {
-            if (_contents.Length == 0)
+            if (input.Length == 0)
             {
                 return Type.Invalid;
             }
-            if (_contents == "(")
+            if (input == "(")
             {
                 return Type.OpenParen;
             }
-            if (_contents == ")")
+            if (input == ")")
             {
                 return Type.CloseParen;
             }
-            if ("+-/*".Contains(_contents) && _contents.Length == 1)
+            if ("+-/*".Contains(input) && input.Length == 1)
             {
                 return Type.Operate;
             }
-            if (IsVar(_contents))
+            if (IsVar(input))
             {
                 return Type.Variable;
             }
-            if (float.TryParse(_contents, out _))
+            if (float.TryParse(input, out _))
             {
                 return Type.Number;
             }
