@@ -11,8 +11,6 @@
 //   </para>
 // </summary>
 
-using System.Security.Cryptography;
-
 namespace Formula;
 
 using System.Text.RegularExpressions;
@@ -52,8 +50,9 @@ public class Formula
     /// </summary>
     private const string VariableRegExPattern = @"[a-zA-Z]+\d+";
 
-    private List<string> _cleanOrderedTokens = new List<string>();
+    private List<string> _cleanOrderedStringTokens = new List<string>();
     private HashSet<string> _cleanVariables = new HashSet<string>();
+    private List<Token> _cleanOrderedObjTokens = new List<Token>();
     
     private string _canonicalStringRepr = string.Empty;
 
@@ -88,9 +87,10 @@ public class Formula
     /// <param name="formula"> The string representation of the formula to be created.</param>
     public Formula( string formula )
     {
-        List<string> tokens = GetTokens(formula);
-        _cleanOrderedTokens = NormalizeTokens(tokens);
-        _canonicalStringRepr = string.Concat(_cleanOrderedTokens);
+        List<string> tokens = GetTokenStrings(formula);
+        _cleanOrderedStringTokens = NormalizeTokens(tokens);
+        _cleanOrderedObjTokens = GetTokenObjects(_cleanOrderedStringTokens);
+        _canonicalStringRepr = string.Concat(_cleanOrderedStringTokens);
         _syntaxRules = SyntaxRules.Get();
         List<string> ruleResults = CheckSyntaxRules();
         if (ruleResults.Count >= 1)
@@ -100,6 +100,18 @@ public class Formula
         }
     }
 
+    private List<Token> GetTokenObjects(List<string> stringTokens)
+    {
+        List<Token> objectTokens = new List<Token>();
+        foreach (string token in stringTokens)
+        {
+            Token newToken = new Token(token);
+            objectTokens.Add(newToken);
+        }
+
+        return objectTokens;
+    }
+    
     private List<string> NormalizeTokens(List<string> oldTokens)
     {
         List<string> newTokens = [];
@@ -117,7 +129,7 @@ public class Formula
 
         foreach (SyntaxRules._syntaxRule rule in _syntaxRules)
         {
-            string returnedMessage = rule(_cleanOrderedTokens);
+            string returnedMessage = rule(_cleanOrderedStringTokens);
             if (returnedMessage != string.Empty)
             {
                 results.Add(returnedMessage);
@@ -152,7 +164,7 @@ public class Formula
 
         HashSet<string> cleanVariables = new HashSet<string>();
 
-        foreach (string token in _cleanOrderedTokens)
+        foreach (string token in _cleanOrderedStringTokens)
         {
             if (IsVar(token))
             {
@@ -237,7 +249,7 @@ public class Formula
     /// </summary>
     /// <param name="formula"> A string representing an infix formula such as 1*B1/3.0. </param>
     /// <returns> The ordered list of tokens in the formula. </returns>
-    private static List<string> GetTokens( string formula )
+    private static List<string> GetTokenStrings( string formula )
     {
         List<string> results = [];
 
@@ -282,11 +294,16 @@ public class Formula
     
         private Type _type;
         private string _contents = String.Empty;
+
+        public Type type { get; private set; }
+        public string contents { get; private set; }
         
-        public Token(string contents)
+        public Token(string input)
         {
-            _contents = contents;
+            _contents = input;
             _type = GetTokenType();
+            type = _type;
+            contents = _contents;
         }
 
         private Type GetTokenType()
@@ -355,7 +372,4 @@ static class SyntaxRules
     // List rules tests here should be of the form List<string> >>> string / string.Empty
     
     
-    
-    
-
 }
