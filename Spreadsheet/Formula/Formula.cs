@@ -472,12 +472,14 @@ static class SyntaxRules
 
     private static string ParenthesisFollowingRule(List<Formula.Token> tokens)
     {
-        Formula.Token firstToken = tokens[0];
-        Formula.Token secondToken = tokens[1];
         int secondIndex = 1;
 
         while (secondIndex < tokens.Count)
         {
+            Formula.Token firstToken = tokens[secondIndex - 1];
+            Formula.Token secondToken = tokens[secondIndex];
+            secondIndex++;
+
             if (firstToken.type == Formula.Token.Type.openParen && (firstToken.type != Formula.Token.Type.openParen
                                                                     && firstToken.type != Formula.Token.Type.number
                                                                     && firstToken.type != Formula.Token.Type.variable))
@@ -485,10 +487,6 @@ static class SyntaxRules
                 return "The wrong character: " + secondToken.contents +
                     ", following an opening parentheses was detected at index" + (secondIndex - 1);
             }
-            
-            secondIndex++;
-            firstToken = tokens[secondIndex - 1];
-            secondToken = tokens[secondIndex];
         }
 
         return string.Empty;
