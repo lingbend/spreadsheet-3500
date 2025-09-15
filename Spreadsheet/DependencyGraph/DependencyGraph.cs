@@ -150,6 +150,16 @@ public class DependencyGraph
     /// <param name="newDependents"> The new dependents for nodeName</param>
     public void ReplaceDependents(string nodeName, IEnumerable<string> newDependents)
     {
+        List<string> oldDependents = pairs.Dependents(nodeName);
+        foreach (string dependent in oldDependents)
+        {
+            pairs.RemovePair(nodeName, dependent);
+        }
+
+        foreach (string dependent in newDependents)
+        {
+            pairs.Add(nodeName, dependent);
+        }
     }
 
     /// <summary>
@@ -162,6 +172,16 @@ public class DependencyGraph
     /// <param name="newDependees"> The new dependees for nodeName</param>
     public void ReplaceDependees(string nodeName, IEnumerable<string> newDependees)
     {
+        List<string> oldDependees = pairs.Dependents(nodeName);
+        foreach (string dependee in oldDependees)
+        {
+            pairs.RemovePair(dependee, nodeName);
+        }
+
+        foreach (string dependee in newDependees)
+        {
+            pairs.Add(dependee, nodeName);
+        }
     }
 
     private class DependencyDict
