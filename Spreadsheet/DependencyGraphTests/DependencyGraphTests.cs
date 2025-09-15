@@ -230,6 +230,7 @@ public class DependencyGraphTests
     Assert.IsInstanceOfType<IEnumerable<string>>(result);
   }
 
+  // Also tests normal AddDependency case and empty graph case
   [TestMethod]
   public void DependencyGraphGetDependents_SingleDependent_Valid()
   {
@@ -306,6 +307,7 @@ public class DependencyGraphTests
     Assert.IsInstanceOfType<IEnumerable<string>>(result);
   }
 
+  // Also tests normal AddDependency case and empty graph case
   [TestMethod]
   public void DependencyGraphGetDependees_SingleDependee_Valid()
   {
@@ -363,92 +365,187 @@ public class DependencyGraphTests
     DependencyGraph testGraph = new DependencyGraph();
 
     IEnumerable<string> result = testGraph.GetDependees("dependent");
-    
     Assert.HasCount(0, result);
-  }
-  
-  [TestMethod]
-  public void DependencyGraphAddDependency_NormalAdd_Valid()
-  {
-    
-  }
-
-  [TestMethod]
-  public void DependencyGraphAddDependency_EmptyGraph_Valid()
-  {
-    
   }
 
   [TestMethod]
   public void DependencyGraphAddDependency_AddDuplicate_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee", "dependent");
+
+
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
     
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependee", result);
+
+    result = testGraph.GetDependents("dependee");
+
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependent", result);
   }
 
   [TestMethod]
   public void DependencyGraphAddDependency_DependeeAndDependentExistInOtherPairs_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent2");
+    testGraph.AddDependency("dependee2", "dependent");
+    testGraph.AddDependency("dependee", "dependent");
+
+
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
     
+    Assert.HasCount(2, result);
+    Assert.Contains<string>("dependee", result);
+    Assert.Contains<string>("dependee2", result);
+
+    result = testGraph.GetDependents("dependee");
+    
+    Assert.HasCount(2, result);
+    Assert.Contains<string>("dependent", result);
+    Assert.Contains<string>("dependent2", result);
+
   }
   
   [TestMethod]
   public void DependencyGraphAddDependency_DependeeAndDependentExistBackwards_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependent", "dependee");
+    testGraph.AddDependency("dependee", "dependent");
     
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
+    
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependee", result);
+    
+    result = testGraph.GetDependees("dependee");
+    
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependent", result);
+
+    result = testGraph.GetDependents("dependent");
+    
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependee", result);
+    
+    result = testGraph.GetDependents("dependee");
+    
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependent", result);
   }
 
   [TestMethod]
   public void DependencyGraphAddDependencySize_AddingIncrementsSize_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
     
+    testGraph.AddDependency("dependee", "dependent2");
+    Assert.AreEqual(1, testGraph.Size);
   }
 
   [TestMethod]
   public void DependencyGraphAddDependencySize_DuplicateAdding_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    Assert.AreEqual(0, testGraph.Size);
     
+    testGraph.AddDependency("dependee", "dependent2");
+    Assert.AreEqual(1, testGraph.Size);
+    
+    testGraph.AddDependency("dependee", "dependent2");
+    Assert.AreEqual(1, testGraph.Size);
   }
   
   
   [TestMethod]
   public void DependencyGraphRemoveDependency_NormalRemove_Valid()
   {
-    
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.RemoveDependency("dependee", "dependent");
+
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
+    Assert.HasCount(0, result);
+
+    result = testGraph.GetDependents("dependee");
+    Assert.HasCount(0, result);
   }
   
   [TestMethod]
   public void DependencyGraphRemoveDependency_RemoveNonExistent_Valid()
   {
-    
-  }
-  
-  [TestMethod]
-  public void DependencyGraphRemoveDependency_EmptyGraph_Valid()
-  {
-    
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.RemoveDependency("dependee", "dependent");
+
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
+    Assert.HasCount(0, result);
+
+    result = testGraph.GetDependents("dependee");
+    Assert.HasCount(0, result);
   }
 
   [TestMethod]
   public void DependencyGraphRemoveDependency_DependeeAndDependentExistInOtherPairs_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent2");
+    testGraph.AddDependency("dependee2", "dependent");
+    testGraph.RemoveDependency("dependee", "dependent");
+
+
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
     
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependee2", result);
+
+    result = testGraph.GetDependents("dependee");
+    
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependent2", result);
   }
+  
   [TestMethod]
   public void DependencyGraphRemoveDependency_DependeeAndDependentExistBackwards_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependent", "dependee");
+    testGraph.RemoveDependency("dependee", "dependent");
     
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
+    
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependee", result);
+
+    result = testGraph.GetDependents("dependent");
+    
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependee", result);
   }
 
   [TestMethod]
   public void DependencyGraphRemoveDependencySize_RemovingDecrementsSize_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
     
+    testGraph.AddDependency("dependee", "dependent2");
+    testGraph.RemoveDependency("dependee", "dependent2");
+    Assert.AreEqual(0, testGraph.Size);
+
   }
 
   [TestMethod]
   public void DependencyGraphRemoveDependencySize_DuplicateRemoving_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
     
+    testGraph.AddDependency("dependee", "dependent2");
+    testGraph.RemoveDependency("dependee", "dependent2");
+    testGraph.RemoveDependency("dependee", "dependent2");
+    Assert.AreEqual(0, testGraph.Size);
   }
 
   [TestMethod]
