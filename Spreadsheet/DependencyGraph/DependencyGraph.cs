@@ -79,7 +79,7 @@ public class DependencyGraph
     /// <returns> true if the node has dependents. </returns>
     public bool HasDependents(string nodeName)
     {
-        return false;
+        return pairs.ContainsDependee(nodeName);
     }
 
     /// <summary>
@@ -89,7 +89,7 @@ public class DependencyGraph
     /// <param name="nodeName">The name of the node.</param>
     public bool HasDependees(string nodeName)
     {
-        return false;
+        return pairs.ContainsDependent(nodeName);
     }
 
     /// <summary>
