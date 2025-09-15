@@ -65,7 +65,7 @@ public class DependencyGraph
     }
 
     /// <summary>
-    /// The number of ordered pairs in the DependencyGraph.
+    /// The number of ordered pairs in the DependencyGraph. Uses GetSize method from <see cref="DependencyDict"/> pairs.
     /// </summary>
     public int Size
     {
@@ -74,6 +74,7 @@ public class DependencyGraph
 
     /// <summary>
     ///   Reports whether the given node has dependents (i.e., other nodes depend on it).
+    ///   Uses ContainsDependee method from <see cref="DependencyDict"/> pairs
     /// </summary>
     /// <param name="nodeName"> The name of the node.</param>
     /// <returns> true if the node has dependents. </returns>
@@ -84,6 +85,7 @@ public class DependencyGraph
 
     /// <summary>
     ///   Reports whether the given node has dependees (i.e., depends on one or more other nodes).
+    ///   Uses ContainsDependent method from <see cref="DependencyDict"/> pairs
     /// </summary>
     /// <returns> true if the node has dependees.</returns>
     /// <param name="nodeName">The name of the node.</param>
@@ -95,6 +97,7 @@ public class DependencyGraph
     /// <summary>
     ///   <para>
     ///     Returns the dependents of the node with the given name.
+    ///     Uses Dependents method from <see cref="DependencyDict"/> pairs
     ///   </para>
     /// </summary>
     /// <param name="nodeName"> The node we are looking at.</param>
@@ -107,6 +110,7 @@ public class DependencyGraph
     /// <summary>
     ///   <para>
     ///     Returns the dependees of the node with the given name.
+    ///     Uses Dependees method from <see cref="DependencyDict"/> pairs
     ///   </para>
     /// </summary>
     /// <param name="nodeName"> The node we are looking at.</param>
@@ -117,8 +121,9 @@ public class DependencyGraph
     }
 
     /// <summary>
-    /// <para>Adds the ordered pair (dependee, dependent), if it doesn't exist.</para>
-    ///
+    /// <para>
+    ///   Adds the ordered pair (dependee, dependent), if it doesn't exist.</para>
+    ///   Uses Add method from <see cref="DependencyDict"/> pairs
     /// <para>
     ///   This can be thought of as: dependee must be evaluated before dependent
     /// </para>
@@ -133,6 +138,7 @@ public class DependencyGraph
     /// <summary>
     ///   <para>
     ///     Removes the ordered pair (dependee, dependent), if it exists.
+    ///     Uses RemovePair method from <see cref="DependencyDict"/> pairs
     ///   </para>
     /// </summary>
     /// <param name="dependee"> The name of the node that must be evaluated first</param>
@@ -145,6 +151,7 @@ public class DependencyGraph
     /// <summary>
     ///   Removes all existing ordered pairs of the form (nodeName, *).  Then, for each
     ///   t in newDependents, adds the ordered pair (nodeName, t).
+    ///   Uses RemovePair, Dependents, and Add methods from <see cref="DependencyDict"/> pairs
     /// </summary>
     /// <param name="nodeName"> The name of the node whose dependents are being replaced </param>
     /// <param name="newDependents"> The new dependents for nodeName</param>
@@ -166,6 +173,7 @@ public class DependencyGraph
     ///   <para>
     ///     Removes all existing ordered pairs of the form (*, nodeName).  Then, for each
     ///     t in newDependees, adds the ordered pair (t, nodeName).
+    ///     Uses RemovePair, Dependees, and Add methods from <see cref="DependencyDict"/> pairs
     ///   </para>
     /// </summary>
     /// <param name="nodeName"> The name of the node who's dependees are being replaced</param>
@@ -184,15 +192,49 @@ public class DependencyGraph
         }
     }
 
+    
+    /// <summary>
+    ///   <para>
+    ///     The DependencyDict stores pairs (<see cref="DependencyGraph"/> for more details) as tuples of strings in
+    ///     2 HashSets and 2 Dictionaries, allow quick lookup and modification.
+    ///   </para>
+    ///   <para>
+    ///     The class contains add, remove, contains, list dependee and dependent, as well as get size methods.
+    ///   </para>
+    /// </summary>
     private class DependencyDict
     {
+        /// <summary>
+        ///   Variable stores tuples of strings with the first as the dependee and second as dependent
+        /// </summary>
         private HashSet<(string, string)> _dependeeToEnt = new HashSet<(string, string)>();
+        
+        /// <summary>
+        ///   Variable stores tuples of strings with the first as the dependent and second as dependee
+        /// </summary>
         private HashSet<(string, string)> _dependentToEe = new HashSet<(string, string)>();
+        
+        /// <summary>
+        ///   Variable stores dependee strings as keys with number of dependents as int value
+        /// </summary>
         private Dictionary<string, int> _dependees = new Dictionary<string, int>();
+        
+        /// <summary>
+        ///   Variable stores dependent strings as keys with number of dependents as int value
+        /// </summary>
         private Dictionary<string, int> _dependents = new Dictionary<string, int>();
 
+        /// <summary>
+        ///   Empty constructor. Nothing else needed here.
+        /// </summary>
         public DependencyDict() {}
 
+        /// <summary>
+        ///   This method takes a dependee string and dependent and adds the pair to all 4 private variables.
+        ///   Increments dependee to dependent count and vice versa.
+        /// </summary>
+        /// <param name="dependee"> string corresponding to dependee </param>
+        /// <param name="dependent"> string corresponding to dependent </param>
         public void Add(string dependee, string dependent)
         {
             _dependeeToEnt.Add((dependee, dependent));
@@ -216,6 +258,11 @@ public class DependencyGraph
             }
         }
 
+        /// <summary>
+        ///   This method takes a dependee string and checks if it exists using _dependees.
+        /// </summary>
+        /// <param name="dependee"> string corresponding to dependee </param>
+        /// <returns> a boolean of whether dependee was found </returns>
         public bool ContainsDependee(string dependee)
         {
             if (this._dependees.ContainsKey(dependee))
@@ -226,6 +273,11 @@ public class DependencyGraph
             return false;
         }
 
+        /// <summary>
+        ///   This method takes a dependent string and checks if it exists using _dependent.
+        /// </summary>
+        /// <param name="dependent"> string corresponding to dependent </param>
+        /// <returns> a boolean of whether dependent was found </returns>
         public bool ContainsDependent(string dependent)
         {
             if (this._dependents.ContainsKey(dependent))
@@ -236,6 +288,11 @@ public class DependencyGraph
             return false;
         }
 
+        /// <summary>
+        ///   This method takes a dependent string and returns all dependees.
+        /// </summary>
+        /// <param name="dependent"> string corresponding to dependent </param>
+        /// <returns> a list of strings of dependees if any </returns>
         public List<string> Dependees(string dependent)
         {
             List<string> dependees = new List<string>();
@@ -260,6 +317,11 @@ public class DependencyGraph
             return dependees;
         }
         
+        /// <summary>
+        ///   This method takes a dependee string and returns all dependents.
+        /// </summary>
+        /// <param name="dependee"> string corresponding to dependee </param>
+        /// <returns> a list of strings of dependees if any </returns>
         public List<string> Dependents(string dependee)
         {
             List<string> dependents = new List<string>();
@@ -284,11 +346,21 @@ public class DependencyGraph
             return dependents;
         }
 
+        /// <summary>
+        ///   This method returns the number of ordered pairs stored.
+        /// </summary>
+        /// <returns> the int of ordered pairs stored. </returns>
         public int GetSize()
         {
             return this._dependeeToEnt.Count;
         }
 
+        
+        /// <summary>
+        ///   This method removes the ordered pair from all private variables.
+        /// </summary>
+        /// <param name="dependee"> string corresponding to dependee </param>
+        /// <param name="dependent"> string corresponding to dependee </param>
         public void RemovePair(string dependee, string dependent)
         {
             if (this._dependees.ContainsKey(dependee) && this._dependents.ContainsKey(dependent)
