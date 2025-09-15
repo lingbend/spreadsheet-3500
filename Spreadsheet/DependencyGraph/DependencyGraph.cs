@@ -101,7 +101,7 @@ public class DependencyGraph
     /// <returns> The dependents of nodeName. </returns>
     public IEnumerable<string> GetDependents(string nodeName)
     {
-        return new List<string>(); // Choose your own data structure
+        return pairs.Dependents(nodeName);
     }
 
     /// <summary>
@@ -113,7 +113,7 @@ public class DependencyGraph
     /// <returns> The dependees of nodeName. </returns>
     public IEnumerable<string> GetDependees(string nodeName)
     {
-        return new List<string>(); // Choose your own data structure
+        return pairs.Dependees(nodeName);
     }
 
     /// <summary>
