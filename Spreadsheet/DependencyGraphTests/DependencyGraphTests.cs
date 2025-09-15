@@ -97,97 +97,127 @@ public class DependencyGraphTests
   [TestMethod]
   public void DependencyGraphSize_EmptyGraph_Valid()
   {
-    
+    DependencyGraph testGraph = new DependencyGraph();
+    Assert.AreEqual(0, testGraph.Size);
   }
 
   [TestMethod]
   public void DependencyGraphSize_FilledGraph_Valid()
   {
-    
-  }
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee2", "dependent2");
 
-  [TestMethod]
-  public void DependencyGraphSize_FilledGraphShrinks_Valid()
-  {
-    
+    Assert.AreEqual(2, testGraph.Size);
   }
+  
+  // See other method-specific tests for specific size increment and decrement tests
 
   [TestMethod]
   public void DependencyGraphSize_FilledGraphToEmpty_Valid()
   {
-    
-  }
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee2", "dependent2");
+    testGraph.RemoveDependency("dependee", "dependent");
+    testGraph.RemoveDependency("dependee2", "dependent2");
 
-  [TestMethod]
-  public void DependencyGraphSize_SingleElementGraph_Valid()
-  {
-    
+    Assert.AreEqual(0, testGraph.Size);
   }
 
   [TestMethod]
   public void DependencyGraphHasDependents_EmptyGraph_Valid()
   {
-    
+    DependencyGraph testGraph = new DependencyGraph();
+
+    Assert.IsFalse(testGraph.HasDependents("dependee"));
   }
 
   [TestMethod]
   public void DependencyGraphHasDependents_FilledGraphNoDependents_Valid()
   {
-    
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee2", "dependee");
+
+    Assert.IsFalse(testGraph.HasDependents("dependee"));
   }
 
   [TestMethod]
   public void DependencyGraphHasDependents_FilledGraphMixed_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee2", "dependee");
     
+    Assert.IsTrue(testGraph.HasDependents("dependee"));
   }
 
   [TestMethod]
-  public void DependencyGraphHasDependents_FilledGraphNoDependees_Valid()
+  public void DependencyGraphHasDependents_FilledGraphManyDependents_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee", "dependent2");
+    testGraph.AddDependency("dependee", "dependent3");
     
+    Assert.IsTrue(testGraph.HasDependents("dependee"));
   }
 
   [TestMethod]
   public void DependencyGraphHasDependents_SingleElementGraph_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
     
+    Assert.IsTrue(testGraph.HasDependents("dependee"));
   }
-  
   
   [TestMethod]
   public void DependencyGraphHasDependees_EmptyGraph_Valid()
   {
-    
-  }
+    DependencyGraph testGraph = new DependencyGraph();
 
-  [TestMethod]
-  public void DependencyGraphHasDependees_FilledGraphNoDependents_Valid()
-  {
-    
-  }
-
-  [TestMethod]
-  public void DependencyGraphHasDependees_FilledGraphMixed_Valid()
-  {
-    
+    Assert.IsFalse(testGraph.HasDependees("dependent"));
   }
 
   [TestMethod]
   public void DependencyGraphHasDependees_FilledGraphNoDependees_Valid()
   {
-    
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependent", "dependent2");
+
+    Assert.IsFalse(testGraph.HasDependees("dependent"));
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependees_FilledGraphMixed_Valid()
+  {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependent", "dependent2");
+    testGraph.AddDependency("dependee", "dependent");
+
+    Assert.IsTrue(testGraph.HasDependees("dependent"));
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependees_FilledGraphManyDependees_Valid()
+  {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee2", "dependent");
+    testGraph.AddDependency("dependee", "dependent");
+
+    Assert.IsTrue(testGraph.HasDependees("dependent"));
   }
 
   [TestMethod]
   public void DependencyGraphHasDependees_SingleElementGraph_Valid()
   {
-    
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+
+    Assert.IsTrue(testGraph.HasDependees("dependent"));
   }
   
-  
-  
-
   [TestMethod]
   public void DependencyGraphGetDependents_ReturnsIEnumerableOfStrings_Valid()
   {
