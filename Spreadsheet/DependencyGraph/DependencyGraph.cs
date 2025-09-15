@@ -127,6 +127,7 @@ public class DependencyGraph
     /// <param name="dependent"> the name of the node that cannot be evaluated until after dependee</param>
     public void AddDependency(string dependee, string dependent)
     {
+        
     }
 
     /// <summary>
@@ -138,6 +139,7 @@ public class DependencyGraph
     /// <param name="dependent"> The name of the node that cannot be evaluated until after dependee</param>
     public void RemoveDependency(string dependee, string dependent)
     {
+        pairs.RemovePair(dependee, dependent);
     }
 
     /// <summary>
