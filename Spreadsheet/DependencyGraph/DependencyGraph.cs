@@ -54,7 +54,7 @@ using System.Reflection;
 public class DependencyGraph
 {
 
-    private DependencyDict pairs = new DependencyDict();
+    private DependencyDict _pairs = new DependencyDict();
     
     /// <summary>
     ///   Initializes a new instance of the <see cref="DependencyGraph"/> class.
@@ -69,7 +69,7 @@ public class DependencyGraph
     /// </summary>
     public int Size
     {
-        get { return pairs.GetSize(); }
+        get { return _pairs.GetSize(); }
     }
 
     /// <summary>
@@ -79,7 +79,7 @@ public class DependencyGraph
     /// <returns> true if the node has dependents. </returns>
     public bool HasDependents(string nodeName)
     {
-        return pairs.ContainsDependee(nodeName);
+        return _pairs.ContainsDependee(nodeName);
     }
 
     /// <summary>
@@ -89,7 +89,7 @@ public class DependencyGraph
     /// <param name="nodeName">The name of the node.</param>
     public bool HasDependees(string nodeName)
     {
-        return pairs.ContainsDependent(nodeName);
+        return _pairs.ContainsDependent(nodeName);
     }
 
     /// <summary>
@@ -101,7 +101,7 @@ public class DependencyGraph
     /// <returns> The dependents of nodeName. </returns>
     public IEnumerable<string> GetDependents(string nodeName)
     {
-        return pairs.Dependents(nodeName);
+        return _pairs.Dependents(nodeName);
     }
 
     /// <summary>
@@ -113,7 +113,7 @@ public class DependencyGraph
     /// <returns> The dependees of nodeName. </returns>
     public IEnumerable<string> GetDependees(string nodeName)
     {
-        return pairs.Dependees(nodeName);
+        return _pairs.Dependees(nodeName);
     }
 
     /// <summary>
@@ -127,7 +127,7 @@ public class DependencyGraph
     /// <param name="dependent"> the name of the node that cannot be evaluated until after dependee</param>
     public void AddDependency(string dependee, string dependent)
     {
-        pairs.Add(dependee, dependent);
+        _pairs.Add(dependee, dependent);
     }
 
     /// <summary>
@@ -139,7 +139,7 @@ public class DependencyGraph
     /// <param name="dependent"> The name of the node that cannot be evaluated until after dependee</param>
     public void RemoveDependency(string dependee, string dependent)
     {
-        pairs.RemovePair(dependee, dependent);
+        _pairs.RemovePair(dependee, dependent);
     }
 
     /// <summary>
@@ -150,15 +150,15 @@ public class DependencyGraph
     /// <param name="newDependents"> The new dependents for nodeName</param>
     public void ReplaceDependents(string nodeName, IEnumerable<string> newDependents)
     {
-        List<string> oldDependents = pairs.Dependents(nodeName);
+        List<string> oldDependents = _pairs.Dependents(nodeName);
         foreach (string dependent in oldDependents)
         {
-            pairs.RemovePair(nodeName, dependent);
+            _pairs.RemovePair(nodeName, dependent);
         }
 
         foreach (string dependent in newDependents)
         {
-            pairs.Add(nodeName, dependent);
+            _pairs.Add(nodeName, dependent);
         }
     }
 
@@ -172,15 +172,15 @@ public class DependencyGraph
     /// <param name="newDependees"> The new dependees for nodeName</param>
     public void ReplaceDependees(string nodeName, IEnumerable<string> newDependees)
     {
-        List<string> oldDependees = pairs.Dependents(nodeName);
+        List<string> oldDependees = _pairs.Dependees(nodeName);
         foreach (string dependee in oldDependees)
         {
-            pairs.RemovePair(dependee, nodeName);
+            _pairs.RemovePair(dependee, nodeName);
         }
 
         foreach (string dependee in newDependees)
         {
-            pairs.Add(dependee, nodeName);
+            _pairs.Add(dependee, nodeName);
         }
     }
 
@@ -214,24 +214,6 @@ public class DependencyGraph
             {
                 _dependents.Add(dependent, 1);
             }
-        }
-
-        public void AddAll(IEnumerable<(string, string)> pairs)
-        {
-            foreach ((string, string) pair in pairs)
-            {
-                this.Add(pair.Item1, pair.Item2);
-            }
-        }
-
-        public bool ContainsPair(string dependee, string dependent)
-        {
-            if (this._dependeeToEnt.Contains((dependee, dependent)))
-            {
-                return true;
-            }
-
-            return false;
         }
 
         public bool ContainsDependee(string dependee)
@@ -309,7 +291,8 @@ public class DependencyGraph
 
         public void RemovePair(string dependee, string dependent)
         {
-            if (this._dependees.ContainsKey(dependee) && this._dependents.ContainsKey(dependent))
+            if (this._dependees.ContainsKey(dependee) && this._dependents.ContainsKey(dependent)
+                && this._dependeeToEnt.Contains((dependee, dependent)))
             {
                 this._dependeeToEnt.Remove((dependee, dependent));
                 this._dependentToEe.Remove((dependent, dependee));

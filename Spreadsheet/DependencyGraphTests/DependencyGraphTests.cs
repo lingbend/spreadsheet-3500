@@ -515,10 +515,10 @@ public class DependencyGraphTests
     testGraph.AddDependency("dependent", "dependee");
     testGraph.RemoveDependency("dependee", "dependent");
     
-    IEnumerable<string> result = testGraph.GetDependees("dependent");
+    IEnumerable<string> result = testGraph.GetDependees("dependee");
     
     Assert.HasCount(1, result);
-    Assert.Contains<string>("dependee", result);
+    Assert.Contains<string>("dependent", result);
 
     result = testGraph.GetDependents("dependent");
     
@@ -748,7 +748,7 @@ public class DependencyGraphTests
     DependencyGraph testGraph = new DependencyGraph();
     testGraph.AddDependency("dependee", "dependent");
 
-    testGraph.ReplaceDependents("dependent", ["dependee2"]);
+    testGraph.ReplaceDependents("dependee", ["dependent2"]);
     Assert.AreEqual(1, testGraph.Size);
   }
 }
