@@ -221,37 +221,75 @@ public class DependencyGraphTests
   [TestMethod]
   public void DependencyGraphGetDependents_ReturnsIEnumerableOfStrings_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee2", "dependent2");
+
+    Object result = testGraph.GetDependents("dependee");
     
+    Assert.IsInstanceOfType<IEnumerable<string>>(result);
   }
 
   [TestMethod]
   public void DependencyGraphGetDependents_SingleDependent_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee2", "dependent2");
+
+    IEnumerable<string> result = testGraph.GetDependents("dependee");
     
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependent", result);
   }
 
   [TestMethod]
   public void DependencyGraphGetDependents_MultipleDependents_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee", "dependent2");
+
+    IEnumerable<string> result = testGraph.GetDependents("dependee");
     
+    Assert.HasCount(2, result);
+    Assert.Contains<string>("dependent", result);
+    Assert.Contains<string>("dependent2", result);
+
   }
 
   [TestMethod]
   public void DependencyGraphGetDependents_NoDependents_Valid()
   {
-    
-  }
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee2", "dependent");
+    testGraph.AddDependency("dependee2", "dependee");
 
+    IEnumerable<string> result = testGraph.GetDependents("dependee");
+    
+    Assert.HasCount(0, result);
+  }
+  
   [TestMethod]
   public void DependencyGraphGetDependents_SingleGraphElement_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+
+    IEnumerable<string> result = testGraph.GetDependents("dependee");
     
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependent", result);
   }
 
   [TestMethod]
   public void DependencyGraphGetDependents_NoGraphElements_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+
+    IEnumerable<string> result = testGraph.GetDependents("dependee");
     
+    Assert.HasCount(0, result);
   }
   
   
@@ -259,37 +297,74 @@ public class DependencyGraphTests
   [TestMethod]
   public void DependencyGraphGetDependees_ReturnsIEnumerableOfStrings_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee2", "dependent2");
+
+    Object result = testGraph.GetDependees("dependent");
     
+    Assert.IsInstanceOfType<IEnumerable<string>>(result);
   }
 
   [TestMethod]
   public void DependencyGraphGetDependees_SingleDependee_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee2", "dependent2");
+
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
     
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependee", result);
   }
 
   [TestMethod]
   public void DependencyGraphGetDependees_MultipleDependees_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+    testGraph.AddDependency("dependee2", "dependent");
+
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
     
+    Assert.HasCount(2, result);
+    Assert.Contains<string>("dependee", result);
+    Assert.Contains<string>("dependee2", result);
   }
 
   [TestMethod]
-  public void DependencyGraphGetDependees_NoDependents_Valid()
+  public void DependencyGraphGetDependees_NoDependees_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependent", "dependee");
+    testGraph.AddDependency("dependee2", "dependent2");
+
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
     
+    Assert.HasCount(0, result);
   }
 
   [TestMethod]
   public void DependencyGraphGetDependees_SingleGraphElement_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+    testGraph.AddDependency("dependee", "dependent");
+
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
     
+    Assert.HasCount(1, result);
+    Assert.Contains<string>("dependee", result);
   }
 
   [TestMethod]
   public void DependencyGraphGetDependees_NoGraphElements_Valid()
   {
+    DependencyGraph testGraph = new DependencyGraph();
+
+    IEnumerable<string> result = testGraph.GetDependees("dependent");
     
+    Assert.HasCount(0, result);
   }
   
   [TestMethod]
