@@ -7,6 +7,7 @@
 // Version 1.3 - H. James de St. Germain Fall 2024
 
 namespace DependencyGraph;
+using System.Reflection;
 
 /// <summary>
 ///   <para>
@@ -52,6 +53,7 @@ namespace DependencyGraph;
 /// </summary>
 public class DependencyGraph
 {
+
     /// <summary>
     ///   Initializes a new instance of the <see cref="DependencyGraph"/> class.
     ///   The initial DependencyGraph is empty.
@@ -156,5 +158,143 @@ public class DependencyGraph
     /// <param name="newDependees"> The new dependees for nodeName</param>
     public void ReplaceDependees(string nodeName, IEnumerable<string> newDependees)
     {
+    }
+
+    private class DependencyDict
+    {
+        private HashSet<(string, string)> _dependeeToEnt = new HashSet<(string, string)>();
+        private HashSet<(string, string)> _dependentToEe = new HashSet<(string, string)>();
+        private Dictionary<string, int> _dependees = new Dictionary<string, int>();
+        private Dictionary<string, int> _dependents = new Dictionary<string, int>();
+
+        public DependencyDict() {}
+
+        public void Add(string dependee, string dependent)
+        {
+            _dependeeToEnt.Add((dependee, dependent));
+            _dependentToEe.Add((dependent, dependee));
+            if (_dependees.ContainsKey(dependee))
+            {
+                _dependees[dependee] += 1;
+            }
+            else
+            {
+                _dependees.Add(dependee, 1);
+            }
+
+            if (_dependents.ContainsKey(dependent))
+            {
+                _dependents[dependent] += 1;
+            }
+            else
+            {
+                _dependents.Add(dependent, 1);
+            }
+        }
+
+        public void AddAll(IEnumerable<(string, string)> pairs)
+        {
+            foreach ((string, string) pair in pairs)
+            {
+                this.Add(pair.Item1, pair.Item2);
+            }
+        }
+
+        public bool ContainsPair(string dependee, string dependent)
+        {
+            if (this._dependeeToEnt.Contains((dependee, dependent)))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        public bool ContainsDependee(string dependee)
+        {
+            if (this._dependees.ContainsKey(dependee))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        public bool ContainsDependent(string dependent)
+        {
+            if (this._dependents.ContainsKey(dependent))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        public List<string> Dependees(string dependent)
+        {
+            List<string> dependees = new List<string>();
+
+            if (this._dependents.ContainsKey(dependent))
+            {
+                int numDependees = this._dependents[dependent];
+                foreach ((string, string) pair in this._dependeeToEnt)
+                {
+                    if (pair.Item2 == dependent)
+                    {
+                        numDependees -= 1;
+                        dependees.Add(pair.Item1);
+                    }
+
+                    if (numDependees == 0)
+                    {
+                        break;
+                    }
+                }
+            }
+            return dependees;
+        }
+        
+        public List<string> Dependents(string dependee)
+        {
+            List<string> dependents = new List<string>();
+
+            if (this._dependees.ContainsKey(dependee))
+            {
+                int numDependees = this._dependees[dependee];
+                foreach ((string, string) pair in this._dependeeToEnt)
+                {
+                    if (pair.Item1 == dependee)
+                    {
+                        numDependees -= 1;
+                        dependents.Add(pair.Item2);
+                    }
+
+                    if (numDependees == 0)
+                    {
+                        break;
+                    }
+                }
+            }
+            return dependents;
+        }
+
+        public void RemovePair(string dependee, string dependent)
+        {
+            if (this._dependees.ContainsKey(dependee) && this._dependents.ContainsKey(dependent))
+            {
+                this._dependeeToEnt.Remove((dependee, dependent));
+                this._dependentToEe.Remove((dependent, dependee));
+                this._dependees[dependee] -= 1;
+                if (this._dependees[dependee] <= 0)
+                {
+                    this._dependees.Remove(dependee);
+                }
+                this._dependents[dependent] -= 1;
+                if (this._dependents[dependent] <= 0)
+                {
+                    this._dependents.Remove(dependent);
+                }
+            }
+        }
     }
 }
