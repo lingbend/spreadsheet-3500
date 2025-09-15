@@ -54,6 +54,8 @@ using System.Reflection;
 public class DependencyGraph
 {
 
+    private DependencyDict pairs = new DependencyDict();
+    
     /// <summary>
     ///   Initializes a new instance of the <see cref="DependencyGraph"/> class.
     ///   The initial DependencyGraph is empty.
@@ -67,7 +69,7 @@ public class DependencyGraph
     /// </summary>
     public int Size
     {
-        get { return 0; }
+        get { return pairs.GetSize(); }
     }
 
     /// <summary>
@@ -276,6 +278,11 @@ public class DependencyGraph
                 }
             }
             return dependents;
+        }
+
+        public int GetSize()
+        {
+            return this._dependeeToEnt.Count;
         }
 
         public void RemovePair(string dependee, string dependent)
