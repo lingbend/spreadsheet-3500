@@ -1,0 +1,433 @@
+﻿namespace DependencyGraphTests;
+
+using DependencyGraph;
+
+/// <summary>
+///   This is a test class for DependencyGraphTest and is intended
+///   to contain all DependencyGraphTest Unit Tests
+/// </summary>
+[TestClass]
+public class DependencyGraphTests
+{
+  /// <summary>
+  ///   TODO:  Explain carefully what this code tests.
+  ///          Also, update in-line comments as appropriate.
+  /// </summary>
+  [TestMethod]
+  [Timeout( 2000 )]  // 2 second run time limit
+  public void StressTest()
+  {
+    DependencyGraph dg = new();
+
+    // A bunch of strings to use
+    const int SIZE = 200;
+    string[] letters = new string[SIZE];
+    for ( int i = 0; i < SIZE; i++ )
+    {
+      letters[i] = string.Empty + ( (char) ( 'a' + i ) );
+    }
+
+    // The correct answers
+    HashSet<string>[] dependents = new HashSet<string>[SIZE];
+    HashSet<string>[] dependees = new HashSet<string>[SIZE];
+    for ( int i = 0; i < SIZE; i++ )
+    {
+      dependents[i] = [];
+      dependees[i] = [];
+    }
+
+    // Add a bunch of dependencies
+    for ( int i = 0; i < SIZE; i++ )
+    {
+      for ( int j = i + 1; j < SIZE; j++ )
+      {
+        dg.AddDependency( letters[i], letters[j] );
+        dependents[i].Add( letters[j] );
+        dependees[j].Add( letters[i] );
+      }
+    }
+
+    // Remove a bunch of dependencies
+    for ( int i = 0; i < SIZE; i++ )
+    {
+      for ( int j = i + 4; j < SIZE; j += 4 )
+      {
+        dg.RemoveDependency( letters[i], letters[j] );
+        dependents[i].Remove( letters[j] );
+        dependees[j].Remove( letters[i] );
+      }
+    }
+
+    // Add some back
+    for ( int i = 0; i < SIZE; i++ )
+    {
+      for ( int j = i + 1; j < SIZE; j += 2 )
+      {
+        dg.AddDependency( letters[i], letters[j] );
+        dependents[i].Add( letters[j] );
+        dependees[j].Add( letters[i] );
+      }
+    }
+
+    // Remove some more
+    for ( int i = 0; i < SIZE; i += 2 )
+    {
+      for ( int j = i + 3; j < SIZE; j += 3 )
+      {
+        dg.RemoveDependency( letters[i], letters[j] );
+        dependents[i].Remove( letters[j] );
+        dependees[j].Remove( letters[i] );
+      }
+    }
+
+    // Make sure everything is right
+    for ( int i = 0; i < SIZE; i++ )
+    {
+      Assert.IsTrue( dependents[i].SetEquals( new HashSet<string>( dg.GetDependents( letters[i] ) ) ) );
+      Assert.IsTrue( dependees[i].SetEquals( new HashSet<string>( dg.GetDependees( letters[i] ) ) ) );
+    }
+  }
+
+  [TestMethod]
+  public void DependencyGraphConstructor_NullInput_Valid()
+  {
+    _ = new DependencyGraph();
+  }
+
+  [TestMethod]
+  public void DependencyGraphSize_EmptyGraph_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphSize_FilledGraph_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphSize_FilledGraphShrinks_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphSize_FilledGraphToEmpty_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphSize_SingleElementGraph_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependents_EmptyGraph_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependents_FilledGraphNoDependents_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependents_FilledGraphMixed_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependents_FilledGraphNoDependees_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependents_SingleElementGraph_Valid()
+  {
+    
+  }
+  
+  
+  [TestMethod]
+  public void DependencyGraphHasDependees_EmptyGraph_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependees_FilledGraphNoDependents_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependees_FilledGraphMixed_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependees_FilledGraphNoDependees_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphHasDependees_SingleElementGraph_Valid()
+  {
+    
+  }
+  
+  
+  
+
+  [TestMethod]
+  public void DependencyGraphGetDependents_ReturnsIEnumerableOfStrings_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphGetDependents_SingleDependent_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphGetDependents_MultipleDependents_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphGetDependents_NoDependents_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphGetDependents_SingleGraphElement_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphGetDependents_NoGraphElements_Valid()
+  {
+    
+  }
+  
+  
+  
+  [TestMethod]
+  public void DependencyGraphGetDependees_ReturnsIEnumerableOfStrings_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphGetDependees_SingleDependee_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphGetDependees_MultipleDependees_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphGetDependees_NoDependents_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphGetDependees_SingleGraphElement_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphGetDependees_NoGraphElements_Valid()
+  {
+    
+  }
+  
+  [TestMethod]
+  public void DependencyGraphAddDependency_NormalAdd_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphAddDependency_EmptyGraph_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphAddDependency_AddDuplicate_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphAddDependency_DependeeAndDependentExistInOtherPairs_Valid()
+  {
+    
+  }
+  
+  [TestMethod]
+  public void DependencyGraphAddDependency_DependeeAndDependentExistBackwards_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphAddDependencySize_AddingIncrementsSize_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphAddDependencySize_DuplicateAdding_Valid()
+  {
+    
+  }
+  
+  
+  [TestMethod]
+  public void DependencyGraphRemoveDependency_NormalRemove_Valid()
+  {
+    
+  }
+  
+  [TestMethod]
+  public void DependencyGraphRemoveDependency_RemoveNonExistent_Valid()
+  {
+    
+  }
+  
+  [TestMethod]
+  public void DependencyGraphRemoveDependency_EmptyGraph_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphRemoveDependency_DependeeAndDependentExistInOtherPairs_Valid()
+  {
+    
+  }
+  [TestMethod]
+  public void DependencyGraphRemoveDependency_DependeeAndDependentExistBackwards_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphRemoveDependencySize_RemovingDecrementsSize_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphRemoveDependencySize_DuplicateRemoving_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphReplaceDependencies_EmptyGraph_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphReplaceDependencies_SingleReplacement_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphReplaceDependencies_MultipleReplacement_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphReplaceDependencies_EmptyInputList_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphReplaceDependenciesSize_MoreDependencies_Valid()
+  {
+    
+  }
+  
+  [TestMethod]
+  public void DependencyGraphReplaceDependenciesSize_LessDependencies_Valid()
+  {
+    
+  }
+  
+  [TestMethod]
+  public void DependencyGraphReplaceDependenciesSize_SameNumberDependencies_Valid()
+  {
+    
+  }
+  
+  
+  [TestMethod]
+  public void DependencyGraphReplaceDependees_EmptyGraph_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphReplaceDependees_SingleReplacement_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphReplaceDependees_MultipleReplacement_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphReplaceDependees_EmptyInputList_Valid()
+  {
+    
+  }
+
+  [TestMethod]
+  public void DependencyGraphReplaceDependees_MoreDependees_Valid()
+  {
+    
+  }
+  
+  [TestMethod]
+  public void DependencyGraphReplaceDependees_LessDependees_Valid()
+  {
+    
+  }
+  
+  [TestMethod]
+  public void DependencyGraphReplaceDependeesSize_SameNumberDependees_Valid()
+  {
+    
+  }
+}
