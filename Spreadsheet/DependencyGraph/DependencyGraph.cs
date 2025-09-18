@@ -5,9 +5,9 @@
 //   (Clarified meaning of dependent and dependee)
 //   (Clarified names in solution/project structure)
 // Version 1.3 - H. James de St. Germain Fall 2024
+// Version 1.4 - Benjamin Lingwall Fall 2025 (Fleshed out skeleton code).
 
 namespace DependencyGraph;
-using System.Reflection;
 
 /// <summary>
 ///   <para>
@@ -195,7 +195,8 @@ public class DependencyGraph
     
     /// <summary>
     ///   <para>
-    ///     The DependencyDict stores pairs (<see cref="DependencyGraph"/> for more details) as tuples of strings in
+    ///     The DependencyDict stores pairs (<see cref="DependencyGraph"/> for more details) as
+    ///     <see cref="Node"/> representing strings and their associated relationships.
     ///     2 HashSets and 2 Dictionaries, allow quick lookup and modification.
     ///   </para>
     ///   <para>
@@ -205,84 +206,60 @@ public class DependencyGraph
     private class DependencyDict
     {
         /// <summary>
-        ///   Variable stores tuples of strings with the first as the dependee and second as dependent
+        ///   Variable stores Nodes representing a string and its relations to other strings
         /// </summary>
-        private HashSet<(string, string)> _dependeeToEnt = new HashSet<(string, string)>();
+        private Dictionary<string, Node> _nodes = new Dictionary<string, Node>();
         
         /// <summary>
-        ///   Variable stores tuples of strings with the first as the dependent and second as dependee
+        ///   Variable stores the number of pairs
         /// </summary>
-        private HashSet<(string, string)> _dependentToEe = new HashSet<(string, string)>();
-        
-        /// <summary>
-        ///   Variable stores dependee strings as keys with number of dependents as int value
-        /// </summary>
-        private Dictionary<string, int> _dependees = new Dictionary<string, int>();
-        
-        /// <summary>
-        ///   Variable stores dependent strings as keys with number of dependents as int value
-        /// </summary>
-        private Dictionary<string, int> _dependents = new Dictionary<string, int>();
+        private int _size;
 
         /// <summary>
-        ///   Empty constructor. Nothing else needed here.
-        /// </summary>
-        public DependencyDict() {}
-
-        /// <summary>
-        ///   This method takes a dependee string and dependent and adds the pair to all 4 private variables.
-        ///   Increments dependee to dependent count and vice versa.
+        ///   This method takes a dependee string and dependent and stores the relation as <see cref="Node"/>s.
+        ///   New Node objects are added as needed.
         /// </summary>
         /// <param name="dependee"> string corresponding to dependee </param>
         /// <param name="dependent"> string corresponding to dependent </param>
         public void Add(string dependee, string dependent)
         {
-            _dependeeToEnt.Add((dependee, dependent));
-            _dependentToEe.Add((dependent, dependee));
-            if (_dependees.ContainsKey(dependee))
-            {
-                _dependees[dependee] += 1;
-            }
-            else
-            {
-                _dependees.Add(dependee, 1);
-            }
+            _nodes.TryAdd(dependee, new Node(dependee));
+            _nodes.TryAdd(dependent, new Node(dependent));
 
-            if (_dependents.ContainsKey(dependent))
+            if (_nodes[dependee].CreateRelation(dependee, dependent) |
+                _nodes[dependent].CreateRelation(dependee, dependent))
             {
-                _dependents[dependent] += 1;
-            }
-            else
-            {
-                _dependents.Add(dependent, 1);
+                _size++;
             }
         }
 
         /// <summary>
-        ///   This method takes a dependee string and checks if it exists using _dependees.
+        ///   This method takes a dependee string and checks if it has a <see cref="Node"/>.
+        ///   If it has one, it checks if it has any dependees.
         /// </summary>
         /// <param name="dependee"> string corresponding to dependee </param>
         /// <returns> a boolean of whether dependee was found </returns>
         public bool ContainsDependee(string dependee)
         {
-            if (this._dependees.ContainsKey(dependee))
+            if (_nodes.TryGetValue(dependee, out Node? value))
             {
-                return true;
+                return value.GetDependents().Count > 0;
             }
 
             return false;
         }
 
         /// <summary>
-        ///   This method takes a dependent string and checks if it exists using _dependent.
+        ///   This method takes a dependee=nt string and checks if it has a <see cref="Node"/>.
+        ///   If it has one, it checks if it has any dependents.
         /// </summary>
         /// <param name="dependent"> string corresponding to dependent </param>
         /// <returns> a boolean of whether dependent was found </returns>
         public bool ContainsDependent(string dependent)
         {
-            if (this._dependents.ContainsKey(dependent))
+            if (_nodes.TryGetValue(dependent, out Node? value))
             {
-                return true;
+                return value.GetDependees().Count > 0;
             }
 
             return false;
@@ -295,26 +272,12 @@ public class DependencyGraph
         /// <returns> a list of strings of dependees if any </returns>
         public List<string> Dependees(string dependent)
         {
-            List<string> dependees = new List<string>();
-
-            if (this._dependents.ContainsKey(dependent))
+            if (_nodes.TryGetValue(dependent, out Node? value))
             {
-                int numDependees = this._dependents[dependent];
-                foreach ((string, string) pair in this._dependeeToEnt)
-                {
-                    if (pair.Item2 == dependent)
-                    {
-                        numDependees -= 1;
-                        dependees.Add(pair.Item1);
-                    }
-
-                    if (numDependees == 0)
-                    {
-                        break;
-                    }
-                }
+                return new List<string>(value.GetDependees());
             }
-            return dependees;
+
+            return new List<string>();
         }
         
         /// <summary>
@@ -324,26 +287,13 @@ public class DependencyGraph
         /// <returns> a list of strings of dependees if any </returns>
         public List<string> Dependents(string dependee)
         {
-            List<string> dependents = new List<string>();
-
-            if (this._dependees.ContainsKey(dependee))
+            
+            if (_nodes.TryGetValue(dependee, out Node? value))
             {
-                int numDependees = this._dependees[dependee];
-                foreach ((string, string) pair in this._dependeeToEnt)
-                {
-                    if (pair.Item1 == dependee)
-                    {
-                        numDependees -= 1;
-                        dependents.Add(pair.Item2);
-                    }
-
-                    if (numDependees == 0)
-                    {
-                        break;
-                    }
-                }
+                return new List<string>(value.GetDependents());
             }
-            return dependents;
+
+            return new List<string>();
         }
 
         /// <summary>
@@ -352,33 +302,168 @@ public class DependencyGraph
         /// <returns> the int of ordered pairs stored. </returns>
         public int GetSize()
         {
-            return this._dependeeToEnt.Count;
+            return _size;
         }
 
         
         /// <summary>
-        ///   This method removes the ordered pair from all private variables.
+        ///   This method removes the ordered pair from all <see cref="Node"/> objects for the dependee and dependent.
         /// </summary>
         /// <param name="dependee"> string corresponding to dependee </param>
         /// <param name="dependent"> string corresponding to dependee </param>
         public void RemovePair(string dependee, string dependent)
         {
-            if (this._dependees.ContainsKey(dependee) && this._dependents.ContainsKey(dependent)
-                && this._dependeeToEnt.Contains((dependee, dependent)))
+            if (_nodes.TryGetValue(dependee, out Node? value))
             {
-                this._dependeeToEnt.Remove((dependee, dependent));
-                this._dependentToEe.Remove((dependent, dependee));
-                this._dependees[dependee] -= 1;
-                if (this._dependees[dependee] <= 0)
+                if (value.DeleteRelation(dependee, dependent))
                 {
-                    this._dependees.Remove(dependee);
-                }
-                this._dependents[dependent] -= 1;
-                if (this._dependents[dependent] <= 0)
-                {
-                    this._dependents.Remove(dependent);
+                    _size--;
                 }
             }
+            if (_nodes.TryGetValue(dependent, out Node? value2))
+            {
+                value2.DeleteRelation(dependee, dependent);
+            }
         }
+
+        /// <summary>
+        ///   <para>
+        ///     The Node class stores each dependent string and its relationships (dependent and dependees) in HashSets.
+        ///   </para>
+        ///   <para>
+        ///     The class contains GetDependees, GetDependents, CreateRelation, DeleteRelation,
+        ///     as well as Equals and GetHashCode Overrides.
+        ///   </para>
+        /// </summary>
+        private class Node
+        {
+            /// <summary>
+            ///   Variable stores strings of dependees of identity string.
+            /// </summary>
+            private HashSet<string> _stringDependees = new HashSet<string>();
+            
+            /// <summary>
+            ///   Variable stores strings of dependents of identity string.
+            /// </summary>
+            private HashSet<string> _stringDependents = new HashSet<string>();
+            
+            /// <summary>
+            ///   Variable stores identity string.
+            /// </summary>
+            private string _identity;
+
+            /// <summary>
+            ///   This constructor stores the Node's identity.
+            /// </summary>
+            /// <param name="identity"> string corresponding to the node </param>
+            public Node(string identity)
+            {
+                _identity = identity;
+            }
+
+            /// <summary>
+            ///   This method returns the Node's dependees.
+            /// </summary>
+            /// <returns> a HashSet of strings of dependees</returns>
+            public HashSet<String> GetDependees()
+            {
+                return _stringDependees;
+            }
+            
+            /// <returns> a list of strings of dependees if any </returns>
+            /// <summary>
+            ///   This method returns the Node's dependents.
+            /// </summary>
+            /// <returns> a HashSet of strings of dependents</returns>
+            public HashSet<string> GetDependents()
+            {
+                return _stringDependents;
+            }
+            
+            /// <summary>
+            ///   This method adds the relationship between the dependee and dependent to private variables if it does
+            ///   not already exist. Detects intelligently whether the Node is the dependent or dependee.
+            /// </summary>
+            /// <param name="dependee"> string corresponding to dependee </param>
+            /// <param name="dependent"> string corresponding to dependent </param>
+            /// <returns> a boolean of whether the relation was added or not </returns>
+            public bool CreateRelation(string dependee, string dependent)
+            {
+                if (dependee == _identity && !_stringDependents.Contains(dependent))
+                {
+                    if (_stringDependents.Add(dependent))
+                    {
+                        return true;
+                    }
+                }
+                else if (dependent == _identity && !_stringDependees.Contains(dependee))
+                {
+                    if (_stringDependees.Add(dependee))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            /// <summary>
+            ///   This method deletes the relationship between the dependee and dependent in private variables if it
+            ///   already exists. Detects intelligently whether the Node is the dependent or dependee.
+            /// </summary>
+            /// <param name="dependee"> string corresponding to dependee </param>
+            /// <param name="dependent"> string corresponding to dependent </param>
+            /// <returns> a boolean of whether the relation was added or not </returns>
+            public bool DeleteRelation(string dependee, string dependent)
+            {
+                if (dependee == _identity && _stringDependents.Contains(dependent))
+                {
+                    if (_stringDependents.Remove(dependent))
+                    {
+                        return true;
+                    }
+                }
+                else if (dependent == _identity && _stringDependees.Contains(dependee))
+                {
+                    if (_stringDependees.Remove(dependee))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            /// <summary>
+            ///   This method overrides the default Equals. Checks if the object is a Node and if they have the same
+            ///   identity.
+            /// </summary>
+            /// <param name="obj"> The object being compared to this </param>
+            /// <returns> a boolean of whether the objects are "equal" </returns>
+            public override bool Equals(object? obj)
+            {
+                if (obj == null)
+                {
+                    return false;
+                }
+                if (obj.GetType() != typeof(Node))
+                {
+                    return false;
+                }
+                if (((Node)obj)._identity == _identity)
+                {
+                    return true;
+                }
+                return false;
+            }
+
+            /// <summary>
+            ///   This method overrides the default GetHashCode. Returns the HashCode of the string identity.
+            /// </summary>
+            /// <returns> a HashCode of the identity string </returns>
+            public override int GetHashCode()
+            {
+                return _identity.GetHashCode();
+            }
+        }
+        
     }
 }
