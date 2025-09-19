@@ -17,6 +17,7 @@
 // </summary>
 
 using System.Collections;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
 namespace Formula;
@@ -423,7 +424,7 @@ public class Formula
             return false;
         }
     }
-
+    
     /// <summary>
     ///   <para>
     ///     Evaluates this Formula, using the lookup delegate to determine the values of
@@ -456,9 +457,27 @@ public class Formula
         Stack<Token> valueStack = new Stack<Token>();
         Stack<Token> operatorStack = new Stack<Token>();
 
-        foreach (Token token in _cleanOrderedObjTokens)
+        for (int i = 0; i < _cleanOrderedObjTokens.Count; i++)
         {
-            if (token.TokenType == Token.Type.Number)
+            Token token = _cleanOrderedObjTokens[i];
+            Token.Type tokenType = token.TokenType;
+            string tokenContents = token.Contents;
+
+            if (tokenType == Token.Type.Variable)
+            {
+                try
+                {
+                    token = new Token(lookup(tokenContents).ToString());
+                    tokenType = token.TokenType;
+                    tokenContents = token.Contents;
+                }
+                catch (ArgumentException)
+                {
+                    return new FormulaError("Variable Lookup Error");
+                }
+            }
+            
+            if (tokenType == Token.Type.Number)
             {
                 if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
                     (top.Contents == "*" || top.Contents == "/"))
@@ -477,36 +496,7 @@ public class Formula
                     valueStack.Push(token);
                 }
             }
-            else if (token.TokenType == Token.Type.Variable)
-            {
-                Token variable;
-                try
-                {
-                    variable = new Token(lookup(token.Contents).ToString());
-                }
-                catch (ArgumentException)
-                {
-                    return new FormulaError("Variable Lookup Error");
-                }
-                
-                if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
-                    (top.Contents == "*" || top.Contents == "/"))
-                {
-                    Token num = valueStack.Pop();
-                    Token op = operatorStack.Pop();
-                    if (CheckDivideByZero(op, variable))
-                    {
-                        return new FormulaError("Divide by Zero Error");
-                    }
-                    Token result = Token.Operate(num, op, variable);
-                    valueStack.Push(result);
-                }
-                else
-                {
-                    valueStack.Push(variable);
-                }
-            }
-            else if (token.TokenType == Token.Type.Operate && (token.Contents == "+" || token.Contents == "-"))
+            else if (tokenType == Token.Type.Operate && (tokenContents == "+" || tokenContents == "-"))
             {
                 if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
                     (top.Contents == "+" || top.Contents == "-"))
@@ -520,15 +510,11 @@ public class Formula
 
                 operatorStack.Push(token);
             }
-            else if (token.TokenType == Token.Type.Operate && (token.Contents == "*" || token.Contents == "/"))
+            else if (tokenType == Token.Type.Operate || tokenType == Token.Type.OpenParen)
             {
                 operatorStack.Push(token);
             }
-            else if (token.TokenType == Token.Type.OpenParen)
-            {
-                operatorStack.Push(token);
-            }
-            else if (token.TokenType == Token.Type.CloseParen)
+            else if (tokenType == Token.Type.CloseParen)
             {
 
                 if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
@@ -571,7 +557,6 @@ public class Formula
             return double.Parse(result.Contents);
         }
     }
-
 
     private bool CheckDivideByZero(Token op, Token divisor)
     {
