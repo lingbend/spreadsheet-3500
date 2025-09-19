@@ -474,8 +474,8 @@ public class Formula
             
             if (tokenType is Token.Type.Number)
             {
-                if (operatorStack.TryPeek(out Token? top) && top.TokenType is Token.Type.Operate &&
-                    (top.Contents is "*" or "/"))
+                if (operatorStack.TryPeek(out Token? top) && top.TokenType is Token.Type.Operate && 
+                    top.Contents is "*" or "/")
                 {
                     Token num = valueStack.Pop();
                     Token op = operatorStack.Pop();
