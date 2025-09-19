@@ -16,10 +16,6 @@
 // </authors>
 // </summary>
 
-using System.Collections;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
-
 namespace Formula;
 
 using System.Text.RegularExpressions;
@@ -607,7 +603,7 @@ public class Formula
     ///     </item>
     ///   </list>
     /// </summary>
-    public class Token
+    private class Token
     {
         
         /// <summary>
@@ -667,10 +663,6 @@ public class Formula
         /// <returns> a <see cref="Type"/> corresponding the string </returns>
         private Type GetTokenType(string input)
         {
-            if (input.Length == 0)
-            {
-                return Type.Invalid;
-            }
             if (input == "(")
             {
                 return Type.OpenParen;
@@ -696,303 +688,299 @@ public class Formula
 
         public static Token Operate(Token token1, Token op, Token token2)
         {
-                if (token1.TokenType == Type.Number && token2.TokenType == Type.Number)
+            switch (op.Contents)
+            {
+                case "+":
+                    return new Token((double.Parse(token1.Contents) + double.Parse(token2.Contents))
+                        .ToString());
+                case "-":
+                    return new Token((double.Parse(token1.Contents) - double.Parse(token2.Contents))
+                        .ToString());
+                case "*":
+                    return new Token((double.Parse(token1.Contents) * double.Parse(token2.Contents))
+                        .ToString());
+                default:
+                    return new Token((double.Parse(token1.Contents) / double.Parse(token2.Contents))
+                        .ToString());
+            }    
+        }
+
+    }
+    /// <summary>
+    ///   <para>
+    ///     This static class contains the individual tests of a Formula's validity according to standard infix notation.
+    ///     These are represented using <see cref="SyntaxRule"/> delegates that take in lists of
+    ///     <see cref="Token"/> objects and return an empty string if the test passes and
+    ///     a non-empty string containing an error message otherwise. 
+    ///   </para>
+    ///   <para>
+    ///     This class contains the following functionality:
+    ///   </para>
+    ///   <list type="bullet">
+    ///     <item>
+    ///         Get
+    ///     </item>
+    ///     <item>
+    ///        OneTokenRule
+    ///     </item>
+    ///     <item>
+    ///        ValidTokenRule
+    ///     </item>
+    ///     <item>
+    ///         ClosingParenRule
+    ///     </item>
+    ///     <item>
+    ///         BalancedParenRule
+    ///     </item>
+    ///     <item>
+    ///         FirstTokenRule
+    ///     </item>
+    ///     <item>
+    ///         LastTokenRule
+    ///     </item>
+    ///     <item>
+    ///         ParenthesisOperatorFollowingRule
+    ///     </item>
+    ///     <item>
+    ///         ExtraFollowingRule
+    ///     </item>
+    ///   </list>
+    /// </summary>
+    static class SyntaxRules
+    {
+        /// <summary>
+        ///   This is the delegate type for syntax rules. It takes in a list of <see cref="Token"/> and
+        ///   returns a string.
+        /// </summary>
+        public delegate string SyntaxRule(List<Token> tokens);
+        
+        /// <summary>
+        ///   This is an index of the <see cref="SyntaxRule"/> delegates for syntax checking.
+        /// </summary>
+        private static readonly List<SyntaxRule> RuleTestIndex = [OneTokenRule, ValidTokenRule, ClosingParenRule,
+            BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisOperatorFollowingRule, ExtraFollowingRule];
+        
+        /// <summary>
+        ///   This method is a getter for the variable <see cref="RuleTestIndex"/>
+        /// </summary>
+        /// <returns> a list of <see cref="SyntaxRule"/> delegates </returns>
+        public static List<SyntaxRule> Get()
+        {
+            return RuleTestIndex;
+        }
+
+        /// <summary>
+        ///   This method tests the rule that there must be at least 1 token.
+        /// </summary>
+        /// <param name="tokens"> a list of <see cref="Token"/> representing the <see cref="Formula"/></param>
+        /// <returns> an empty string if the test passes </returns>
+        /// <returns> throws a FormulaFormatException if the test fails </returns>
+        private static string OneTokenRule(List<Token> tokens)
+        {
+            if (tokens.Count == 0)
+            {
+                throw new FormulaFormatException("There must be at least one token.");
+            }
+            return string.Empty;
+        }
+
+        /// <summary>
+        ///   This method tests the rule that the only valid tokens are: (, ), +, -, *, /, variables, and numbers.
+        /// </summary>
+        /// <param name="tokens"> a list of <see cref="Token"/> representing the <see cref="Formula"/></param>
+        /// <returns> an empty string if the test passes </returns>
+        /// <returns> a string with an error message if the test fails </returns>
+        private static string ValidTokenRule(List<Token> tokens)
+        {
+            List<string> invalidTokens = new List<string>();
+            
+            foreach (Token token in tokens)
+            {
+                if (token.TokenType == Token.Type.Invalid)
                 {
-                    switch (op.Contents)
-                    {
-                        case "+":
-                            return new Token((double.Parse(token1.Contents) + double.Parse(token2.Contents))
-                                .ToString());
-                        case "-":
-                            return new Token((double.Parse(token1.Contents) - double.Parse(token2.Contents))
-                                .ToString());
-                        case "*":
-                            return new Token((double.Parse(token1.Contents) * double.Parse(token2.Contents))
-                                .ToString());
-                        case "/":
-                            return new Token((double.Parse(token1.Contents) / double.Parse(token2.Contents))
-                                .ToString());
-                    } 
+                    invalidTokens.Add(token.Contents);
                 }
-                return new Token(string.Empty);   
-        }
-
-    }
-}
-
-/// <summary>
-///   <para>
-///     This static class contains the individual tests of a Formula's validity according to standard infix notation.
-///     These are represented using <see cref="SyntaxRule"/> delegates that take in lists of
-///     <see cref="Formula.Token"/> objects and return an empty string if the test passes and
-///     a non-empty string containing an error message otherwise. 
-///   </para>
-///   <para>
-///     This class contains the following functionality:
-///   </para>
-///   <list type="bullet">
-///     <item>
-///         Get
-///     </item>
-///     <item>
-///        OneTokenRule
-///     </item>
-///     <item>
-///        ValidTokenRule
-///     </item>
-///     <item>
-///         ClosingParenRule
-///     </item>
-///     <item>
-///         BalancedParenRule
-///     </item>
-///     <item>
-///         FirstTokenRule
-///     </item>
-///     <item>
-///         LastTokenRule
-///     </item>
-///     <item>
-///         ParenthesisOperatorFollowingRule
-///     </item>
-///     <item>
-///         ExtraFollowingRule
-///     </item>
-///   </list>
-/// </summary>
-static class SyntaxRules
-{
-    /// <summary>
-    ///   This is the delegate type for syntax rules. It takes in a list of <see cref="Formula.Token"/> and
-    ///   returns a string.
-    /// </summary>
-    public delegate string SyntaxRule(List<Formula.Token> tokens);
-    
-    /// <summary>
-    ///   This is an index of the <see cref="SyntaxRule"/> delegates for syntax checking.
-    /// </summary>
-    private static readonly List<SyntaxRule> RuleTestIndex = [OneTokenRule, ValidTokenRule, ClosingParenRule,
-        BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisOperatorFollowingRule, ExtraFollowingRule];
-    
-    /// <summary>
-    ///   This method is a getter for the variable <see cref="RuleTestIndex"/>
-    /// </summary>
-    /// <returns> a list of <see cref="SyntaxRule"/> delegates </returns>
-    public static List<SyntaxRule> Get()
-    {
-        return RuleTestIndex;
-    }
-
-    /// <summary>
-    ///   This method tests the rule that there must be at least 1 token.
-    /// </summary>
-    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
-    /// <returns> an empty string if the test passes </returns>
-    /// <returns> throws a FormulaFormatException if the test fails </returns>
-    private static string OneTokenRule(List<Formula.Token> tokens)
-    {
-        if (tokens.Count == 0)
-        {
-            throw new FormulaFormatException("There must be at least one token.");
-        }
-        return string.Empty;
-    }
-
-    /// <summary>
-    ///   This method tests the rule that the only valid tokens are: (, ), +, -, *, /, variables, and numbers.
-    /// </summary>
-    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
-    /// <returns> an empty string if the test passes </returns>
-    /// <returns> an string with an error message if the test fails </returns>
-    private static string ValidTokenRule(List<Formula.Token> tokens)
-    {
-        List<string> invalidTokens = new List<string>();
-        
-        foreach (Formula.Token token in tokens)
-        {
-            if (token.TokenType == Formula.Token.Type.Invalid)
-            {
-                invalidTokens.Add(token.Contents);
             }
-        }
 
-        if (invalidTokens.Count >= 1)
-        {
-            return "The tokens: " + string.Join(" ", invalidTokens) + " are invalid.";
-        }
-        
-        return string.Empty;
-    }
-
-    /// <summary>
-    ///   This method tests the rule that there must never be more closing parentheses than opening ones when reading
-    ///   left to right.
-    /// </summary>
-    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
-    /// <returns> an empty string if the test passes </returns>
-    /// <returns> an string with an error message if the test fails </returns>
-    private static string ClosingParenRule(List<Formula.Token> tokens)
-    {
-        int openingParens = 0;
-        int closingParens = 0;
-        int index = 0;
-
-        foreach (Formula.Token token in tokens)
-        {
-            index++;
-            if (token.TokenType == Formula.Token.Type.OpenParen)
+            if (invalidTokens.Count >= 1)
             {
-                openingParens++;
+                return "The tokens: " + string.Join(" ", invalidTokens) + " are invalid.";
             }
-            else if (token.TokenType == Formula.Token.Type.CloseParen)
+            
+            return string.Empty;
+        }
+
+        /// <summary>
+        ///   This method tests the rule that there must never be more closing parentheses than opening ones when reading
+        ///   left to right.
+        /// </summary>
+        /// <param name="tokens"> a list of <see cref="Token"/> representing the <see cref="Formula"/></param>
+        /// <returns> an empty string if the test passes </returns>
+        /// <returns> a string with an error message if the test fails </returns>
+        private static string ClosingParenRule(List<Token> tokens)
+        {
+            int openingParens = 0;
+            int closingParens = 0;
+            int index = 0;
+
+            foreach (Token token in tokens)
             {
-                closingParens++;
+                index++;
+                if (token.TokenType == Token.Type.OpenParen)
+                {
+                    openingParens++;
+                }
+                else if (token.TokenType == Token.Type.CloseParen)
+                {
+                    closingParens++;
+                }
+
+                if (closingParens > openingParens)
+                {
+                    return "Too many closing parenthesis before opening parenthesis were detected at character: " +
+                           index;
+                }
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>
+        ///   This method tests the rule that there must be the same number of opening and closing parentheses.
+        /// </summary>
+        /// <param name="tokens"> a list of <see cref="Token"/> representing the <see cref="Formula"/></param>
+        /// <returns> an empty string if the test passes </returns>
+        /// <returns> a string with an error message if the test fails </returns>
+        private static string BalancedParenRule(List<Token> tokens)
+        {
+            int openingParens = 0;
+            int closingParens = 0;
+
+            foreach (Token token in tokens)
+            {
+                if (token.TokenType == Token.Type.OpenParen)
+                {
+                    openingParens++;
+                }
+                else if (token.TokenType == Token.Type.CloseParen)
+                {
+                    closingParens++;
+                }
             }
 
             if (closingParens > openingParens)
             {
-                return "Too many closing parenthesis before opening parenthesis were detected at character: " +
-                       index;
+                return "More closing parenthesis than opening detected.";
             }
-        }
-
-        return string.Empty;
-    }
-
-    /// <summary>
-    ///   This method tests the rule that there must be the same number of opening and closing parentheses.
-    /// </summary>
-    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
-    /// <returns> an empty string if the test passes </returns>
-    /// <returns> an string with an error message if the test fails </returns>
-    private static string BalancedParenRule(List<Formula.Token> tokens)
-    {
-        int openingParens = 0;
-        int closingParens = 0;
-
-        foreach (Formula.Token token in tokens)
-        {
-            if (token.TokenType == Formula.Token.Type.OpenParen)
+            if (closingParens < openingParens)
             {
-                openingParens++;
+                return "More opening parenthesis than closing detected.";  
             }
-            else if (token.TokenType == Formula.Token.Type.CloseParen)
+
+            return string.Empty;
+        }
+
+        /// <summary>
+        ///   This method tests the rule that the first token must be a number, variable, or opening parenthesis.
+        /// </summary>
+        /// <param name="tokens"> a list of <see cref="Token"/> representing the <see cref="Formula"/></param>
+        /// <returns> an empty string if the test passes </returns>
+        /// <returns> a string with an error message if the test fails </returns>
+        private static string FirstTokenRule(List<Token> tokens)
+        {
+            Token firstToken = tokens[0];
+            Token.Type tokenType = firstToken.TokenType;
+            
+            if (tokenType != Token.Type.OpenParen && tokenType != Token.Type.Number
+                                                          && tokenType != Token.Type.Variable)
             {
-                closingParens++;
+                return "The token " + firstToken.Contents + " is the incorrect type for a first token.";
             }
-        }
 
-        if (closingParens > openingParens)
-        {
-            return "More closing parenthesis than opening detected.";
+            return string.Empty;
         }
-        if (closingParens < openingParens)
-        {
-            return "More opening parenthesis than closing detected.";  
-        }
-
-        return string.Empty;
-    }
-
-    /// <summary>
-    ///   This method tests the rule that the first token must be a number, variable, or opening parenthesis.
-    /// </summary>
-    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
-    /// <returns> an empty string if the test passes </returns>
-    /// <returns> an string with an error message if the test fails </returns>
-    private static string FirstTokenRule(List<Formula.Token> tokens)
-    {
-        Formula.Token firstToken = tokens[0];
-        Formula.Token.Type tokenType = firstToken.TokenType;
         
-        if (tokenType != Formula.Token.Type.OpenParen && tokenType != Formula.Token.Type.Number
-                                                      && tokenType != Formula.Token.Type.Variable)
+        /// <summary>
+        ///   This method tests the rule that the last token must be a number, variable, or closing parenthesis.
+        /// </summary>
+        /// <param name="tokens"> a list of <see cref="Token"/> representing the <see cref="Formula"/></param>
+        /// <returns> an empty string if the test passes </returns>
+        /// <returns> a string with an error message if the test fails </returns>
+        private static string LastTokenRule(List<Token> tokens)
         {
-            return "The token " + firstToken.Contents + " is the incorrect type for a first token.";
+            Token lastToken = tokens[^1];
+            Token.Type tokenType = lastToken.TokenType;
+
+            
+            if (tokenType != Token.Type.CloseParen && tokenType != Token.Type.Number
+                                                           && tokenType != Token.Type.Variable)
+            {
+                return "The token " + lastToken.Contents + " is the incorrect type for a last token.";
+            }
+
+            return string.Empty;
         }
 
-        return string.Empty;
-    }
-    
-    /// <summary>
-    ///   This method tests the rule that the last token must be a number, variable, or closing parenthesis.
-    /// </summary>
-    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
-    /// <returns> an empty string if the test passes </returns>
-    /// <returns> an string with an error message if the test fails </returns>
-    private static string LastTokenRule(List<Formula.Token> tokens)
-    {
-        Formula.Token lastToken = tokens[^1];
-        Formula.Token.Type tokenType = lastToken.TokenType;
+        /// <summary>
+        ///   This method tests the rule that opening parentheses and operators must be followed only by
+        ///   a number, variable, or opening parenthesis.
+        /// </summary>
+        /// <param name="tokens"> a list of <see cref="Token"/> representing the <see cref="Formula"/></param>
+        /// <returns> an empty string if the test passes </returns>
+        /// <returns> a string with an error message if the test fails </returns>
+        private static string ParenthesisOperatorFollowingRule(List<Token> tokens)
+        {
+            int secondIndex = 1;
 
+            while (secondIndex < tokens.Count)
+            {
+                Token firstToken = tokens[secondIndex - 1];
+                Token secondToken = tokens[secondIndex];
+                secondIndex++;
+
+                if ((firstToken.TokenType == Token.Type.OpenParen || firstToken.TokenType == Token.Type.Operate)
+                    && (secondToken.TokenType != Token.Type.OpenParen && secondToken.TokenType != Token.Type.Number
+                                                                         && secondToken.TokenType != Token.Type.Variable))
+                {
+                    return "The wrong character: " + secondToken.Contents +
+                        ", following a " + firstToken.Contents + " was detected at index " + (secondIndex - 1);
+                }
+            }
+
+            return string.Empty;
+        }
         
-        if (tokenType != Formula.Token.Type.CloseParen && tokenType != Formula.Token.Type.Number
-                                                       && tokenType != Formula.Token.Type.Variable)
+        /// <summary>
+        ///   This method tests the rule that closing parentheses, variables, and numbers must be followed only by
+        ///   an operator or closing parenthesis.
+        /// </summary>
+        /// <param name="tokens"> a list of <see cref="Token"/> representing the <see cref="Formula"/></param>
+        /// <returns> an empty string if the test passes </returns>
+        /// <returns> a string with an error message if the test fails </returns>
+        private static string ExtraFollowingRule(List<Token> tokens)
         {
-            return "The token " + lastToken.Contents + " is the incorrect type for a last token.";
-        }
+            int secondIndex = 1;
 
-        return string.Empty;
-    }
-
-    /// <summary>
-    ///   This method tests the rule that opening parentheses and operators must be followed only by
-    ///   a number, variable, or opening parenthesis.
-    /// </summary>
-    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
-    /// <returns> an empty string if the test passes </returns>
-    /// <returns> an string with an error message if the test fails </returns>
-    private static string ParenthesisOperatorFollowingRule(List<Formula.Token> tokens)
-    {
-        int secondIndex = 1;
-
-        while (secondIndex < tokens.Count)
-        {
-            Formula.Token firstToken = tokens[secondIndex - 1];
-            Formula.Token secondToken = tokens[secondIndex];
-            secondIndex++;
-
-            if ((firstToken.TokenType == Formula.Token.Type.OpenParen || firstToken.TokenType == Formula.Token.Type.Operate)
-                && (secondToken.TokenType != Formula.Token.Type.OpenParen && secondToken.TokenType != Formula.Token.Type.Number
-                                                                     && secondToken.TokenType != Formula.Token.Type.Variable))
+            while (secondIndex < tokens.Count)
             {
-                return "The wrong character: " + secondToken.Contents +
-                    ", following a " + firstToken.Contents + " was detected at index " + (secondIndex - 1);
+                Token firstToken = tokens[secondIndex - 1];
+                Token secondToken = tokens[secondIndex];
+                secondIndex++;
+
+                if ((firstToken.TokenType == Token.Type.Number || firstToken.TokenType == Token.Type.Variable 
+                || firstToken.TokenType == Token.Type.CloseParen) && (secondToken.TokenType != Token.Type.Operate
+                                                                    && secondToken.TokenType != Token.Type.CloseParen))
+                {
+                    return "The wrong character: " + secondToken.Contents +
+                           ", following a " + firstToken.Contents + " was detected at index " + (secondIndex - 1);
+                }
             }
+
+            return string.Empty;
         }
-
-        return string.Empty;
+        
+        
     }
-    
-    /// <summary>
-    ///   This method tests the rule that closing parentheses, variables, and numbers must be followed only by
-    ///   an operator or closing parenthesis.
-    /// </summary>
-    /// <param name="tokens"> a list of <see cref="Formula.Token"/> representing the <see cref="Formula"/></param>
-    /// <returns> an empty string if the test passes </returns>
-    /// <returns> an string with an error message if the test fails </returns>
-    private static string ExtraFollowingRule(List<Formula.Token> tokens)
-    {
-        int secondIndex = 1;
-
-        while (secondIndex < tokens.Count)
-        {
-            Formula.Token firstToken = tokens[secondIndex - 1];
-            Formula.Token secondToken = tokens[secondIndex];
-            secondIndex++;
-
-            if ((firstToken.TokenType == Formula.Token.Type.Number || firstToken.TokenType == Formula.Token.Type.Variable 
-            || firstToken.TokenType == Formula.Token.Type.CloseParen) && (secondToken.TokenType != Formula.Token.Type.Operate
-                                                                && secondToken.TokenType != Formula.Token.Type.CloseParen))
-            {
-                return "The wrong character: " + secondToken.Contents +
-                       ", following a " + firstToken.Contents + " was detected at index " + (secondIndex - 1);
-            }
-        }
-
-        return string.Empty;
-    }
-    
     
 }
 

@@ -505,6 +505,29 @@ public class FormulaSyntaxTests
         Assert.IsTrue(testFormula.Equals(testFormula2));
     }
     
+    [TestMethod]
+    public void FormulaEquals_NullObject_Invalid()
+    {
+        Formula testFormula = new Formula("1+1");
+        Assert.IsFalse(testFormula.Equals(null));
+    }
+    
+    [TestMethod]
+    public void FormulaEquals_ObjectObject_Invalid()
+    {
+        Formula testFormula = new Formula("1+1");
+        object obj = new object();
+        Assert.IsFalse(testFormula.Equals(obj));
+    }
+    
+    [TestMethod]
+    public void FormulaEquals_UnequalFormula_InValid()
+    {
+        Formula testFormula = new Formula("1+1");
+        Formula testFormula2 = new Formula("2+2");
+        Assert.IsFalse(testFormula.Equals(testFormula2));
+    }
+    
     // == Tests
     [TestMethod]
     public void FormulaEqOp_SameAsEqualsNumbers_Valid()
@@ -530,6 +553,29 @@ public class FormulaSyntaxTests
         Assert.AreEqual(testFormula.Equals(testFormula2), (testFormula == testFormula2));
     }
     
+    [TestMethod]
+    public void FormulaEqOp_SameAsEqualsNullObject_Invalid()
+    {
+        Formula testFormula = new Formula("1+1");
+        Assert.AreEqual(testFormula.Equals(null), testFormula == null);
+    }
+    
+    [TestMethod]
+    public void FormulaEqOp_SameAsEqualsObjectObject_Invalid()
+    {
+        Formula testFormula = new Formula("1+1");
+        object obj = new object();
+        Assert.AreEqual(testFormula.Equals(obj), testFormula == obj);
+    }
+    
+    [TestMethod]
+    public void FormulaEqOp_SameAsEqualsUnequalFormula_InValid()
+    {
+        Formula testFormula = new Formula("1+1");
+        Formula testFormula2 = new Formula("2+2");
+        Assert.AreEqual(testFormula.Equals(testFormula2), testFormula == testFormula2);
+    }
+    
     // != tests
     [TestMethod]
     public void FormulaNotEqOp_NotSameAsEqualsNumbers_Valid()
@@ -553,6 +599,29 @@ public class FormulaSyntaxTests
         Formula testFormula = new Formula("xXx1+cc1+CC2");
         Formula testFormula2 = new Formula(testFormula.ToString());
         Assert.AreNotEqual(testFormula.Equals(testFormula2), (testFormula != testFormula2));
+    }
+    
+    [TestMethod]
+    public void FormulaNotEqOp_SameAsEqualsNullObject_Invalid()
+    {
+        Formula testFormula = new Formula("1+1");
+        Assert.AreEqual(!testFormula.Equals(null), testFormula != null);
+    }
+    
+    [TestMethod]
+    public void FormulaNotEqOp_SameAsEqualsObjectObject_Invalid()
+    {
+        Formula testFormula = new Formula("1+1");
+        object obj = new object();
+        Assert.AreEqual(!testFormula.Equals(obj), testFormula != obj);
+    }
+    
+    [TestMethod]
+    public void FormulaNotEqOp_SameAsEqualsUnequalFormula_InValid()
+    {
+        Formula testFormula = new Formula("1+1");
+        Formula testFormula2 = new Formula("2+2");
+        Assert.AreEqual(!testFormula.Equals(testFormula2), testFormula != testFormula2);
     }
     
     // GetHashCode tests
@@ -682,6 +751,15 @@ public class FormulaSyntaxTests
     public void FormulaEvaluate_DivByZero_Invalid()
     {
         Formula testFormula = new Formula("1/0");
+        object result = testFormula.Evaluate(TestLookup);
+        Debug.WriteLine(result.ToString());
+        Assert.AreEqual(typeof(FormulaError), result.GetType());
+    }
+    
+    [TestMethod]
+    public void FormulaEvaluate_DeeperDivByZero_Invalid()
+    {
+        Formula testFormula = new Formula("1/(0+0)");
         object result = testFormula.Evaluate(TestLookup);
         Debug.WriteLine(result.ToString());
         Assert.AreEqual(typeof(FormulaError), result.GetType());
