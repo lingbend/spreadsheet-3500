@@ -792,8 +792,21 @@ public class FormulaSyntaxTests
     // Stress Tests
     [TestMethod]
     [Timeout(2000)]
-    public void Formula_StressTest1_Valid()
+    public void FormulaEvaluate_EfficiencyStressTest1_Valid()
     {
+        List<string> variables = new List<string>(["A1", "B2", "C3"]);
+        List<string> operators = new List<string>(["+", "-", "*", "/"]);
+        List<Formula> formulas = new List<Formula>();
+
+        for (int i = 0; i < 1000; i++)
+        {
+            formulas.Add(new Formula(variables[i%3]+operators[i%4]+i));
+            formulas.Add(new Formula(i/7+operators[i%4]+"("+i*2+operators[i*2%4]+i/3+")"));
+        }
         
+        foreach (Formula formula in formulas)
+        {
+            _ = formula.Evaluate(TestLookup);
+        }
     }
 }
