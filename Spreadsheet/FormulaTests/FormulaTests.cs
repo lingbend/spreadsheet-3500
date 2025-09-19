@@ -535,7 +535,7 @@ public class FormulaSyntaxTests
     {
         Formula testFormula = new Formula("1.0000+2e4+2");
         Formula testFormula2 = new Formula(testFormula.ToString());
-        Assert.AreEqual(testFormula.Equals(testFormula2), (testFormula != testFormula2));
+        Assert.AreNotEqual(testFormula.Equals(testFormula2), (testFormula != testFormula2));
     }
 
     [TestMethod]
@@ -551,7 +551,7 @@ public class FormulaSyntaxTests
     {
         Formula testFormula = new Formula("xXx1+cc1+CC2");
         Formula testFormula2 = new Formula(testFormula.ToString());
-        Assert.AreEqual(testFormula.Equals(testFormula2), (testFormula != testFormula2));
+        Assert.AreNotEqual(testFormula.Equals(testFormula2), (testFormula != testFormula2));
     }
     
     // GetHashCode tests
