@@ -466,8 +466,7 @@ public class Formula
     /// <returns> The hashcode for the object. </returns>
     public override int GetHashCode( )
     {
-        // FIXME: Implement the required algorithm here.
-	    throw new NotImplementedException();
+        return _canonicalStringRepr.GetHashCode();
     }
     
     
