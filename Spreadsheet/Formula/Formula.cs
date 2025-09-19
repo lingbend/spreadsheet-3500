@@ -459,7 +459,7 @@ public class Formula
             Token.Type tokenType = token.TokenType;
             string tokenContents = token.Contents;
 
-            if (tokenType == Token.Type.Variable)
+            if (tokenType is Token.Type.Variable)
             {
                 if (UnpackVariable(lookup, ref token, out FormulaError err))
                 {
@@ -472,10 +472,10 @@ public class Formula
                 }
             }
             
-            if (tokenType == Token.Type.Number)
+            if (tokenType is Token.Type.Number)
             {
-                if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
-                    (top.Contents == "*" || top.Contents == "/"))
+                if (operatorStack.TryPeek(out Token? top) && top.TokenType is Token.Type.Operate &&
+                    (top.Contents is "*" or "/"))
                 {
                     Token num = valueStack.Pop();
                     Token op = operatorStack.Pop();
@@ -491,31 +491,29 @@ public class Formula
                     valueStack.Push(token);
                 }
             }
-            else if (tokenType == Token.Type.Operate && (tokenContents == "+" || tokenContents == "-"))
+            else if (tokenType is Token.Type.Operate or Token.Type.OpenParen)
             {
-                if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
-                    (top.Contents == "+" || top.Contents == "-"))
+                if ((tokenContents is "+" or "-"))
                 {
-                    TopOpTop2Vals(ref valueStack, ref operatorStack);
+                    if (operatorStack.TryPeek(out Token? top) && top.TokenType is Token.Type.Operate &&
+                        (top.Contents is "+" or "-"))
+                    {
+                        TopOpTop2Vals(ref valueStack, ref operatorStack);
+                    }
                 }
-
                 operatorStack.Push(token);
             }
-            else if (tokenType == Token.Type.Operate || tokenType == Token.Type.OpenParen)
-            {
-                operatorStack.Push(token);
-            }
-            else if (tokenType == Token.Type.CloseParen)
+            else if (tokenType is Token.Type.CloseParen)
             {
 
-                if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
-                    (top.Contents == "+" || top.Contents == "-"))
+                if (operatorStack.TryPeek(out Token? top) && top.TokenType is Token.Type.Operate &&
+                    (top.Contents is "+" or "-"))
                 {
                     TopOpTop2Vals(ref valueStack, ref operatorStack);
                 }
                 _ = operatorStack.Pop();
-                if (operatorStack.TryPeek(out Token? top2) && top2.TokenType == Token.Type.Operate &&
-                    (top2.Contents == "*" || top2.Contents == "/"))
+                if (operatorStack.TryPeek(out Token? top2) && top2.TokenType is Token.Type.Operate &&
+                    (top2.Contents is "*" or "/"))
                 {
                     Token num1 = valueStack.Pop();
                     Token num2 = valueStack.Pop();
@@ -547,7 +545,7 @@ public class Formula
     /// <returns> A boolean of whether the expression is dividing by 0 </returns>
     private bool CheckDivideByZero(Token op, Token divisor)
     {
-        if (op.Contents == "/" && divisor.Contents == "0")
+        if (op.Contents is "/" && divisor.Contents is "0")
         {
             return true;
         }
