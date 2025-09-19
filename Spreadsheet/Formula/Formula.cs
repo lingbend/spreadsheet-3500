@@ -453,29 +453,21 @@ public class Formula
         Stack<Token> valueStack = new Stack<Token>();
         Stack<Token> operatorStack = new Stack<Token>();
 
-        for (int i = 0; i < _cleanOrderedObjTokens.Count; i++)
+        for (int index = 0; index < _cleanOrderedObjTokens.Count; index++)
         {
-            Token token = _cleanOrderedObjTokens[i];
-            Token.Type tokenType = token.TokenType;
-            string tokenContents = token.Contents;
-
-            if (tokenType is Token.Type.Variable)
+            Token token = _cleanOrderedObjTokens[index];
+            
+            if (token.TokenType is Token.Type.Variable)
             {
-                if (UnpackVariable(lookup, ref token, out FormulaError err))
-                {
-                    tokenType = token.TokenType;
-                    tokenContents = token.Contents;
-                }
-                else
+                if (!LookupVariable(lookup, ref token, out FormulaError err))
                 {
                     return err;
                 }
             }
             
-            if (tokenType is Token.Type.Number)
+            if (token.TokenType is Token.Type.Number)
             {
-                if (operatorStack.TryPeek(out Token? top) && top.TokenType is Token.Type.Operate && 
-                    top.Contents is "*" or "/")
+                if (operatorStack.TryPeek(out Token? top) && top.Contents is "*" or "/")
                 {
                     Token num = valueStack.Pop();
                     Token op = operatorStack.Pop();
@@ -491,29 +483,26 @@ public class Formula
                     valueStack.Push(token);
                 }
             }
-            else if (tokenType is Token.Type.Operate or Token.Type.OpenParen)
+            else if (token.TokenType is Token.Type.Operate or Token.Type.OpenParen)
             {
-                if ((tokenContents is "+" or "-"))
+                if (token.Contents is "+" or "-")
                 {
-                    if (operatorStack.TryPeek(out Token? top) && top.TokenType is Token.Type.Operate &&
-                        (top.Contents is "+" or "-"))
+                    if (operatorStack.TryPeek(out Token? top) && top.Contents is "+" or "-")
                     {
                         TopOpTop2Vals(ref valueStack, ref operatorStack);
                     }
                 }
                 operatorStack.Push(token);
             }
-            else if (tokenType is Token.Type.CloseParen)
+            else if (token.TokenType is Token.Type.CloseParen)
             {
 
-                if (operatorStack.TryPeek(out Token? top) && top.TokenType is Token.Type.Operate &&
-                    (top.Contents is "+" or "-"))
+                if (operatorStack.TryPeek(out Token? top) && top.Contents is "+" or "-")
                 {
                     TopOpTop2Vals(ref valueStack, ref operatorStack);
                 }
                 _ = operatorStack.Pop();
-                if (operatorStack.TryPeek(out Token? top2) && top2.TokenType is Token.Type.Operate &&
-                    (top2.Contents is "*" or "/"))
+                if (operatorStack.TryPeek(out Token? top2) && top2.Contents is "*" or "/")
                 {
                     Token num1 = valueStack.Pop();
                     Token num2 = valueStack.Pop();
@@ -565,7 +554,7 @@ public class Formula
     /// <param name="token"> The token representing the variable </param>
     /// <param name="err"> a variable for "returning" a FormulaError object </param>
     /// <returns> A boolean of whether the variable lookup was successful </returns>
-    private bool UnpackVariable(Lookup lookup, ref Token token, out FormulaError err)
+    private bool LookupVariable(Lookup lookup, ref Token token, out FormulaError err)
     {
         try
         { 
