@@ -461,15 +461,14 @@ public class Formula
 
             if (tokenType == Token.Type.Variable)
             {
-                try
+                if (UnpackVariable(lookup, ref token, out FormulaError err))
                 {
-                    token = new Token(lookup(tokenContents).ToString());
                     tokenType = token.TokenType;
                     tokenContents = token.Contents;
                 }
-                catch (ArgumentException)
+                else
                 {
-                    return new FormulaError("Variable Lookup Error");
+                    return err;
                 }
             }
             
@@ -497,11 +496,7 @@ public class Formula
                 if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
                     (top.Contents == "+" || top.Contents == "-"))
                 {
-                    Token num1 = valueStack.Pop();
-                    Token num2 = valueStack.Pop();
-                    Token op = operatorStack.Pop();
-                    Token result = Token.Operate(num2, op, num1);
-                    valueStack.Push(result); 
+                    TopOpTop2Vals(ref valueStack, ref operatorStack);
                 }
 
                 operatorStack.Push(token);
@@ -516,11 +511,7 @@ public class Formula
                 if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
                     (top.Contents == "+" || top.Contents == "-"))
                 {
-                    Token num1 = valueStack.Pop();
-                    Token num2 = valueStack.Pop();
-                    Token op = operatorStack.Pop();
-                    Token result = Token.Operate(num2, op, num1);
-                    valueStack.Push(result);
+                    TopOpTop2Vals(ref valueStack, ref operatorStack);
                 }
                 _ = operatorStack.Pop();
                 if (operatorStack.TryPeek(out Token? top2) && top2.TokenType == Token.Type.Operate &&
@@ -538,20 +529,12 @@ public class Formula
                 }
             }
         }
-
-        if (operatorStack.Count == 0)
+        
+        if (operatorStack.Count != 0)
         {
-            Token value = valueStack.Pop();
-            return double.Parse(value.Contents);
+            TopOpTop2Vals(ref valueStack, ref operatorStack);
         }
-        else
-        {
-            Token num1 = valueStack.Pop();
-            Token num2 = valueStack.Pop();
-            Token op = operatorStack.Pop();
-            Token result = Token.Operate(num2, op, num1);
-            return double.Parse(result.Contents);
-        }
+        return double.Parse(valueStack.Pop().Contents);
     }
 
     /// <summary>
@@ -572,6 +555,47 @@ public class Formula
         {
             return false;
         }
+    }
+
+    /// <summary>
+    ///   <para>
+    ///     Uses the lookup function to create a new token corresponding to the variables number value
+    ///     or if the lookup throws an error, creates a FormulError object.
+    ///   </para>
+    /// </summary>
+    /// <param name="lookup"> A delegate of the the Lookup </param>
+    /// <param name="token"> The token representing the variable </param>
+    /// <param name="err"> a variable for "returning" a FormulaError object </param>
+    /// <returns> A boolean of whether the variable lookup was successful </returns>
+    private bool UnpackVariable(Lookup lookup, ref Token token, out FormulaError err)
+    {
+        try
+        { 
+            token = new Token(lookup(((Token)token).Contents).ToString());
+            err = new FormulaError(String.Empty);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            err = new FormulaError("Variable Lookup Error");
+            return false;
+        }
+    }
+
+    /// <summary>
+    ///   <para>
+    ///     Performs the operation of the top operation Token on the top 2 value Tokens and stores the result as a
+    ///     Token on the value stack.
+    ///   </para>
+    /// </summary>
+    /// <param name="valueStack"> A reference to the stack of values Tokens </param>
+    /// <param name="operatorStack"> A reference to the stack of operator Tokens </param>
+    private void TopOpTop2Vals(ref Stack<Token> valueStack, ref Stack<Token> operatorStack)
+    {
+        Token num1 = valueStack.Pop();
+        Token num2 = valueStack.Pop();
+        Token op = operatorStack.Pop();
+        valueStack.Push(Token.Operate(num2, op, num1));
     }
 
     /// <summary>
