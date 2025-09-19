@@ -16,6 +16,7 @@
 // </authors>
 // </summary>
 
+using System.Collections;
 using System.Runtime.CompilerServices;
 
 namespace Formula;
@@ -172,7 +173,7 @@ public class Formula
     
     /// <summary>
     ///   This method transforms a list of string tokens into a returned list of normalized string tokens such that 
-    ///   they have all letters capitalized and all numbers are normalized using float.TryParse and double.ToString().
+    ///   they have all letters capitalized and all numbers are normalized using double.TryParse and double.ToString().
     /// </summary>
     /// <param name="oldTokens"> An ordered list of un-normalized string tokens </param>
     /// <returns> a list of normalized string tokens </returns>
@@ -181,7 +182,7 @@ public class Formula
         List<string> newTokens = [];
         foreach (string token in oldTokens)
         {
-            if (float.TryParse(token, out float numberToken))
+            if (double.TryParse(token, out double numberToken))
             {
                 newTokens.Add(numberToken.ToString());
             }
@@ -452,8 +453,136 @@ public class Formula
     /// <returns> Either a double or a FormulaError, based on evaluating the formula.</returns>
     public object Evaluate( Lookup lookup )
     {
-           // FIXME: Implement the required algorithm here.
-	       throw new NotImplementedException();
+        Stack<Token> valueStack = new Stack<Token>();
+        Stack<Token> operatorStack = new Stack<Token>();
+
+        foreach (Token token in _cleanOrderedObjTokens)
+        {
+            if (token.TokenType == Token.Type.Number)
+            {
+                if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
+                    (top.Contents == "*" || top.Contents == "/"))
+                {
+                    Token num = valueStack.Pop();
+                    Token op = operatorStack.Pop();
+                    if (CheckDivideByZero(op, token))
+                    {
+                        return new FormulaError("Divide by Zero Error");
+                    }
+                    Token result = Token.Operate(num, op, token);
+                    valueStack.Push(result);
+                }
+                else
+                {
+                    valueStack.Push(token);
+                }
+            }
+            else if (token.TokenType == Token.Type.Variable)
+            {
+                Token variable;
+                try
+                {
+                    variable = new Token(lookup(token.Contents).ToString());
+                }
+                catch (ArgumentException)
+                {
+                    return new FormulaError("Variable Lookup Error");
+                }
+                
+                if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
+                    (top.Contents == "*" || top.Contents == "/"))
+                {
+                    Token num = valueStack.Pop();
+                    Token op = operatorStack.Pop();
+                    if (CheckDivideByZero(op, variable))
+                    {
+                        return new FormulaError("Divide by Zero Error");
+                    }
+                    Token result = Token.Operate(num, op, variable);
+                    valueStack.Push(result);
+                }
+                else
+                {
+                    valueStack.Push(variable);
+                }
+            }
+            else if (token.TokenType == Token.Type.Operate && (token.Contents == "+" || token.Contents == "-"))
+            {
+                if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
+                    (top.Contents == "+" || top.Contents == "-"))
+                {
+                    Token num1 = valueStack.Pop();
+                    Token num2 = valueStack.Pop();
+                    Token op = operatorStack.Pop();
+                    Token result = Token.Operate(num2, op, num1);
+                    valueStack.Push(result); 
+                }
+
+                operatorStack.Push(token);
+            }
+            else if (token.TokenType == Token.Type.Operate && (token.Contents == "*" || token.Contents == "/"))
+            {
+                operatorStack.Push(token);
+            }
+            else if (token.TokenType == Token.Type.OpenParen)
+            {
+                operatorStack.Push(token);
+            }
+            else if (token.TokenType == Token.Type.CloseParen)
+            {
+
+                if (operatorStack.TryPeek(out Token? top) && top.TokenType == Token.Type.Operate &&
+                    (top.Contents == "+" || top.Contents == "-"))
+                {
+                    Token num1 = valueStack.Pop();
+                    Token num2 = valueStack.Pop();
+                    Token op = operatorStack.Pop();
+                    Token result = Token.Operate(num2, op, num1);
+                    valueStack.Push(result);
+                }
+                _ = operatorStack.Pop();
+                if (operatorStack.TryPeek(out Token? top2) && top2.TokenType == Token.Type.Operate &&
+                    (top2.Contents == "*" || top2.Contents == "/"))
+                {
+                    Token num1 = valueStack.Pop();
+                    Token num2 = valueStack.Pop();
+                    Token op = operatorStack.Pop();
+                    if (CheckDivideByZero(op, num1))
+                    {
+                        return new FormulaError("Divide by Zero Error");
+                    }
+                    Token result = Token.Operate(num2, op, num1);
+                    valueStack.Push(result);
+                }
+            }
+        }
+
+        if (operatorStack.Count == 0)
+        {
+            Token value = valueStack.Pop();
+            return double.Parse(value.Contents);
+        }
+        else
+        {
+            Token num1 = valueStack.Pop();
+            Token num2 = valueStack.Pop();
+            Token op = operatorStack.Pop();
+            Token result = Token.Operate(num2, op, num1);
+            return double.Parse(result.Contents);
+        }
+    }
+
+
+    private bool CheckDivideByZero(Token op, Token divisor)
+    {
+        if (op.Contents == "/" && divisor.Contents == "0")
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
 
     /// <summary>
@@ -573,11 +702,34 @@ public class Formula
             {
                 return Type.Variable;
             }
-            if (float.TryParse(input, out _))
+            if (double.TryParse(input, out _))
             {
                 return Type.Number;
             }
             return Type.Invalid;
+        }
+
+        public static Token Operate(Token token1, Token op, Token token2)
+        {
+                if (token1.TokenType == Type.Number && token2.TokenType == Type.Number)
+                {
+                    switch (op.Contents)
+                    {
+                        case "+":
+                            return new Token((double.Parse(token1.Contents) + double.Parse(token2.Contents))
+                                .ToString());
+                        case "-":
+                            return new Token((double.Parse(token1.Contents) - double.Parse(token2.Contents))
+                                .ToString());
+                        case "*":
+                            return new Token((double.Parse(token1.Contents) * double.Parse(token2.Contents))
+                                .ToString());
+                        case "/":
+                            return new Token((double.Parse(token1.Contents) / double.Parse(token2.Contents))
+                                .ToString());
+                    } 
+                }
+                return new Token(string.Empty);   
         }
 
     }

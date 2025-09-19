@@ -4,6 +4,7 @@
 // <authors> Benjamin Lingwall </authors>
 // <date> [Fall 2025] </date>
 
+using System.Diagnostics;
 using System.Runtime.InteropServices.ComTypes;
 
 namespace FormulaTests;
@@ -666,7 +667,7 @@ public class FormulaSyntaxTests
     {
         Formula testFormula = new Formula("1+1");
         object result = testFormula.Evaluate(TestLookup);
-        Assert.AreEqual(result.GetType(), typeof(double));
+        Assert.AreEqual(typeof(double), result.GetType());
     }
     
     [TestMethod]
@@ -674,7 +675,7 @@ public class FormulaSyntaxTests
     {
         Formula testFormula = new Formula("1+D1");
         object result = testFormula.Evaluate(TestLookup);
-        Assert.AreEqual(result.GetType(), typeof(FormulaError));
+        Assert.AreEqual(typeof(FormulaError), result.GetType());
     }
     
     [TestMethod]
@@ -682,7 +683,8 @@ public class FormulaSyntaxTests
     {
         Formula testFormula = new Formula("1/0");
         object result = testFormula.Evaluate(TestLookup);
-        Assert.AreEqual(result.GetType(), typeof(FormulaError));
+        Debug.WriteLine(result.ToString());
+        Assert.AreEqual(typeof(FormulaError), result.GetType());
     }
     
     [TestMethod]
@@ -690,7 +692,7 @@ public class FormulaSyntaxTests
     {
         Formula testFormula = new Formula("1+2/3-4*(9-2)");
         object result = testFormula.Evaluate(TestLookup);
-        Assert.AreEqual(-26.33333, ((double) result), 1e-9);
+        Assert.AreEqual(-26.333333333, ((double) result), 1e-9);
     }
     
     [TestMethod]
@@ -698,7 +700,7 @@ public class FormulaSyntaxTests
     {
         Formula testFormula = new Formula("b2+2/3-4*(9-A1)");
         object result = testFormula.Evaluate(TestLookup);
-        Assert.AreEqual(-18.83333, ((double) result), 1e-9);
+        Assert.AreEqual(-18.833333333, ((double) result), 1e-9);
     }
     
     [TestMethod]
