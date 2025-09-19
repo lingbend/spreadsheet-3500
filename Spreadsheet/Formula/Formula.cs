@@ -459,7 +459,7 @@ public class Formula
             
             if (token.TokenType is Token.Type.Variable)
             {
-                if (!LookupVariable(lookup, ref token, out FormulaError err))
+                if (!ConvertVarToNum(lookup, ref token, out FormulaError err))
                 {
                     return err;
                 }
@@ -489,7 +489,7 @@ public class Formula
                 {
                     if (operatorStack.TryPeek(out Token? top) && top.Contents is "+" or "-")
                     {
-                        TopOpTop2Vals(ref valueStack, ref operatorStack);
+                        TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err);
                     }
                 }
                 operatorStack.Push(token);
@@ -499,27 +499,22 @@ public class Formula
 
                 if (operatorStack.TryPeek(out Token? top) && top.Contents is "+" or "-")
                 {
-                    TopOpTop2Vals(ref valueStack, ref operatorStack);
+                    TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err);
                 }
                 _ = operatorStack.Pop();
                 if (operatorStack.TryPeek(out Token? top2) && top2.Contents is "*" or "/")
                 {
-                    Token num1 = valueStack.Pop();
-                    Token num2 = valueStack.Pop();
-                    Token op = operatorStack.Pop();
-                    if (CheckDivideByZero(op, num1))
+                    if (!TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err))
                     {
-                        return new FormulaError("Divide by Zero Error");
+                        return err;
                     }
-                    Token result = Token.Operate(num2, op, num1);
-                    valueStack.Push(result);
                 }
             }
         }
         
         if (operatorStack.Count != 0)
         {
-            TopOpTop2Vals(ref valueStack, ref operatorStack);
+            TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err);
         }
         return double.Parse(valueStack.Pop().Contents);
     }
@@ -554,7 +549,7 @@ public class Formula
     /// <param name="token"> The token representing the variable </param>
     /// <param name="err"> a variable for "returning" a FormulaError object </param>
     /// <returns> A boolean of whether the variable lookup was successful </returns>
-    private bool LookupVariable(Lookup lookup, ref Token token, out FormulaError err)
+    private bool ConvertVarToNum(Lookup lookup, ref Token token, out FormulaError err)
     {
         try
         { 
@@ -577,12 +572,22 @@ public class Formula
     /// </summary>
     /// <param name="valueStack"> A reference to the stack of values Tokens </param>
     /// <param name="operatorStack"> A reference to the stack of operator Tokens </param>
-    private void TopOpTop2Vals(ref Stack<Token> valueStack, ref Stack<Token> operatorStack)
+    private bool TopOpTop2Vals(ref Stack<Token> valueStack, ref Stack<Token> operatorStack, out FormulaError err)
     {
+        err = new FormulaError(String.Empty);
+        
         Token num1 = valueStack.Pop();
         Token num2 = valueStack.Pop();
         Token op = operatorStack.Pop();
+        
+        if (CheckDivideByZero(op, num1))
+        {
+            err = new FormulaError("Divide by Zero Error");
+            return false;
+        }
+        
         valueStack.Push(Token.Operate(num2, op, num1));
+        return true;
     }
 
     /// <summary>
