@@ -469,14 +469,11 @@ public class Formula
             {
                 if (operatorStack.TryPeek(out Token? top) && top.Contents is "*" or "/")
                 {
-                    Token num = valueStack.Pop();
-                    Token op = operatorStack.Pop();
-                    if (CheckDivideByZero(op, token))
+                    valueStack.Push(token);
+                    if (!TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err))
                     {
-                        return new FormulaError("Divide by Zero Error");
+                        return err;
                     }
-                    Token result = Token.Operate(num, op, token);
-                    valueStack.Push(result);
                 }
                 else
                 {
@@ -542,10 +539,10 @@ public class Formula
     /// <summary>
     ///   <para>
     ///     Uses the lookup function to create a new token corresponding to the variables number value
-    ///     or if the lookup throws an error, creates a FormulError object.
+    ///     or if the lookup throws an error, creates a FormulaError object.
     ///   </para>
     /// </summary>
-    /// <param name="lookup"> A delegate of the the Lookup </param>
+    /// <param name="lookup"> A delegate of the Lookup </param>
     /// <param name="token"> The token representing the variable </param>
     /// <param name="err"> a variable for "returning" a FormulaError object </param>
     /// <returns> A boolean of whether the variable lookup was successful </returns>
@@ -553,7 +550,7 @@ public class Formula
     {
         try
         { 
-            token = new Token(lookup(((Token)token).Contents).ToString());
+            token = new Token(lookup(token.Contents).ToString());
             err = new FormulaError(String.Empty);
             return true;
         }
@@ -567,11 +564,13 @@ public class Formula
     /// <summary>
     ///   <para>
     ///     Performs the operation of the top operation Token on the top 2 value Tokens and stores the result as a
-    ///     Token on the value stack.
+    ///     Token on the value stack. Checks if operation is impossible via dividing by Zero.
     ///   </para>
     /// </summary>
     /// <param name="valueStack"> A reference to the stack of values Tokens </param>
     /// <param name="operatorStack"> A reference to the stack of operator Tokens </param>
+    /// <param name="err"> a variable for "returning" a FormulaError object </param>
+    /// <returns>a boolean of whether the operation was successful </returns>
     private bool TopOpTop2Vals(ref Stack<Token> valueStack, ref Stack<Token> operatorStack, out FormulaError err)
     {
         err = new FormulaError(String.Empty);
