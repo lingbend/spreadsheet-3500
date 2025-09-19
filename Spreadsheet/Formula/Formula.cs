@@ -554,6 +554,14 @@ public class Formula
         }
     }
 
+    /// <summary>
+    ///   <para>
+    ///     Checks if a divisor is a "/" Token object and number is "0" Token object - ie. dividing by 0.
+    ///   </para>
+    /// </summary>
+    /// <param name="op"> A token representing an operator </param>
+    /// <param name="divisor"> A token representing a divisor </param>
+    /// <returns> A boolean of whether the expression is dividing by 0 </returns>
     private bool CheckDivideByZero(Token op, Token divisor)
     {
         if (op.Contents == "/" && divisor.Contents == "0")
@@ -686,6 +694,13 @@ public class Formula
             return Type.Invalid;
         }
 
+        /// <summary>
+        ///   Detects the type of operation between Tokens and returns the result of that operation.
+        /// </summary>
+        /// <param name="token1"> The first number Token</param>
+        /// <param name="op"> An operator Token</param>
+        /// <param name="token2"> The second number Token</param>
+        /// <returns> a Token object corresponding to the operations result </returns>
         public static Token Operate(Token token1, Token op, Token token2)
         {
             switch (op.Contents)
