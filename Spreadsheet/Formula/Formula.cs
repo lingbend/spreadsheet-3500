@@ -16,6 +16,8 @@
 // </authors>
 // </summary>
 
+using System.Runtime.CompilerServices;
+
 namespace Formula;
 
 using System.Text.RegularExpressions;
@@ -372,8 +374,7 @@ public class Formula
     /// <returns> true if the two formulas are the same.</returns>
     public static bool operator ==( Formula f1, Formula f2 )
     {
-        // FIXME: Write this method
-	    throw new NotImplementedException();
+        return f1.Equals(f2);
     }
 
     /// <summary>
@@ -386,8 +387,7 @@ public class Formula
     /// <returns> true if the two formulas are not equal to each other.</returns>
     public static bool operator !=( Formula f1, Formula f2 )
     {
-        // FIXME: Write this method
-	    throw new NotImplementedException();
+        return !f1.Equals(f2);
     }
 
     /// <summary>
@@ -409,8 +409,18 @@ public class Formula
     /// </returns>
     public override bool Equals( object? obj )
     {
-        // FIXME: write this method
-        throw new NotImplementedException();
+        if (obj == null || obj.GetType() != typeof(Formula))
+        {
+            return false;
+        }
+        else if (this.ToString() == ((Formula) obj).ToString())
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
 
     /// <summary>
