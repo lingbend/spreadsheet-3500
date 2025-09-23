@@ -6,9 +6,8 @@
 // Update by Profs Kopta, de St. Germain, Martin, Fall 2021, Fall 2024, Fall 2025
 //     - Updated return types
 //     - Updated documentation
+// Skeleton code filled in by Benjamin Lingwall, Fall 2025
 
-using System.ComponentModel;
-using System.Runtime.InteropServices.ComTypes;
 using System.Text.RegularExpressions;
 
 namespace Spreadsheets;
@@ -100,12 +99,12 @@ public class Spreadsheet
     /// <summary>
     ///   This variable stores the dependency relationships between cells in a DependencyGraph
     /// </summary>
-    private DependencyGraph dependencies = new DependencyGraph();
+    private DependencyGraph _dependencies = new DependencyGraph();
     
     /// <summary>
     ///   This variable stores any temporary Formula pairs for circular dependency checking
     /// </summary>
-    private (string, object)? newFormulaPair;
+    private (string, object)? _newFormulaPair;
 
     /// <summary>
     ///   Provides a copy of the normalized names of all the cells in the spreadsheet
@@ -139,7 +138,7 @@ public class Spreadsheet
         
         if (CheckCellNameValidity(name))
         {
-            if (_cells.TryGetValue(name, out object value))
+            if (_cells.TryGetValue(name, out object? value))
             {
                 return ((Cell) value).Contents;
             }
@@ -242,7 +241,7 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, Formula formula)
     {
-        newFormulaPair = (name, formula);
+        _newFormulaPair = (name, formula);
         name = NormalizeName(name);
         
         IList<string> dependents = new List<string>(GetCellsToRecalculate(name));
@@ -250,11 +249,11 @@ public class Spreadsheet
         if (CheckCellNameValidity(name))
         {
             SetCellContentsInner(name, formula);
-            newFormulaPair = null;
+            _newFormulaPair = null;
         }
         else
         {
-            newFormulaPair = null;
+            _newFormulaPair = null;
             throw new InvalidNameException();
         }
         return dependents;
@@ -288,7 +287,7 @@ public class Spreadsheet
         else if (T == typeof(Formula))
         {
             _cells[name] = new Cell(obj);
-            dependencies.ReplaceDependees(name, ((Formula) obj).GetVariables());
+            _dependencies.ReplaceDependees(name, ((Formula) obj).GetVariables());
         }
     }
 
@@ -335,19 +334,19 @@ public class Spreadsheet
     {
         HashSet<string> directDependents = new HashSet<string>();
         
-        if (dependencies.HasDependents(name))
+        if (_dependencies.HasDependents(name))
         {
-            directDependents.UnionWith(dependencies.GetDependents(name)); 
+            directDependents.UnionWith(_dependencies.GetDependents(name)); 
         }
 
-        if (newFormulaPair is not null && directDependents.Contains(newFormulaPair?.Item1) && !((Formula) newFormulaPair?
+        if (_newFormulaPair is not null && directDependents.Contains(_newFormulaPair?.Item1) && !((Formula) _newFormulaPair?
                 .Item2).GetVariables().Contains(name))
         {
-            directDependents.Remove(newFormulaPair?.Item1);
+            directDependents.Remove(_newFormulaPair?.Item1);
         }
-        else if (newFormulaPair is not null && ((Formula) newFormulaPair?.Item2).GetVariables().Contains(name))
+        else if (_newFormulaPair is not null && ((Formula) _newFormulaPair?.Item2).GetVariables().Contains(name))
         {
-            directDependents.Add(newFormulaPair?.Item1);
+            directDependents.Add(_newFormulaPair?.Item1);
         }
 
         return directDependents;
