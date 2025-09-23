@@ -338,12 +338,7 @@ public class Spreadsheet
         {
             directDependents.UnionWith(_dependencies.GetDependents(name)); 
         }
-
-        if (_newFormulaPair is not null && directDependents.Contains(_newFormulaPair?.Item1) && !((Formula) _newFormulaPair?
-                .Item2).GetVariables().Contains(name))
-        {
-            directDependents.Remove(_newFormulaPair?.Item1);
-        }
+        
         else if (_newFormulaPair is not null && ((Formula) _newFormulaPair?.Item2).GetVariables().Contains(name))
         {
             directDependents.Add(_newFormulaPair?.Item1);
