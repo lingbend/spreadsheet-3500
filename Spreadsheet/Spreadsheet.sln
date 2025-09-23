@@ -8,6 +8,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DependencyGraph", "Dependen
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DependencyGraphTests", "DependencyGraphTests\DependencyGraphTests.csproj", "{8F824393-D2D2-4493-9626-1C23C5879162}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spreadsheets", "Spreadsheets\Spreadsheets.csproj", "{D881DCD9-22D2-4623-BBED-21E81160F76B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpreadsheetTests", "SpreadsheetTests\SpreadsheetTests.csproj", "{5368C9E5-61DB-4E92-BE30-BBE1B0F5B800}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +34,13 @@ Global
 		{8F824393-D2D2-4493-9626-1C23C5879162}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8F824393-D2D2-4493-9626-1C23C5879162}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8F824393-D2D2-4493-9626-1C23C5879162}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D881DCD9-22D2-4623-BBED-21E81160F76B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D881DCD9-22D2-4623-BBED-21E81160F76B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D881DCD9-22D2-4623-BBED-21E81160F76B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D881DCD9-22D2-4623-BBED-21E81160F76B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5368C9E5-61DB-4E92-BE30-BBE1B0F5B800}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5368C9E5-61DB-4E92-BE30-BBE1B0F5B800}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5368C9E5-61DB-4E92-BE30-BBE1B0F5B800}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5368C9E5-61DB-4E92-BE30-BBE1B0F5B800}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
