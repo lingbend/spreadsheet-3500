@@ -159,7 +159,7 @@ public sealed class SpreadsheetTests
         
         object result = sheet.GetCellContents("A1");
         Assert.IsInstanceOfType(result, typeof(double));
-        Assert.AreEqual(1.9999999999, (double) result, 1e-9);
+        Assert.AreEqual(1.99, (double) result, 1e-9);
     }
     
     [TestMethod]
@@ -430,7 +430,7 @@ public sealed class SpreadsheetTests
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetCellContents("aEiOu123", 1.1);
         double result = (double) sheet.GetCellContents("aEiOu123");
-        Assert.AreEqual(1.111111111, result, 1e-9);
+        Assert.AreEqual(1.1, result, 1e-9);
     }
     
     [TestMethod]
