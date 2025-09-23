@@ -9,6 +9,7 @@
 
 using System.ComponentModel;
 using System.Runtime.InteropServices.ComTypes;
+using System.Text.RegularExpressions;
 
 namespace Spreadsheets;
 
@@ -160,6 +161,8 @@ public class Spreadsheet
         {
             throw new InvalidNameException();
         }
+
+        return (IList<string>) GetCellsToRecalculate(name);
     }
 
     /// <summary>
@@ -184,6 +187,7 @@ public class Spreadsheet
         {
             throw new InvalidNameException();
         }
+        return (IList<string>) GetCellsToRecalculate(name);
     }
 
     /// <summary>
@@ -206,6 +210,9 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, Formula formula)
     {
+        // Checks for circular dependencies simultaneously
+        IList<string> dependents = (IList<string>) GetCellsToRecalculate(name);
+        
         if (CheckCellNameValidity(name))
         {
             SetCellContentsInner(name, formula);
@@ -214,6 +221,7 @@ public class Spreadsheet
         {
             throw new InvalidNameException();
         }
+        return dependents;
     }
 
     private void SetCellContentsInner(string name, object obj)
@@ -235,7 +243,7 @@ public class Spreadsheet
 
     private bool CheckCellNameValidity(string name)
     {
-        throw new NotImplementedException();
+        return Regex.IsMatch(name, "[A-z]+/d+");
     }
 
     /// <summary>
