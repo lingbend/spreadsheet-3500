@@ -524,7 +524,6 @@ public sealed class SpreadsheetTests
             sheet.SetCellContents(letters[i % 9] + i.ToString(), letters[(i + 1) % 9].ToString());
             sheet.SetCellContents(letters[(i+1) % 9] + i.ToString(), new Formula.Formula("1+"+i));
             sheet.SetCellContents(letters[(i+2) % 9] + i.ToString(), (double) i / (i+1));
-            
         }
 
         foreach (string address in sheet.GetNamesOfAllNonemptyCells())

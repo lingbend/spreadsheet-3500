@@ -88,6 +88,7 @@ public class InvalidNameException : Exception
 /// </summary>
 public class Spreadsheet
 {
+    private Dictionary<string, Cell> _cells = new Dictionary<string, Cell>();
     /// <summary>
     ///   Provides a copy of the normalized names of all the cells in the spreadsheet
     ///   that contain information (i.e., non-empty cells).
@@ -294,5 +295,20 @@ public class Spreadsheet
         }
 
         changed.AddFirst(name);
+    }
+
+    public class Cell
+    {
+
+        public string Contents
+        {
+            get;
+            set;
+        }
+        
+        private Cell(string contents)
+        {
+            Contents = contents;
+        }
     }
 }
