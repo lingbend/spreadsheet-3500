@@ -126,7 +126,7 @@ public class Spreadsheet
         {
             if (_cells.TryGetValue(name, out object value))
             {
-                return ((Cell<object>) value).Contents;
+                return ((Cell) value).Contents;
             }
             else
             {
@@ -177,7 +177,7 @@ public class Spreadsheet
             throw new InvalidNameException();
         }
 
-        return (IList<string>) GetCellsToRecalculate(name);
+        return new List<string>(GetCellsToRecalculate(name));
     }
 
     /// <summary>
@@ -202,7 +202,7 @@ public class Spreadsheet
         {
             throw new InvalidNameException();
         }
-        return (IList<string>) GetCellsToRecalculate(name);
+        return new List<string>(GetCellsToRecalculate(name));
     }
 
     /// <summary>
@@ -226,7 +226,7 @@ public class Spreadsheet
     public IList<string> SetCellContents(string name, Formula formula)
     {
         // Checks for circular dependencies simultaneously
-        IList<string> dependents = (IList<string>) GetCellsToRecalculate(name);
+        IList<string> dependents = new List<string>(GetCellsToRecalculate(name));
         
         if (CheckCellNameValidity(name))
         {
@@ -250,16 +250,16 @@ public class Spreadsheet
             }
             else
             {
-                _cells[name] = new Cell<string>((string)obj); 
+                _cells[name] = new Cell(obj); 
             }
         }
         else if (T == typeof(double))
         {
-            _cells[name] = new Cell<double>((double)obj);
+            _cells[name] = new Cell(obj);
         }
         else if (T == typeof(Formula))
         {
-            _cells[name] = new Cell<Formula>((Formula)obj);
+            _cells[name] = new Cell(obj);
             if (((Formula) obj).GetVariables().Count != 0)
             {
                 dependencies.ReplaceDependees(name, ((Formula) obj).GetVariables());
@@ -383,15 +383,15 @@ public class Spreadsheet
         changed.AddFirst(name);
     }
 
-    public class Cell<T>
+    public class Cell
     {
-        public T Contents
+        public object Contents
         {
             get;
             set;
         }
         
-        public Cell(T contents)
+        public Cell(object contents)
         {
             Contents = contents;
         }
