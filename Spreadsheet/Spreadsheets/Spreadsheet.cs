@@ -93,6 +93,7 @@ public class Spreadsheet
     ///   that contain information (i.e., non-empty cells).
     /// </summary>
     /// <returns>
+    /// 
     ///   A set of the names of all the non-empty cells in the spreadsheet.
     /// </returns>
     public ISet<string> GetNamesOfAllNonemptyCells()
