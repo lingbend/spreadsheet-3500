@@ -124,6 +124,8 @@ public class Spreadsheet
     /// </returns>
     public object GetCellContents(string name)
     {
+        name = NormalizeName(name);
+        
         if (CheckCellNameValidity(name))
         {
             if (_cells.TryGetValue(name, out object value))
