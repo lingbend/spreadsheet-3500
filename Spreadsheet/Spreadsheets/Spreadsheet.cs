@@ -92,8 +92,19 @@ public class InvalidNameException : Exception
 /// </summary>
 public class Spreadsheet
 {
+    /// <summary>
+    ///   This variable stores each Cell object, addressed by its string name
+    /// </summary>
     private Dictionary<string, object> _cells = new Dictionary<string, object>();
+    
+    /// <summary>
+    ///   This variable stores the dependency relationships between cells in a DependencyGraph
+    /// </summary>
     private DependencyGraph dependencies = new DependencyGraph();
+    
+    /// <summary>
+    ///   This variable stores any temporary Formula pairs for circular dependency checking
+    /// </summary>
     private (string, object)? newFormulaPair;
 
     /// <summary>
@@ -236,8 +247,6 @@ public class Spreadsheet
         
         IList<string> dependents = new List<string>(GetCellsToRecalculate(name));
         
-        // if (dependents.Contains())
-        
         if (CheckCellNameValidity(name))
         {
             SetCellContentsInner(name, formula);
@@ -251,6 +260,13 @@ public class Spreadsheet
         return dependents;
     }
 
+    /// <summary>
+    ///   Helper function for SetCellContents(string, double, or Formula).
+    ///   This function handles saving the Cell object in _cells, updating dependencies in dependencies, and
+    ///   deleting empty string references.
+    /// </summary>
+    /// <param name="name">The name of the cell address</param>
+    /// <param name="obj">The contents to put in the cell address</param>
     private void SetCellContentsInner(string name, object obj)
     {
         Type T = obj.GetType();
@@ -276,11 +292,21 @@ public class Spreadsheet
         }
     }
 
+    /// <summary>
+    ///   Checks that a name is valid (letters followed by numbers) using RegEx.
+    /// </summary>
+    /// <param name="name">The name of the cell's address</param>
+    /// <returns>A boolean indicating whether the name is valid or not</returns>
     private bool CheckCellNameValidity(string name)
     {
         return Regex.IsMatch(name, @"[A-z]+\d+");
     }
 
+    /// <summary>
+    ///   Returns a name in uppercase.
+    /// </summary>
+    /// <param name="name">The name of the cell's address</param>
+    /// <returns>The cell address name, capitalized as a string</returns>
     private string NormalizeName(string name)
     {
         return name.ToUpper();
@@ -408,14 +434,24 @@ public class Spreadsheet
         changed.AddFirst(name);
     }
 
+    /// <summary>
+    ///   This class represents an individual cell. It stores the contents as a generic object property.
+    /// </summary>
     public class Cell
     {
+        /// <summary>
+        ///   This property stores the contents of the cell as an object with a public getter and setter.
+        /// </summary>
         public object Contents
         {
             get;
             set;
         }
         
+        /// <summary>
+        ///   Cell class Constructor. Stores object passed in Contents property. See Cell class summary.
+        /// </summary>
+        /// <param name="contents"></param>
         public Cell(object contents)
         {
             Contents = contents;
