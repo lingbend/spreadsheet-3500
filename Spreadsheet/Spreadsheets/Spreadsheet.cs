@@ -243,7 +243,14 @@ public class Spreadsheet
         Type T = obj.GetType();
         if (T == typeof(string))
         {
-            _cells[name] = new Cell<string>((string)obj);
+            if ((string)obj == string.Empty)
+            {
+                _cells.Remove(name);
+            }
+            else
+            {
+                _cells[name] = new Cell<string>((string)obj); 
+            }
         }
         else if (T == typeof(double))
         {
