@@ -168,6 +168,7 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, double number)
     {
+        name = NormalizeName(name);
         if (CheckCellNameValidity(name))
         {
             SetCellContentsInner(name, number);
@@ -194,6 +195,7 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, string text)
     {
+        name = NormalizeName(name);
         if (CheckCellNameValidity(name))
         {
             SetCellContentsInner(name, text);
@@ -225,6 +227,7 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, Formula formula)
     {
+        name = NormalizeName(name);
         // Checks for circular dependencies simultaneously
         IList<string> dependents = new List<string>(GetCellsToRecalculate(name));
         
@@ -270,6 +273,11 @@ public class Spreadsheet
     private bool CheckCellNameValidity(string name)
     {
         return Regex.IsMatch(name, @"[A-z]+\d+");
+    }
+
+    private string NormalizeName(string name)
+    {
+        return name.ToUpper();
     }
 
     /// <summary>
