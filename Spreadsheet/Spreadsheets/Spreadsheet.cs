@@ -93,6 +93,7 @@ public class InvalidNameException : Exception
 public class Spreadsheet
 {
     private Dictionary<string, object> _cells = new Dictionary<string, object>();
+    private DependencyGraph dependencies = new DependencyGraph();
     /// <summary>
     ///   Provides a copy of the normalized names of all the cells in the spreadsheet
     ///   that contain information (i.e., non-empty cells).
@@ -259,6 +260,10 @@ public class Spreadsheet
         else if (T == typeof(Formula))
         {
             _cells[name] = new Cell<Formula>((Formula)obj);
+            if (((Formula) obj).GetVariables().Count != 0)
+            {
+                dependencies.ReplaceDependees(name, ((Formula) obj).GetVariables());
+            }
         }
     }
 
@@ -288,7 +293,13 @@ public class Spreadsheet
     /// </returns>
     private IEnumerable<string> GetDirectDependents(string name)
     {
-        throw new NotImplementedException();
+        HashSet<string> directDependents = new HashSet<string>();
+        if (dependencies.HasDependents(name))
+        {
+            directDependents.UnionWith(dependencies.GetDependents(name)); 
+        }
+
+        return directDependents;
     }
 
     /// <summary>
