@@ -92,22 +92,22 @@ public class InvalidNameException : Exception
 public class Spreadsheet
 {
     /// <summary>
-    ///   This variable stores each Cell object, addressed by its string name
+    ///   This variable stores each <see cref="Cell"/> object, addressed by its string name
     /// </summary>
     private readonly Dictionary<string, object> _cells = new Dictionary<string, object>();
     
     /// <summary>
-    ///   This variable stores the dependency relationships between cells in a DependencyGraph
+    ///   This variable stores the dependency relationships between <see cref="Cell"/>s in a DependencyGraph
     /// </summary>
     private readonly DependencyGraph _dependencies = new DependencyGraph();
     
     /// <summary>
-    ///   This variable stores any temporary Formula pairs for circular dependency checking
+    ///   This variable stores any temporary <see cref="Formula"/> pairs for circular dependency checking
     /// </summary>
     private (string, object)? _newFormulaPair;
 
     /// <summary>
-    ///   Provides a copy of the normalized names of all the cells in the spreadsheet
+    ///   Provides a copy of the normalized names of all the <see cref="Cell"/>s in the <see cref="Spreadsheet"/>
     ///   that contain information (i.e., non-empty cells).
     /// </summary>
     /// <returns>
@@ -120,17 +120,17 @@ public class Spreadsheet
     }
 
     /// <summary>
-    ///   Returns the contents (as opposed to the value) of the named cell.
+    ///   Returns the contents (as opposed to the value) of the named <see cref="Cell"/>.
     /// </summary>
     ///
     /// <exception cref="InvalidNameException">
     ///   Thrown if the name is invalid.
     /// </exception>
     ///
-    /// <param name="name">The name of the spreadsheet cell to query. </param>
+    /// <param name="name">The name of the spreadsheet <see cref="Cell"/> to query. </param>
     /// <returns>
     ///   The contents as either a string, a double, or a Formula.
-    ///   See the class header summary.
+    ///   See the <see cref="Spreadsheet"/> class header summary.
     /// </returns>
     public object GetCellContents(string name)
     {
@@ -154,15 +154,15 @@ public class Spreadsheet
     }
 
     /// <summary>
-    ///  Set the contents of the named cell to the given number.
+    ///  Set the contents of the named <see cref="Cell"/> to the given number.
     /// </summary>
     ///
     /// <exception cref="InvalidNameException">
     ///   If the name is invalid, throw an InvalidNameException.
     /// </exception>
     ///
-    /// <param name="name"> The name of the cell. </param>
-    /// <param name="number"> The new contents of the cell. </param>
+    /// <param name="name"> The name of the <see cref="Cell"/>. </param>
+    /// <param name="number"> The new contents of the <see cref="Cell"/>. </param>
     /// <returns>
     ///   <para>
     ///     This method returns an ordered list consisting of the passed in name
@@ -196,14 +196,14 @@ public class Spreadsheet
     }
 
     /// <summary>
-    ///   The contents of the named cell becomes the given text.
+    ///   The contents of the named <see cref="Cell"/> becomes the given text.
     /// </summary>
     ///
     /// <exception cref="InvalidNameException">
     ///   If the name is invalid, throw an InvalidNameException.
     /// </exception>
-    /// <param name="name"> The name of the cell. </param>
-    /// <param name="text"> The new contents of the cell. </param>
+    /// <param name="name"> The name of the <see cref="Cell"/>. </param>
+    /// <param name="text"> The new contents of the <see cref="Cell"/>. </param>
     /// <returns>
     ///   The same list as defined in <see cref="SetCellContents(string, double)"/>.
     /// </returns>
@@ -222,20 +222,20 @@ public class Spreadsheet
     }
 
     /// <summary>
-    ///   Set the contents of the named cell to the given formula.
+    ///   Set the contents of the named <see cref="Cell"/> to the given formula.
     /// </summary>
     /// <exception cref="InvalidNameException">
     ///   If the name is invalid, throw an InvalidNameException.
     /// </exception>
     /// <exception cref="CircularException">
     ///   <para>
-    ///     If changing the contents of the named cell to be the formula would
-    ///     cause a circular dependency, throw a CircularException, and no
+    ///     If changing the contents of the named <see cref="Cell"/> to be the formula would
+    ///     cause a circular dependency, throw a <see cref="CircularException"/>, and no
     ///     change is made to the spreadsheet.
     ///   </para>
     /// </exception>
-    /// <param name="name"> The name of the cell. </param>
-    /// <param name="formula"> The new contents of the cell. </param>
+    /// <param name="name"> The name of the <see cref="Cell"/>. </param>
+    /// <param name="formula"> The new contents of the <see cref="Cell"/>. </param>
     /// <returns>
     ///   The same list as defined in <see cref="SetCellContents(string, double)"/>.
     /// </returns>
@@ -260,9 +260,10 @@ public class Spreadsheet
     }
 
     /// <summary>
-    ///   Helper function for SetCellContents(string, double, or Formula).
-    ///   This function handles saving the Cell object in _cells, updating dependencies in dependencies, and
-    ///   deleting empty string references.
+    ///   Helper function for <see cref="SetCellContents(string, double)"/>,
+    ///   <see cref="SetCellContents(string, string)"/>, and <see cref="SetCellContents(string, Formula)"/>.
+    ///   This function handles saving the Cell object in the Dictionary <see cref="_cells"/>, updating dependencies
+    ///   in <see cref="_dependencies"/>, and deleting empty string references in _cells.
     /// </summary>
     /// <param name="name">The name of the cell address</param>
     /// <param name="obj">The contents to put in the cell address</param>
@@ -302,10 +303,10 @@ public class Spreadsheet
     }
 
     /// <summary>
-    ///   Returns a name in uppercase.
+    ///   Returns a name string in uppercase.
     /// </summary>
     /// <param name="name">The name of the cell's address</param>
-    /// <returns>The cell address name, capitalized as a string</returns>
+    /// <returns>The cell address name, capitalized, as a string</returns>
     private string NormalizeName(string name)
     {
         return name.ToUpper();
@@ -339,6 +340,7 @@ public class Spreadsheet
             directDependents.UnionWith(_dependencies.GetDependents(name)); 
         }
         
+        // if a Formula was just changed/added make sure to check the new relations, instead of old:
         else if (_newFormulaPair is not null && ((Formula) _newFormulaPair?.Item2).GetVariables().Contains(name))
         {
             directDependents.Add(_newFormulaPair?.Item1);
@@ -406,25 +408,34 @@ public class Spreadsheet
     }
 
     /// <summary>
-    ///   A helper for the GetCellsToRecalculate method.
-    ///   FIXME: You should fully comment what is going on below using XML tags as appropriate,
-    ///   as well as inline comments in the code.
+    ///   Helper method for GetCellsToRecalculate. Recursively builds a list of dependents in order such that dependees
+    ///   are always before dependents, using a depth-first search pattern. A cell that was changed is the first in the
+    ///   list.
     /// </summary>
+    /// <param name="start">The cell that was changed originally</param>
+    /// <param name="name">The current cell that is being checked for dependents</param>
+    /// <param name="visited">a list of which string addresses have already been checked</param>
+    /// <param name="changed">a linked list of cells that will be changed by the start cell, in order</param>
+    /// <exception cref="CircularException">If the first cell is one of its own dependencies, this indicates a circular
+    ///   dependency and a CircularException is thrown.    
+    /// </exception>
     private void Visit(string start, string name, ISet<string> visited, LinkedList<string> changed)
     {
         visited.Add(name);
         foreach (string n in GetDirectDependents(name))
         {
+            // if one of the first cell's eventual dependents is itself, throw a CircularException
             if (n.Equals(start))
             {
                 throw new CircularException();
             }
             else if (!visited.Contains(n))
             {
+                // depth first recursive call
                 Visit(start, n, visited, changed);
             }
         }
-
+        
         changed.AddFirst(name);
     }
 
@@ -443,7 +454,7 @@ public class Spreadsheet
         }
         
         /// <summary>
-        ///   Cell class Constructor. Stores object passed in Contents property. See Cell class summary.
+        ///   Cell class Constructor. Stores object passed in Contents property. See <see cref="Cell"/> class summary.
         /// </summary>
         /// <param name="contents"></param>
         public Cell(object contents)

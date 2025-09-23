@@ -243,12 +243,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsString_ReturnsValidDependentsOrderDependentLine_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
-        sheet.SetCellContents("A3", new Formula.Formula("B2"));
-        sheet.SetCellContents("B3", new Formula.Formula("A3"));
-        sheet.SetCellContents("D1", new Formula.Formula("B3"));
-        sheet.SetCellContents("E2", new Formula.Formula("D1+1"));
+        sheet = SetUpDependencyLine(sheet);
         IList<string> result = sheet.SetCellContents("A1", "placeholder");
         List<string> expected = new List<string>(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]));
         Assert.HasCount(6, result);
@@ -262,15 +257,8 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsString_ReturnsValidDependentsOrderDependentTree_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("ROOT1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("L1", new Formula.Formula("ROOT1"));
-        sheet.SetCellContents("R1", new Formula.Formula("ROOT1"));
-        sheet.SetCellContents("RR1", new Formula.Formula("R1"));
-        sheet.SetCellContents("RL1", new Formula.Formula("R1"));
-        sheet.SetCellContents("LR1", new Formula.Formula("L1"));
-        sheet.SetCellContents("LL1", new Formula.Formula("L1"));
-        sheet.SetCellContents("RLR1", new Formula.Formula("RL1"));
-        sheet.SetCellContents("LLL1", new Formula.Formula("LL1"));
+        sheet = SetUpDependencyTree(sheet);
+
         List<string> result = (List<string>) sheet.SetCellContents("ROOT1", "placeholder");
         Assert.HasCount(9, result);
         Assert.AreEqual("ROOT1", result[0]);
@@ -335,6 +323,16 @@ public sealed class SpreadsheetTests
     }
     
     [TestMethod]
+    public void SpreadsheetSetCellContents_ThrowsDeepCircularException_Invalid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet = SetUpDependencyTree(sheet);
+        sheet.SetCellContents("ROOT1", new Formula.Formula("BAD1"));
+
+        Assert.Throws<CircularException>(()=>sheet.SetCellContents("BAD1", new Formula.Formula("RLR1")));
+    }
+    
+    [TestMethod]
     public void SpreadsheetSetCellContents_CircularExceptionLeavesSheetUnchanged_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
@@ -369,12 +367,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsFormula_ReturnsValidDependentsOrderDependentLine_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
-        sheet.SetCellContents("A3", new Formula.Formula("B2"));
-        sheet.SetCellContents("B3", new Formula.Formula("A3"));
-        sheet.SetCellContents("D1", new Formula.Formula("B3"));
-        sheet.SetCellContents("E2", new Formula.Formula("D1+1"));
+        sheet = SetUpDependencyLine(sheet);
         IList<string> result = sheet.SetCellContents("A1", new Formula.Formula("4+4"));
         List<string> expected = new List<string>(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]));
         Assert.HasCount(6, result);
@@ -388,15 +381,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsFormula_ReturnsValidDependentsOrderDependentTree_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("ROOT1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("L1", new Formula.Formula("ROOT1"));
-        sheet.SetCellContents("R1", new Formula.Formula("ROOT1"));
-        sheet.SetCellContents("RR1", new Formula.Formula("R1"));
-        sheet.SetCellContents("RL1", new Formula.Formula("R1"));
-        sheet.SetCellContents("LR1", new Formula.Formula("L1"));
-        sheet.SetCellContents("LL1", new Formula.Formula("L1"));
-        sheet.SetCellContents("RLR1", new Formula.Formula("RL1"));
-        sheet.SetCellContents("LLL1", new Formula.Formula("LL1"));
+        sheet = SetUpDependencyTree(sheet);
         List<string> result = (List<string>) sheet.SetCellContents("ROOT1", new Formula.Formula("4+4"));
         Assert.HasCount(9, result);
         Assert.AreEqual("ROOT1", result[0]);
@@ -468,12 +453,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsDouble_ReturnsValidDependentsOrderDependentLine_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
-        sheet.SetCellContents("A3", new Formula.Formula("B2"));
-        sheet.SetCellContents("B3", new Formula.Formula("A3"));
-        sheet.SetCellContents("D1", new Formula.Formula("B3"));
-        sheet.SetCellContents("E2", new Formula.Formula("D1+1"));
+        sheet = SetUpDependencyLine(sheet);
         List<string> result = (List<string>) sheet.SetCellContents("A1", 1.1);
         List<string> expected = new List<string>(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]));
         Assert.HasCount(6, result);
@@ -487,15 +467,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsDouble_ReturnsValidDependentsOrderDependentTree_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("ROOT1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("L1", new Formula.Formula("ROOT1"));
-        sheet.SetCellContents("R1", new Formula.Formula("ROOT1"));
-        sheet.SetCellContents("RR1", new Formula.Formula("R1"));
-        sheet.SetCellContents("RL1", new Formula.Formula("R1"));
-        sheet.SetCellContents("LR1", new Formula.Formula("L1"));
-        sheet.SetCellContents("LL1", new Formula.Formula("L1"));
-        sheet.SetCellContents("RLR1", new Formula.Formula("RL1"));
-        sheet.SetCellContents("LLL1", new Formula.Formula("LL1"));
+        sheet = SetUpDependencyTree(sheet);
         List<string> result = (List<string>) sheet.SetCellContents("ROOT1", 1.1);
         Assert.HasCount(9, result);
         Assert.AreEqual("ROOT1", result[0]);
@@ -542,5 +514,44 @@ public sealed class SpreadsheetTests
         {
             _ = sheet.GetCellContents(address);
         }
+    }
+    
+    // Helper methods
+    
+    /// <summary>
+    ///   Sets up a line of dependencies that is non-circular, such that E2 depends on D1, which depends on B3, etc.
+    /// </summary>
+    /// <param name="sheet">The <see cref="Spreadsheet"/> to be modified</param>
+    /// <returns>The modified <see cref="Spreadsheet"/> with the dependency line</returns>
+    private Spreadsheet SetUpDependencyLine(Spreadsheet sheet)
+    {
+        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
+        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
+        sheet.SetCellContents("A3", new Formula.Formula("B2"));
+        sheet.SetCellContents("B3", new Formula.Formula("A3"));
+        sheet.SetCellContents("D1", new Formula.Formula("B3"));
+        sheet.SetCellContents("E2", new Formula.Formula("D1+1"));
+        return sheet;
+    }
+
+    /// <summary>
+    ///   Sets up a tree of dependencies that is non-circular.
+    ///   The root of the tree is "ROOT," the first right node is "R1," and the first right node of "R1" is "RR1" etc.
+    ///   "R" means right and "L" means left.
+    /// </summary>
+    /// <param name="sheet">The <see cref="Spreadsheet"/> to be modified</param>
+    /// <returns>The modified <see cref="Spreadsheet"/> with the dependency tree</returns>
+    private Spreadsheet SetUpDependencyTree(Spreadsheet sheet)
+    {
+        sheet.SetCellContents("ROOT1", new Formula.Formula("1+1"));
+        sheet.SetCellContents("L1", new Formula.Formula("ROOT1"));
+        sheet.SetCellContents("R1", new Formula.Formula("ROOT1"));
+        sheet.SetCellContents("RR1", new Formula.Formula("R1"));
+        sheet.SetCellContents("RL1", new Formula.Formula("R1"));
+        sheet.SetCellContents("LR1", new Formula.Formula("L1"));
+        sheet.SetCellContents("LL1", new Formula.Formula("L1"));
+        sheet.SetCellContents("RLR1", new Formula.Formula("RL1"));
+        sheet.SetCellContents("LLL1", new Formula.Formula("LL1"));
+        return sheet;
     }
 }
