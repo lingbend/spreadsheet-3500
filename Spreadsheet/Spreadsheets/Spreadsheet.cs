@@ -269,7 +269,7 @@ public class Spreadsheet
 
     private bool CheckCellNameValidity(string name)
     {
-        return Regex.IsMatch(name, "[A-z]+/d+");
+        return Regex.IsMatch(name, @"[A-z]+\d+");
     }
 
     /// <summary>
