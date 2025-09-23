@@ -121,7 +121,21 @@ public class Spreadsheet
     /// </returns>
     public object GetCellContents(string name)
     {
-        throw new NotImplementedException();
+        if (CheckCellNameValidity(name))
+        {
+            if (_cells.TryGetValue(name, out object value))
+            {
+                return ((Cell<object>) value).Contents;
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+        else
+        {
+            throw new InvalidNameException();
+        }
     }
 
     /// <summary>
