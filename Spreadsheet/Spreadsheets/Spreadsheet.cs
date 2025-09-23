@@ -99,7 +99,7 @@ public class Spreadsheet
     /// </returns>
     public ISet<string> GetNamesOfAllNonemptyCells()
     {
-        throw new NotImplementedException();
+        return new HashSet<string>(_cells.Keys);
     }
 
     /// <summary>
