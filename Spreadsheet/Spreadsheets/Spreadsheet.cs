@@ -7,6 +7,9 @@
 //     - Updated return types
 //     - Updated documentation
 
+using System.ComponentModel;
+using System.Runtime.InteropServices.ComTypes;
+
 namespace Spreadsheets;
 
 using Formula;
@@ -88,7 +91,7 @@ public class InvalidNameException : Exception
 /// </summary>
 public class Spreadsheet
 {
-    private Dictionary<string, Cell> _cells = new Dictionary<string, Cell>();
+    private Dictionary<string, object> _cells = new Dictionary<string, object>();
     /// <summary>
     ///   Provides a copy of the normalized names of all the cells in the spreadsheet
     ///   that contain information (i.e., non-empty cells).
@@ -149,7 +152,14 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, double number)
     {
-        throw new NotImplementedException();
+        if (CheckCellNameValidity(name))
+        {
+            SetCellContentsInner(name, number);
+        }
+        else
+        {
+            throw new InvalidNameException();
+        }
     }
 
     /// <summary>
@@ -166,7 +176,14 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, string text)
     {
-        throw new NotImplementedException();
+        if (CheckCellNameValidity(name))
+        {
+            SetCellContentsInner(name, text);
+        }
+        else
+        {
+            throw new InvalidNameException();
+        }
     }
 
     /// <summary>
@@ -188,6 +205,35 @@ public class Spreadsheet
     ///   The same list as defined in <see cref="SetCellContents(string, double)"/>.
     /// </returns>
     public IList<string> SetCellContents(string name, Formula formula)
+    {
+        if (CheckCellNameValidity(name))
+        {
+            SetCellContentsInner(name, formula);
+        }
+        else
+        {
+            throw new InvalidNameException();
+        }
+    }
+
+    private void SetCellContentsInner(string name, object obj)
+    {
+        Type T = obj.GetType();
+        if (T == typeof(string))
+        {
+            _cells[name] = new Cell<string>((string)obj);
+        }
+        else if (T == typeof(double))
+        {
+            _cells[name] = new Cell<double>((double)obj);
+        }
+        else if (T == typeof(Formula))
+        {
+            _cells[name] = new Cell<Formula>((Formula)obj);
+        }
+    }
+
+    private bool CheckCellNameValidity(string name)
     {
         throw new NotImplementedException();
     }
@@ -297,16 +343,15 @@ public class Spreadsheet
         changed.AddFirst(name);
     }
 
-    public class Cell
+    public class Cell<T>
     {
-
-        public string Contents
+        public T Contents
         {
             get;
             set;
         }
         
-        private Cell(string contents)
+        public Cell(T contents)
         {
             Contents = contents;
         }
