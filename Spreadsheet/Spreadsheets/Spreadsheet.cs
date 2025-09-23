@@ -94,6 +94,8 @@ public class Spreadsheet
 {
     private Dictionary<string, object> _cells = new Dictionary<string, object>();
     private DependencyGraph dependencies = new DependencyGraph();
+    private (string, object)? newFormulaPair;
+
     /// <summary>
     ///   Provides a copy of the normalized names of all the cells in the spreadsheet
     ///   that contain information (i.e., non-empty cells).
@@ -227,16 +229,21 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, Formula formula)
     {
+        newFormulaPair = (name, formula);
         name = NormalizeName(name);
-        // Checks for circular dependencies simultaneously
+        
         IList<string> dependents = new List<string>(GetCellsToRecalculate(name));
+        
+        // if (dependents.Contains())
         
         if (CheckCellNameValidity(name))
         {
             SetCellContentsInner(name, formula);
+            newFormulaPair = null;
         }
         else
         {
+            newFormulaPair = null;
             throw new InvalidNameException();
         }
         return dependents;
@@ -263,10 +270,7 @@ public class Spreadsheet
         else if (T == typeof(Formula))
         {
             _cells[name] = new Cell(obj);
-            if (((Formula) obj).GetVariables().Count != 0)
-            {
-                dependencies.ReplaceDependees(name, ((Formula) obj).GetVariables());
-            }
+            dependencies.ReplaceDependees(name, ((Formula) obj).GetVariables());
         }
     }
 
@@ -302,9 +306,20 @@ public class Spreadsheet
     private IEnumerable<string> GetDirectDependents(string name)
     {
         HashSet<string> directDependents = new HashSet<string>();
+        
         if (dependencies.HasDependents(name))
         {
             directDependents.UnionWith(dependencies.GetDependents(name)); 
+        }
+
+        if (newFormulaPair is not null && directDependents.Contains(newFormulaPair?.Item1) && !((Formula) newFormulaPair?
+                .Item2).GetVariables().Contains(name))
+        {
+            directDependents.Remove(newFormulaPair?.Item1);
+        }
+        else if (newFormulaPair is not null && ((Formula) newFormulaPair?.Item2).GetVariables().Contains(name))
+        {
+            directDependents.Add(newFormulaPair?.Item1);
         }
 
         return directDependents;
