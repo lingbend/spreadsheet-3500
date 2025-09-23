@@ -250,8 +250,12 @@ public sealed class SpreadsheetTests
         sheet.SetCellContents("D1", new Formula.Formula("B3"));
         sheet.SetCellContents("E2", new Formula.Formula("D1+1"));
         IList<string> result = sheet.SetCellContents("A1", "placeholder");
+        List<string> expected = new List<string>(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]));
         Assert.HasCount(6, result);
-        Assert.AreEqual(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]), result);
+        for (int i = 0; i < 6; i++)
+        {
+            Assert.AreEqual(expected[i], result[i]);
+        }
     }
     
     [TestMethod]
@@ -372,8 +376,12 @@ public sealed class SpreadsheetTests
         sheet.SetCellContents("D1", new Formula.Formula("B3"));
         sheet.SetCellContents("E2", new Formula.Formula("D1+1"));
         IList<string> result = sheet.SetCellContents("A1", new Formula.Formula("4+4"));
+        List<string> expected = new List<string>(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]));
         Assert.HasCount(6, result);
-        Assert.AreEqual(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]), result);
+        for (int i = 0; i < 6; i++)
+        {
+            Assert.AreEqual(expected[i], result[i]);
+        }
     }
     
     [TestMethod]
@@ -467,8 +475,12 @@ public sealed class SpreadsheetTests
         sheet.SetCellContents("D1", new Formula.Formula("B3"));
         sheet.SetCellContents("E2", new Formula.Formula("D1+1"));
         List<string> result = (List<string>) sheet.SetCellContents("A1", 1.1);
+        List<string> expected = new List<string>(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]));
         Assert.HasCount(6, result);
-        Assert.AreEqual(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]), result);
+        for (int i = 0; i < 6; i++)
+        {
+            Assert.AreEqual(expected[i], result[i]);
+        }
     }
     
     [TestMethod]
