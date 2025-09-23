@@ -94,12 +94,12 @@ public class Spreadsheet
     /// <summary>
     ///   This variable stores each Cell object, addressed by its string name
     /// </summary>
-    private Dictionary<string, object> _cells = new Dictionary<string, object>();
+    private readonly Dictionary<string, object> _cells = new Dictionary<string, object>();
     
     /// <summary>
     ///   This variable stores the dependency relationships between cells in a DependencyGraph
     /// </summary>
-    private DependencyGraph _dependencies = new DependencyGraph();
+    private readonly DependencyGraph _dependencies = new DependencyGraph();
     
     /// <summary>
     ///   This variable stores any temporary Formula pairs for circular dependency checking
@@ -436,7 +436,7 @@ public class Spreadsheet
     /// <summary>
     ///   This class represents an individual cell. It stores the contents as a generic object property.
     /// </summary>
-    public class Cell
+    private class Cell
     {
         /// <summary>
         ///   This property stores the contents of the cell as an object with a public getter and setter.
