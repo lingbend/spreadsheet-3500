@@ -285,10 +285,15 @@ public class Spreadsheet
         {
             _cells[name] = new Cell(obj);
         }
-        else if (T == typeof(Formula))
+        
+        if (T == typeof(Formula))
         {
             _cells[name] = new Cell(obj);
             _dependencies.ReplaceDependees(name, ((Formula) obj).GetVariables());
+        }
+        else if (_dependencies.HasDependees(name))
+        {
+            _dependencies.ReplaceDependees(name, []);
         }
     }
 
@@ -299,7 +304,7 @@ public class Spreadsheet
     /// <returns>A boolean indicating whether the name is valid or not</returns>
     private bool CheckCellNameValidity(string name)
     {
-        return Regex.IsMatch(name, @"[A-z]+\d+");
+        return Regex.IsMatch(name, @"[A-z]+\d+$");
     }
 
     /// <summary>
@@ -341,7 +346,7 @@ public class Spreadsheet
         }
         
         // if a Formula was just changed/added make sure to check the new relations, instead of old:
-        else if (_newFormulaPair is not null && ((Formula) _newFormulaPair?.Item2).GetVariables().Contains(name))
+        if (_newFormulaPair is not null && ((Formula) _newFormulaPair?.Item2).GetVariables().Contains(name))
         {
             directDependents.Add(_newFormulaPair?.Item1);
         }
