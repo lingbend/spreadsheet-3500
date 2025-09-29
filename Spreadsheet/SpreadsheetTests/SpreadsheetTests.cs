@@ -1,5 +1,4 @@
-﻿using System.Collections.Immutable;
-using Spreadsheets;
+﻿using Spreadsheets;
 
 namespace SpreadsheetTests;
 
@@ -46,13 +45,13 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsEmptySetEmptiedSheet_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", "placeholder");
-        sheet.SetCellContents("B2", 6.89);
-        sheet.SetCellContents("C3", new Formula.Formula("1+1"));
+        sheet.SetContentsOfCell("A1", "placeholder");
+        sheet.SetContentsOfCell("B2", "6.89");
+        sheet.SetContentsOfCell("C3", "=1+1");
         
-        sheet.SetCellContents("A1", string.Empty);
-        sheet.SetCellContents("B2", string.Empty);
-        sheet.SetCellContents("C3", string.Empty);
+        sheet.SetContentsOfCell("A1", string.Empty);
+        sheet.SetContentsOfCell("B2", string.Empty);
+        sheet.SetContentsOfCell("C3", string.Empty);
         
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.IsEmpty(result);
@@ -62,7 +61,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsFilledAddressString_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", "placeholder");
+        sheet.SetContentsOfCell("A1", "placeholder");
         
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(1, result);
@@ -73,7 +72,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsFilledAddressDouble_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("B2", 6.89);
+        sheet.SetContentsOfCell("B2", "6.89");
         
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(1, result);
@@ -84,7 +83,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsFilledAddressFormula_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("C3", new Formula.Formula("1+1"));
+        sheet.SetContentsOfCell("C3", "=1+1");
         
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(1, result);
@@ -95,8 +94,8 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsFilledMultipleAddresses_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", "placeholder");
-        sheet.SetCellContents("B2", "placeholder2");
+        sheet.SetContentsOfCell("A1", "placeholder");
+        sheet.SetContentsOfCell("B2", "placeholder2");
         
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(2, result);
@@ -108,8 +107,8 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsFilledDuplicateContents_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", "placeholder");
-        sheet.SetCellContents("B2", "placeholder");
+        sheet.SetContentsOfCell("A1", "placeholder");
+        sheet.SetContentsOfCell("B2", "placeholder");
         
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(2, result);
@@ -121,7 +120,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsBoundaryCell_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A0", "placeholder");
+        sheet.SetContentsOfCell("A0", "placeholder");
         
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(1, result);
@@ -132,7 +131,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsLowercase_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("a1", "placeholder");
+        sheet.SetContentsOfCell("a1", "placeholder");
         
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(1, result);
@@ -144,7 +143,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetCellContents_GetString_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", "placeholder");
+        sheet.SetContentsOfCell("A1", "placeholder");
         
         object result = sheet.GetCellContents("A1");
         Assert.IsInstanceOfType(result, typeof(string));
@@ -155,7 +154,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetCellContents_GetDouble_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1",  1.99);
+        sheet.SetContentsOfCell("A1",  "1.99");
         
         object result = sheet.GetCellContents("A1");
         Assert.IsInstanceOfType(result, typeof(double));
@@ -166,7 +165,7 @@ public sealed class SpreadsheetTests
     public void SpreadsheetGetCellContents_GetFormula_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
+        sheet.SetContentsOfCell("A1", "=1+1");
         
         object result = sheet.GetCellContents("A1");
         Assert.IsInstanceOfType(result, typeof(Formula.Formula));
@@ -183,16 +182,6 @@ public sealed class SpreadsheetTests
     }
     
     [TestMethod]
-    public void SpreadsheetGetCellContents_GetNumericStringAsString_Valid()
-    {
-        Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", "1.06");
-        object result = sheet.GetCellContents("A1");
-        
-        Assert.IsInstanceOfType(result, typeof(string));
-    }
-    
-    [TestMethod]
     public void SpreadsheetGetCellContents_BadCellName_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
@@ -204,14 +193,14 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsString_BadCellName_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        Assert.Throws<InvalidNameException>(() => sheet.SetCellContents("1BADNAME", "placeholder"));
+        Assert.Throws<InvalidNameException>(() => sheet.SetContentsOfCell("1BADNAME", "placeholder"));
     }
     
     [TestMethod]
     public void SpreadsheetSetCellContentsString_MixedCaseLongName_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("aEiOu123", "placeholder");
+        sheet.SetContentsOfCell("aEiOu123", "placeholder");
         string result = (string) sheet.GetCellContents("aEiOu123");
         Assert.AreEqual("placeholder", result);
     }
@@ -220,10 +209,10 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsString_ReturnsIListOfStrings_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
-        sheet.SetCellContents("C3", new Formula.Formula("A1+4"));
-        object result = sheet.SetCellContents("A1", "placeholder");
+        sheet.SetContentsOfCell("A1", "=1+1");
+        sheet.SetContentsOfCell("B2", "=A1+3");
+        sheet.SetContentsOfCell("C3", "=A1+4");
+        object result = sheet.SetContentsOfCell("A1", "placeholder");
         Assert.IsInstanceOfType(result, typeof(IList<string>));
     }
     
@@ -231,9 +220,9 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsString_ReturnsValidDependentsOrderOneDependent_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
-        IList<string> result = sheet.SetCellContents("A1", "placeholder");
+        sheet.SetContentsOfCell("A1", "=1+1");
+        sheet.SetContentsOfCell("B2", "=A1+3");
+        IList<string> result = sheet.SetContentsOfCell("A1", "placeholder");
         Assert.HasCount(2, result);
         Assert.AreEqual("A1", result[0]);
         Assert.AreEqual("B2", result[1]);
@@ -244,7 +233,7 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyLine(sheet);
-        IList<string> result = sheet.SetCellContents("A1", "placeholder");
+        IList<string> result = sheet.SetContentsOfCell("A1", "placeholder");
         List<string> expected = new List<string>(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]));
         Assert.HasCount(6, result);
         for (int i = 0; i < 6; i++)
@@ -259,7 +248,7 @@ public sealed class SpreadsheetTests
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyTree(sheet);
 
-        List<string> result = (List<string>) sheet.SetCellContents("ROOT1", "placeholder");
+        List<string> result = (List<string>) sheet.SetContentsOfCell("ROOT1", "placeholder");
         Assert.HasCount(9, result);
         Assert.AreEqual("ROOT1", result[0]);
         List<string> observedNodes = new List<string>();
@@ -291,14 +280,14 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsFormula_BadCellName_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        Assert.Throws<InvalidNameException>(() => sheet.SetCellContents("1BADNAME", new Formula.Formula("1+1")));
+        Assert.Throws<InvalidNameException>(() => sheet.SetContentsOfCell("1BADNAME", "=1+1"));
     }
     
     [TestMethod]
     public void SpreadsheetSetCellContentsFormula_MixedCaseLongName_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("aEiOu123", new Formula.Formula("1+1"));
+        sheet.SetContentsOfCell("aEiOu123", "=1+1");
         Formula.Formula result = (Formula.Formula) sheet.GetCellContents("aEiOu123");
         Assert.AreEqual(new Formula.Formula("1+1"), result);
     }
@@ -307,10 +296,10 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsFormula_ReturnsIListOfStrings_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
-        sheet.SetCellContents("C3", new Formula.Formula("A1+4"));
-        object result = sheet.SetCellContents("A1", new Formula.Formula("4+4"));
+        sheet.SetContentsOfCell("A1", "=1+1");
+        sheet.SetContentsOfCell("B2", "=A1+3");
+        sheet.SetContentsOfCell("C3", "=A1+4");
+        object result = sheet.SetContentsOfCell("A1", "=4+4");
         Assert.IsInstanceOfType(result, typeof(IList<string>));
     }
     
@@ -318,8 +307,8 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContents_ThrowsCircularException_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("B2"));
-        Assert.Throws<CircularException>(() => sheet.SetCellContents("B2", new Formula.Formula("A1")));
+        sheet.SetContentsOfCell("A1", "=B2");
+        Assert.Throws<CircularException>(() => sheet.SetContentsOfCell("B2", "=A1"));
     }
     
     [TestMethod]
@@ -327,19 +316,19 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyTree(sheet);
-        sheet.SetCellContents("ROOT1", new Formula.Formula("BAD1"));
+        sheet.SetContentsOfCell("ROOT1", "=BAD1");
 
-        Assert.Throws<CircularException>(()=>sheet.SetCellContents("BAD1", new Formula.Formula("RLR1")));
+        Assert.Throws<CircularException>(()=>sheet.SetContentsOfCell("BAD1", "=RLR1"));
     }
     
     [TestMethod]
     public void SpreadsheetSetCellContents_CircularExceptionLeavesSheetUnchanged_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("B2"));
+        sheet.SetContentsOfCell("A1", "=B2");
         try
         {
-            sheet.SetCellContents("B2", new Formula.Formula("A1"));
+            sheet.SetContentsOfCell("B2", "=A1");
         }
         catch (CircularException)
         {
@@ -355,9 +344,9 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsFormula_ReturnsValidDependentsOrderOneDependent_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
-        IList<string> result = sheet.SetCellContents("A1", new Formula.Formula("4+4"));
+        sheet.SetContentsOfCell("A1", "=1+1");
+        sheet.SetContentsOfCell("B2", "=A1+3");
+        IList<string> result = sheet.SetContentsOfCell("A1", "=4+4");
         Assert.HasCount(2, result);
         Assert.AreEqual("A1", result[0]);
         Assert.AreEqual("B2", result[1]);
@@ -368,7 +357,7 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyLine(sheet);
-        IList<string> result = sheet.SetCellContents("A1", new Formula.Formula("4+4"));
+        IList<string> result = sheet.SetContentsOfCell("A1", "=4+4");
         List<string> expected = new List<string>(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]));
         Assert.HasCount(6, result);
         for (int i = 0; i < 6; i++)
@@ -382,7 +371,7 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyTree(sheet);
-        List<string> result = (List<string>) sheet.SetCellContents("ROOT1", new Formula.Formula("4+4"));
+        List<string> result = (List<string>) sheet.SetContentsOfCell("ROOT1", "=4+4");
         Assert.HasCount(9, result);
         Assert.AreEqual("ROOT1", result[0]);
         List<string> observedNodes = new List<string>();
@@ -414,14 +403,14 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsDouble_BadCellName_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        Assert.Throws<InvalidNameException>(() => sheet.SetCellContents("1BADNAME", 1.1));
+        Assert.Throws<InvalidNameException>(() => sheet.SetContentsOfCell("1BADNAME", "1.1"));
     }
     
     [TestMethod]
     public void SpreadsheetSetCellContentsDouble_MixedCaseLongName_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("aEiOu123", 1.1);
+        sheet.SetContentsOfCell("aEiOu123", "1.1");
         double result = (double) sheet.GetCellContents("aEiOu123");
         Assert.AreEqual(1.1, result, 1e-9);
     }
@@ -430,10 +419,10 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsDouble_ReturnsIListOfStrings_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
-        sheet.SetCellContents("C3", new Formula.Formula("A1+4"));
-        object result = sheet.SetCellContents("A1", 1.1);
+        sheet.SetContentsOfCell("A1", "=1+1");
+        sheet.SetContentsOfCell("B2", "=A1+3");
+        sheet.SetContentsOfCell("C3", "=A1+4");
+        object result = sheet.SetContentsOfCell("A1", "1.1");
         Assert.IsInstanceOfType(result, typeof(IList<string>));
     }
     
@@ -441,9 +430,9 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSetCellContentsDouble_ReturnsValidDependentsOrderOneDependent_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
-        IList<string> result = sheet.SetCellContents("A1", 1.1);
+        sheet.SetContentsOfCell("A1", "=1+1");
+        sheet.SetContentsOfCell("B2", "=A1+3");
+        IList<string> result = sheet.SetContentsOfCell("A1", "1.1");
         Assert.HasCount(2, result);
         Assert.AreEqual("A1", result[0]);
         Assert.AreEqual("B2", result[1]);
@@ -454,7 +443,7 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyLine(sheet);
-        List<string> result = (List<string>) sheet.SetCellContents("A1", 1.1);
+        List<string> result = (List<string>) sheet.SetContentsOfCell("A1", "1.1");
         List<string> expected = new List<string>(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]));
         Assert.HasCount(6, result);
         for (int i = 0; i < 6; i++)
@@ -468,7 +457,7 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyTree(sheet);
-        List<string> result = (List<string>) sheet.SetCellContents("ROOT1", 1.1);
+        List<string> result = (List<string>) sheet.SetContentsOfCell("ROOT1", "1.1");
         Assert.HasCount(9, result);
         Assert.AreEqual("ROOT1", result[0]);
         List<string> observedNodes = new List<string>();
@@ -505,9 +494,9 @@ public sealed class SpreadsheetTests
         
         for (int i = 0; i < 1000; i++)
         {
-            sheet.SetCellContents(letters[i % 9] + i.ToString(), letters[(i + 1) % 9].ToString());
-            sheet.SetCellContents(letters[(i+1) % 9] + i.ToString(), new Formula.Formula("1+"+i));
-            sheet.SetCellContents(letters[(i+2) % 9] + i.ToString(), (double) i / (i+1));
+            sheet.SetContentsOfCell(letters[i % 9] + i.ToString(), letters[(i + 1) % 9].ToString());
+            sheet.SetContentsOfCell(letters[(i+1) % 9] + i.ToString(), "1+"+i);
+            sheet.SetContentsOfCell(letters[(i+2) % 9] + i.ToString(), (i / (i + 1)).ToString());
         }
 
         foreach (string address in sheet.GetNamesOfAllNonemptyCells())
@@ -525,12 +514,12 @@ public sealed class SpreadsheetTests
     /// <returns>The modified <see cref="Spreadsheet"/> with the dependency line</returns>
     private Spreadsheet SetUpDependencyLine(Spreadsheet sheet)
     {
-        sheet.SetCellContents("A1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("B2", new Formula.Formula("A1+3"));
-        sheet.SetCellContents("A3", new Formula.Formula("B2"));
-        sheet.SetCellContents("B3", new Formula.Formula("A3"));
-        sheet.SetCellContents("D1", new Formula.Formula("B3"));
-        sheet.SetCellContents("E2", new Formula.Formula("D1+1"));
+        sheet.SetContentsOfCell("A1", "=1+1");
+        sheet.SetContentsOfCell("B2", "=A1+3");
+        sheet.SetContentsOfCell("A3", "=B2");
+        sheet.SetContentsOfCell("B3", "=A3");
+        sheet.SetContentsOfCell("D1", "=B3");
+        sheet.SetContentsOfCell("E2", "=D1+1");
         return sheet;
     }
 
@@ -543,15 +532,15 @@ public sealed class SpreadsheetTests
     /// <returns>The modified <see cref="Spreadsheet"/> with the dependency tree</returns>
     private Spreadsheet SetUpDependencyTree(Spreadsheet sheet)
     {
-        sheet.SetCellContents("ROOT1", new Formula.Formula("1+1"));
-        sheet.SetCellContents("L1", new Formula.Formula("ROOT1"));
-        sheet.SetCellContents("R1", new Formula.Formula("ROOT1"));
-        sheet.SetCellContents("RR1", new Formula.Formula("R1"));
-        sheet.SetCellContents("RL1", new Formula.Formula("R1"));
-        sheet.SetCellContents("LR1", new Formula.Formula("L1"));
-        sheet.SetCellContents("LL1", new Formula.Formula("L1"));
-        sheet.SetCellContents("RLR1", new Formula.Formula("RL1"));
-        sheet.SetCellContents("LLL1", new Formula.Formula("LL1"));
+        sheet.SetContentsOfCell("ROOT1", "=1+1");
+        sheet.SetContentsOfCell("L1", "=ROOT1");
+        sheet.SetContentsOfCell("R1", "=ROOT1");
+        sheet.SetContentsOfCell("RR1", "=R1");
+        sheet.SetContentsOfCell("RL1", "=R1");
+        sheet.SetContentsOfCell("LR1", "=L1");
+        sheet.SetContentsOfCell("LL1", "=L1");
+        sheet.SetContentsOfCell("RLR1", "=RL1");
+        sheet.SetContentsOfCell("LLL1", "=LL1");
         return sheet;
     }
 }

@@ -17,6 +17,26 @@ using Formula;
 using DependencyGraph;
 
 /// <summary>
+/// <para>
+///   Thrown to indicate that a read or write attempt has failed with
+///   an expected error message informing the user of what went wrong.
+/// </para>
+/// </summary>
+public class SpreadsheetReadWriteException : Exception
+{
+    /// <summary>
+    ///   <para>
+    ///     Creates the exception with a message defining what went wrong.
+    ///   </para>
+    /// </summary>
+    /// <param name="msg"> An informative message to the user. </param>
+    public SpreadsheetReadWriteException( string msg )
+        : base( msg )
+    {
+    }
+}
+
+/// <summary>
 ///   <para>
 ///     Thrown to indicate that a change to a cell will cause a circular dependency.
 ///   </para>
@@ -106,6 +126,22 @@ public class Spreadsheet
     ///   This variable stores any temporary <see cref="Formula"/> pairs for circular dependency checking
     /// </summary>
     private (string, object)? _newFormulaPair;
+    
+    public Spreadsheet(){}
+    
+    /// <summary>
+    /// Constructs a spreadsheet using the saved data in the file referred to by
+    /// the given filename.
+    /// <see cref="Save(string)"/>
+    /// </summary>
+    /// <exception cref="SpreadsheetReadWriteException">
+    ///   Thrown if the file can not be loaded into a spreadsheet for any reason
+    /// </exception>
+    /// <param name="filename">The path to the file containing the spreadsheet to load</param>
+    public Spreadsheet(string filename)
+    {
+        throw new NotImplementedException();
+    }
 
     /// <summary>
     ///   Provides a copy of the normalized names of all the <see cref="Cell"/>s in the <see cref="Spreadsheet"/>
@@ -120,7 +156,7 @@ public class Spreadsheet
         return new HashSet<string>(_cells.Keys);
     }
     
-        /// <summary>
+    /// <summary>
     ///   <para>
     ///     Return the value of the named cell, as defined by
     ///     <see cref="GetCellValue(string)"/>.
@@ -138,29 +174,12 @@ public class Spreadsheet
       get { throw new NotImplementedException(); }
     }
 
-
-	  /// <summary>
+    /// <summary>
     /// True if this spreadsheet has been changed since it was
     /// created or saved (whichever happened most recently),
     /// False otherwise.
     /// </summary>
     public bool Changed { get; private set; }
-
-
-	  /// <summary>
-    /// Constructs a spreadsheet using the saved data in the file referred to by
-    /// the given filename.
-    /// <see cref="Save(string)"/>
-    /// </summary>
-    /// <exception cref="SpreadsheetReadWriteException">
-    ///   Thrown if the file can not be loaded into a spreadsheet for any reason
-    /// </exception>
-    /// <param name="filename">The path to the file containing the spreadsheet to load</param>
-    public Spreadsheet(string filename)
-    {
-      throw new NotImplementedException();
-    }
-
 
     /// <summary>
     /// Saves this spreadsheet to a file
