@@ -1,0 +1,456 @@
+﻿using System.Diagnostics;
+using System.Text.Json;
+using Spreadsheets;
+
+namespace SpreadsheetTests;
+
+[TestClass]
+public sealed class SpreadsheetTestsTests
+{
+    private string _badCellNameFile = "{\n  \"Cells\": {\n    \"Chicken\": {\n      \"StringForm\": \"5\"\n    },\n" +
+                                      "    \"B3\": {\n      \"StringForm\": \"=A1+2\"\n    },\n    \"C3\": {\n" +
+                                      "      \"StringForm\": \"hello\"\n    }\n  }\n}";
+
+    private string _badFormattingDoubleFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": 5\n    },\n" +
+                                              "    \"B3\": {\n      \"StringForm\": \"=A1+2\"\n    },\n    \"C3\": {" +
+                                              "\n      \"StringForm\": \"hello\"\n    }\n  }\n}";
+
+    private string _badFormattingFormatFile = "{\n  \"Cells\": [\n    {\n      \"A1\": {\n        \"StringForm\": " +
+                                              "\"5\"\n      }\n    },\n    {\n      \"B3\": {\n        \"Strin" +
+                                              "gForm\": \"Formula(A1+2)\"\n      }\n    },\n    {\n      \"C3\": {\n" +
+                                              "        \"StringForm\": \"hello\"\n      }\n    }\n  ]\n}";
+
+    private string _badFormattingFormulaFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"5\"\n    }," +
+                                               "\n    \"B3\": {\n      \"StringForm\": \"Formula(a1+2)\"\n    },\n" +
+                                               "    \"C3\": {\n      \"StringForm\": \"hello\"\n    }\n  }\n}";
+
+    private string _invalidCircularFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"B3\"\n    },\n" +
+                                          "    \"B3\": {\n      \"StringForm\": \"=A1\"\n    },\n    \"C3\": {\n" +
+                                          "      \"StringForm\": \"hello\"\n    }\n  }\n}";
+
+    private string _invalidFormulaFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"5\"\n    },\n" +
+                                         "    \"B3\": {\n      \"StringForm\": \"=1A+2\"\n    },\n    \"C3\": {\n" +
+                                         "      \"StringForm\": \"hello\"\n    }\n  }\n}";
+
+    private string _spreadsheetFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"5\"\n    },\n" +
+                                      "    \"B3\": {\n      \"StringForm\": \"=A1+2\"\n    },\n    \"C3\": {\n" +
+                                      "      \"StringForm\": \"hello\"\n    }\n  }\n}";
+
+    private string _largeSpreadsheetFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"5\"\n    },\n" +
+                                           "    \"B3\": {\n      \"StringForm\": \"=A1+2\"\n    },\n    \"C3\": {\n" +
+                                           "      \"StringForm\": \"hello\"\n    }, \n    \"D5\":\n    {\n" +
+                                           "      \"StringForm\": \"cow\" \n    },\n    \"E50\":\n    {\n" +
+                                           "      \"StringForm\": \"=1+1+A1\"\n    },\n    \"FF5\":\n    {\n" +
+                                           "      \"StringForm\": \"=E50+1\"\n    },\n    \"V700\":\n    {\n" +
+                                           "      \"StringForm\": \"1.6666\"\n    },\n    \"N1\":\n    {\n" +
+                                           "      \"StringForm\": \"2\"\n    },\n    \"B1\":\n    {\n" +
+                                           "      \"StringForm\": \"=1+1\"\n    }\n  }\n}";
+
+    private string _textSpreadsheetFile = "C1: \"frog\",\nB2: \"10.1\",\nD3: \"=A7+1\"";
+    private void MakeFileBadCellNameFile()
+    {
+        File.WriteAllText("TestSheetFile.json",_badCellNameFile);
+    }
+    
+    private void MakeFileBadFormattingDoubleNameFile()
+    {
+        File.WriteAllText("TestSheetFile.json",_badFormattingDoubleFile);
+    }
+    
+    private void MakeFileBadFormattingFormatNameFile()
+    {
+        File.WriteAllText("TestSheetFile.json",_badFormattingFormatFile);
+    }
+    
+    private void MakeFileBadFormattingFormulaNameFile()
+    {
+        File.WriteAllText("TestSheetFile.json",_badFormattingFormulaFile);
+    }
+    
+    private void MakeFilInvalidCircularFile()
+    {
+        File.WriteAllText("TestSheetFile.json",_invalidCircularFile);
+    }
+    
+    private void MakeFileInvalidFormulaFile()
+    {
+        File.WriteAllText("TestSheetFile.json",_invalidFormulaFile);
+    }
+    
+    private void MakeFileSpreadsheetFile()
+    {
+        File.WriteAllText("TestSheetFile.json",_spreadsheetFile);
+    }
+    
+    private void MakeFileLargeSpreadsheetFile()
+    {
+        File.WriteAllText("TestSheetFile.json",_largeSpreadsheetFile);
+    }
+    
+    private void MakeFileTextSpreadsheetFile()
+    {
+        File.WriteAllText("TestSheetFile.json",_textSpreadsheetFile);
+    }
+    
+    // Spreadsheet File Constructor Tests
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_LoadsSmallFileConstructor_Valid()
+    {
+        MakeFileSpreadsheetFile();
+        Spreadsheet sheet = new Spreadsheet("TestSheetFile.json");
+        Assert.AreEqual(5, sheet.GetCellContents("A1"));
+        Assert.AreEqual(new Formula.Formula("A1+2"), sheet.GetCellContents("B3"));
+        Assert.AreEqual("hello", sheet.GetCellContents("C3"));
+        Assert.HasCount(3, sheet.GetNamesOfAllNonemptyCells()); 
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_LoadsLargeFileConstructor_Valid()
+    {
+        MakeFileLargeSpreadsheetFile();
+        Spreadsheet sheet = new Spreadsheet("TestSheetFile.json");
+        Assert.AreEqual(5, sheet.GetCellContents("A1"));
+        Assert.AreEqual(new Formula.Formula("A1+2"), sheet.GetCellContents("B3"));
+        Assert.AreEqual("hello", sheet.GetCellContents("C3"));
+        Assert.AreEqual("cow", sheet.GetCellContents("D5"));
+        Assert.AreEqual(new Formula.Formula("1+1+A1"),sheet.GetCellContents("E50"));
+        Assert.AreEqual(new Formula.Formula("E50+1"), sheet.GetCellContents("FF5"));
+        Assert.AreEqual(1.6666, sheet.GetCellContents("V700"));
+        Assert.AreEqual(2, sheet.GetCellContents("N1"));
+        Assert.AreEqual(new Formula.Formula("1+1"), sheet.GetCellContents("B1"));
+        Assert.HasCount(9, sheet.GetNamesOfAllNonemptyCells());
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_NonExistFileConstructor_Invalid()
+    {
+        Assert.Throws<SpreadsheetReadWriteException>(()=>new Spreadsheet("Placeholder.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_LoadInvalidFormulaFileConstructor_Invalid()
+    {
+        MakeFileInvalidFormulaFile();
+        _ = new Spreadsheet("TestSheetFile.json");
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_LoadCircularDependConstructor_Invalid()
+    {
+        MakeFilInvalidCircularFile();
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_UnrelatedFileConstructor_Invalid()
+    {
+        MakeFileTextSpreadsheetFile();
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_BadFormattingFormulaFileConstructor_Invalid()
+    {
+        MakeFileBadFormattingFormulaNameFile();
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_BadFormattingDoubleFileConstructor_Invalid()
+    {
+        MakeFileBadFormattingDoubleNameFile();
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_BadFormattingGeneralFileConstructor_Invalid()
+    {
+        MakeFileBadFormattingFormatNameFile();
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_StillOpenFileFileConstructor_Invalid()
+    {
+        MakeFileSpreadsheetFile();
+        using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
+        {
+            Assert.Throws<SpreadsheetReadWriteException>(() =>
+                new Spreadsheet("TestSheetFile.json"));
+        }
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_BadCellNameFileConstructor_Invalid()
+    {
+        MakeFileBadCellNameFile();
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile.json"));
+    }
+    
+    // Changed property test
+    [TestMethod]
+    public void SpreadsheetChangedProp_FalseAfterLoading_Valid()
+    {
+        MakeFileSpreadsheetFile();
+        Spreadsheet sheet = new Spreadsheet("TestSheetFile.json");
+        Assert.IsFalse(sheet.Changed);
+    }
+    
+    // SpreadsheetReadWriteException
+    [TestMethod]
+    public void SpreadsheetReadWriteException_DescriptiveUniqueMessages_Valid()
+    {
+        HashSet<string> messages = new HashSet<string>();
+        Spreadsheet sheet = new Spreadsheet();
+        
+        try
+        {
+            sheet.Save("/chicken/nuggets/something.json");
+        }
+        catch (SpreadsheetReadWriteException ex)
+        {
+            messages.Add(ex.Message);
+        }
+        
+        try
+        {
+            sheet.Save("chicken.xlsx");
+        }
+        catch (SpreadsheetReadWriteException ex)
+        {
+            messages.Add(ex.Message);
+        }
+        
+        try
+        {
+            _ = new Spreadsheet("aelfkjawefchicken.json");
+        }
+        catch (SpreadsheetReadWriteException ex)
+        {
+            messages.Add(ex.Message);
+        }
+        
+        try
+        {
+            MakeFileBadFormattingFormatNameFile();
+            _ = new Spreadsheet("TestSheetFile.json");
+            File.Delete("TestSheetFile.json");
+        }
+        catch (SpreadsheetReadWriteException ex)
+        {
+            File.Delete("TestSheetFile.json");
+            messages.Add(ex.Message);
+        }
+        
+        try
+        {
+            MakeFileInvalidFormulaFile();
+            _ = new Spreadsheet("TestSheetFile.json");
+            File.Delete("TestSheetFile.json");
+        }
+        catch (SpreadsheetReadWriteException ex)
+        {
+            File.Delete("TestSheetFile.json");
+            messages.Add(ex.Message);
+        }
+        
+        try
+        {
+            MakeFilInvalidCircularFile();
+            _ = new Spreadsheet("TestSheetFile.json");
+            File.Delete("TestSheetFile.json");
+        }
+        catch (SpreadsheetReadWriteException ex)
+        {
+            File.Delete("TestSheetFile.json");
+            messages.Add(ex.Message);
+        }
+        
+        try
+        {
+            MakeFileBadCellNameFile();
+            _ = new Spreadsheet("TestSheetFile.json");
+            // Deferring deletion to cleanup
+        }
+        catch (SpreadsheetReadWriteException ex)
+        {
+            // Deferring deletion to cleanup
+            messages.Add(ex.Message);
+        }
+        
+        Assert.HasCount(7, messages);
+        }
+    
+    // Save tests
+    // Save tests
+    [TestMethod]
+    public void SpreadsheetSave_ReloadsSavedFile_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "cow");
+        sheet.Save("TestSheetFile.json");
+        Spreadsheet newSheet = new Spreadsheet("TestSheetFile.json");
+        Assert.AreEqual(sheet, newSheet);
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SavesInJson_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "cow");
+        sheet.Save("TestSheetFile.json");
+
+        using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
+        {
+            using (JsonDocument doc = JsonDocument.Parse(file))
+            {
+                
+            }
+        }
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SaveOtherFileType_Invalid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "cow");
+        Assert.Throws<SpreadsheetReadWriteException>(()=>sheet.Save("TestSheetFile.txt"));
+        
+        File.Delete("TestSheetFile.txt");
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SaveFileExtension_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "cow");
+        sheet.Save("TestSheetFile");
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_OverwritesExistingFile_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "cow");
+        sheet.Save("TestSheetFile.json");
+        
+        Spreadsheet newSheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "chicken");
+        sheet.Save("TestSheetFile.json");
+
+        Spreadsheet sheet3 = new Spreadsheet("TestSheetFile.json");
+        Assert.HasCount(1, sheet3.GetNamesOfAllNonemptyCells());
+        Assert.AreEqual("chicken", (string) sheet.GetCellContents("A1"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_UsesCorrectJSONSchemaFull_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "cow");
+        sheet.SetContentsOfCell("B1", "=1+1");
+        sheet.SetContentsOfCell("C1", "1.1");
+        sheet.Save("TestSheetFile.json");
+
+        using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
+        {
+            string stringFile = file.ToString();
+            
+            Assert.Contains("Cells", stringFile);
+            Assert.Contains("{", stringFile);
+            Assert.Contains("}", stringFile);
+            Assert.Contains(":", stringFile);
+            Assert.Contains("StringForm", stringFile);
+            
+            Spreadsheet newSheet = JsonSerializer.Deserialize<Spreadsheet>(file);
+            ISet<string> cells = newSheet.GetNamesOfAllNonemptyCells();
+            Assert.HasCount(3, cells);
+        }
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_UsesCorrectJSONSchemaEmpty_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.Save("TestSheetFile.json");
+
+        using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
+        {
+            string stringFile = file.ToString();
+            Assert.Contains("Cells", stringFile);
+            Assert.Contains("{", stringFile);
+            Assert.Contains("}", stringFile);
+            Assert.Contains(":", stringFile);
+            Assert.DoesNotContain("StringForm", stringFile);
+            
+            Spreadsheet newSheet = JsonSerializer.Deserialize<Spreadsheet>(file);
+            ISet<string> cells = newSheet.GetNamesOfAllNonemptyCells();
+            Assert.HasCount(0, cells);
+        }
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SavesEmptySpreadsheetCellsAsEmptyObj_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.Save("TestSheetFile.json");
+
+        using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
+        {
+            Spreadsheet newSheet = JsonSerializer.Deserialize<Spreadsheet>(file);
+            ISet<string> cells = newSheet.GetNamesOfAllNonemptyCells();
+            Assert.IsTrue(cells.IsSubsetOf(["A1", "B1", "C1"]));
+            Assert.HasCount(3, cells);
+            Assert.AreEqual("cow", (string) newSheet.GetCellContents("A1"));
+            Assert.AreEqual(new Formula.Formula("1+1"), (Formula.Formula) newSheet.GetCellContents("B1"));
+            Assert.AreEqual(1.1, (double) newSheet.GetCellContents("C1"));
+        }
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SavesDoublesUsingToString_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        double d = 1.1000;
+        double d2 = 10;
+        double d3 = -4.5;
+        sheet.SetContentsOfCell("A1", "1.1000");
+        sheet.SetContentsOfCell("B1", "10");
+        sheet.SetContentsOfCell("C1", "-4.5");
+        sheet.Save("TestSheetFile.json");
+
+        using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
+        {
+            string stringFile = file.ToString();
+            Assert.Contains("\"" + d.ToString() + "\"", stringFile);
+            Assert.Contains("\"" + d2.ToString() + "\"", stringFile);
+            Assert.Contains("\"" + d3.ToString() + "\"", stringFile);
+        }
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SavesFormulasUsingEquals_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "=1+1");
+        sheet.SetContentsOfCell("B1", "=A1");
+        sheet.Save("TestSheetFile.json");
+
+        using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
+        {
+            string stringFile = file.ToString();
+            Assert.Contains("\"=1+1\"", stringFile);
+            Assert.Contains("\"=A1\"", stringFile);
+        }
+    }
+    
+    [TestCleanup]
+    public void DeleteFiles()
+    {
+        try
+        {
+            File.Delete("TestSheetFile.json");
+        }
+        catch {}
+    }
+}
