@@ -126,8 +126,11 @@ public class Spreadsheet
     ///   This variable stores any temporary <see cref="Formula"/> pairs for circular dependency checking
     /// </summary>
     private (string, object)? _newFormulaPair;
-    
-    public Spreadsheet(){}
+
+    public Spreadsheet()
+    {
+        Changed = false;
+    }
     
     /// <summary>
     /// Constructs a spreadsheet using the saved data in the file referred to by
@@ -140,6 +143,7 @@ public class Spreadsheet
     /// <param name="filename">The path to the file containing the spreadsheet to load</param>
     public Spreadsheet(string filename)
     {
+        Changed = false;
         throw new NotImplementedException();
     }
 
@@ -192,6 +196,7 @@ public class Spreadsheet
     /// </exception>
     public void Save( string filename )
 	  {
+          Changed = false;
 		  throw new NotImplementedException();
 	  }
 
@@ -280,6 +285,8 @@ public class Spreadsheet
           // TODO: make sure to check for valid names here and not in helper methods
           // TODO: also store updated values dynamically
 		  throw new NotImplementedException();
+          Changed = true;
+
 	  }
 
 
