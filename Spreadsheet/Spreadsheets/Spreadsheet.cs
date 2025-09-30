@@ -150,7 +150,7 @@ public class Spreadsheet
                 _cells = JsonSerializer.Deserialize<Dictionary<string, object>>(file);
             }
 
-            SetValuesOfCells(_cells.Keys);
+            // SetValuesOfCells(_cells.Keys);
 
         }
         catch (Exception ex)
@@ -161,11 +161,6 @@ public class Spreadsheet
         {
             Changed = false;
         }
-    }
-
-    private void SetValuesOfCells(IEnumerable<string> listOfNames)
-    {
-        throw new NotImplementedException();
     }
 
     /// <summary>
@@ -642,12 +637,36 @@ public class Spreadsheet
     private class Cell
     {
         /// <summary>
+        ///   This variable stores the contents Contents.
+        /// </summary>
+        private object _contents;
+        
+        /// <summary>
         ///   This property stores the contents of the cell as an object with a public getter and setter.
         /// </summary>
         public object Contents
         {
+            get
+            {
+                return _contents;
+            }
+            set
+            {
+                _contents = value;
+                ParseValue(value);
+            }
+        }
+
+        public object Value
+        {
             get;
-            set;
+            private set;
+        }
+
+        public Type TypeOf
+        {
+            get;
+            private set;
         }
         
         /// <summary>
@@ -657,6 +676,26 @@ public class Spreadsheet
         public Cell(object contents)
         {
             Contents = contents;
+            ParseValue(contents);
+        }
+
+        private void ParseValue(object value)
+        {
+            if (value.GetType() == typeof(Formula))
+            {
+                Value = ((Formula)value).Evaluate();
+                TypeOf = typeof(Formula);
+            }
+            else if (value.GetType() == typeof(double))
+            {
+                Value = value;
+                TypeOf = typeof(double);
+            }
+            else
+            {
+                Value = value;
+                TypeOf = typeof(string);
+            }
         }
     }
 }
