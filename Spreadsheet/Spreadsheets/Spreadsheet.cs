@@ -144,16 +144,18 @@ public class Spreadsheet
     /// <param name="filename">The path to the file containing the spreadsheet to load</param>
     public Spreadsheet(string filename)
     {
+        Dictionary<string, string> newCells;
         try
         {
             using (FileStream file = File.Open(filename, FileMode.Open))
             {
-                _cells = JsonSerializer.Deserialize<Dictionary<string, Cell>>(file);
+                newCells = JsonSerializer.Deserialize<Dictionary<string, string>>(file);
             }
-            
-            // GetCellsToRecalculate()
-            //
-            // UpdateCells(dependencies);
+
+            foreach (string cellName in newCells.Keys)
+            {
+                SetContentsOfCell(cellName, newCells[cellName]);
+            }
 
         }
         catch (Exception ex)
@@ -637,7 +639,10 @@ public class Spreadsheet
             newValue = ((Formula) oldCell.Value).Evaluate(CellLookup);
             _cells[cellName] = new Cell(oldCell.Contents, newValue);
         }
-        
+        else if (oldCell.Value.Equals(string.Empty))
+        {
+            _cells[cellName] = new Cell(oldCell.Contents, oldCell.Contents);
+        }
     }
     
     private double CellLookup(string cellName)
