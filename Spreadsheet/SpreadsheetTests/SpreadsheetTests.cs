@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics;
-using System.Text.Json;
 using Spreadsheets;
 
 namespace SpreadsheetTests;
@@ -565,10 +564,7 @@ public sealed class SpreadsheetTests
         {
             sheet.SetContentsOfCell("A1", "=10pcChicken");
         }
-        catch
-        {
-            
-        }
+        catch{}
 
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(0, result);
@@ -1051,6 +1047,10 @@ public sealed class SpreadsheetTests
         return sheet;
     }
 
+    /// <summary>
+    ///   Helper method that builds a large spreadsheet with number, string, and formula strings.
+    /// </summary>
+    /// <returns>A large Spreadsheet object</returns>
     private Spreadsheet CreateLargeSpreadsheet()
     {
         string letters = "ABCEDFGHijklmnopqrstuvWXYZ";
@@ -1065,6 +1065,11 @@ public sealed class SpreadsheetTests
         return sheet;
     }
     
+    /// <summary>
+    ///   Helper method that builds a large spreadsheet with number, string, and formula strings.
+    ///   Creates a long string of dependencies within.
+    /// </summary>
+    /// <returns>A large Spreadsheet object</returns>
     private Spreadsheet CreateLargeSpreadsheetWithDependencies()
     {
         string letters = "ABCEDFGHijklmnopqrstuvWXYZ";
@@ -1080,8 +1085,11 @@ public sealed class SpreadsheetTests
         return sheet;
     }
 
+    /// <summary>
+    ///   If tests fail, cleans up any undeleted placeholder files.
+    /// </summary>
     [ClassCleanup]
-    public void DeletePlaceholderFile()
+    public static void DeletePlaceholderFile()
     {
         try
         {

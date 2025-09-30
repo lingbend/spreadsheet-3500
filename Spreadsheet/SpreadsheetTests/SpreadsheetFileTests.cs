@@ -1,41 +1,72 @@
-﻿using System.Diagnostics;
-using System.Text.Json;
+﻿using System.Text.Json;
 using Spreadsheets;
 
 namespace SpreadsheetTests;
 
 [TestClass]
-public sealed class SpreadsheetTestsTests
+public sealed class SpreadsheetFileTests
 {
+    /// <summary>
+    ///   Variable stores a json file in string format with an invalid cell name. For use in dynamic file creation for
+    ///   testing.
+    /// </summary>
     private string _badCellNameFile = "{\n  \"Cells\": {\n    \"Chicken\": {\n      \"StringForm\": \"5\"\n    },\n" +
                                       "    \"B3\": {\n      \"StringForm\": \"=A1+2\"\n    },\n    \"C3\": {\n" +
                                       "      \"StringForm\": \"hello\"\n    }\n  }\n}";
 
+    /// <summary>
+    ///   Variable stores a json file in string format with bad double value formatting.
+    ///   For use in dynamic file creation for testing.
+    /// </summary>
     private string _badFormattingDoubleFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": 5\n    },\n" +
                                               "    \"B3\": {\n      \"StringForm\": \"=A1+2\"\n    },\n    \"C3\": {" +
                                               "\n      \"StringForm\": \"hello\"\n    }\n  }\n}";
 
+    /// <summary>
+    ///   Variable stores a json file in string format with bad overall formatting.
+    ///   For use in dynamic file creation for testing.
+    /// </summary>
     private string _badFormattingFormatFile = "{\n  \"Cells\": [\n    {\n      \"A1\": {\n        \"StringForm\": " +
                                               "\"5\"\n      }\n    },\n    {\n      \"B3\": {\n        \"Strin" +
                                               "gForm\": \"Formula(A1+2)\"\n      }\n    },\n    {\n      \"C3\": {\n" +
                                               "        \"StringForm\": \"hello\"\n      }\n    }\n  ]\n}";
 
+    /// <summary>
+    ///   Variable stores a json file in string format with bad Formula value formatting.
+    ///   For use in dynamic file creation for testing.
+    /// </summary>
     private string _badFormattingFormulaFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"5\"\n    }," +
                                                "\n    \"B3\": {\n      \"StringForm\": \"Formula(a1+2)\"\n    },\n" +
                                                "    \"C3\": {\n      \"StringForm\": \"hello\"\n    }\n  }\n}";
 
+    /// <summary>
+    ///   Variable stores a json file in string format with a circular dependency.
+    ///   For use in dynamic file creation for testing.
+    /// </summary>
     private string _invalidCircularFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"B3\"\n    },\n" +
                                           "    \"B3\": {\n      \"StringForm\": \"=A1\"\n    },\n    \"C3\": {\n" +
                                           "      \"StringForm\": \"hello\"\n    }\n  }\n}";
 
+    /// <summary>
+    ///   Variable stores a json file in string format with an invalid Formula.
+    ///   For use in dynamic file creation for testing.
+    /// </summary>
     private string _invalidFormulaFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"5\"\n    },\n" +
                                          "    \"B3\": {\n      \"StringForm\": \"=1A+2\"\n    },\n    \"C3\": {\n" +
                                          "      \"StringForm\": \"hello\"\n    }\n  }\n}";
 
+    /// <summary>
+    ///   Variable stores a small json file in string format.
+    ///   For use in dynamic file creation for testing.
+    /// </summary>
     private string _spreadsheetFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"5\"\n    },\n" +
                                       "    \"B3\": {\n      \"StringForm\": \"=A1+2\"\n    },\n    \"C3\": {\n" +
                                       "      \"StringForm\": \"hello\"\n    }\n  }\n}";
 
+    /// <summary>
+    ///   Variable stores a large json file in string format.
+    ///   For use in dynamic file creation for testing.
+    /// </summary>
     private string _largeSpreadsheetFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"5\"\n    },\n" +
                                            "    \"B3\": {\n      \"StringForm\": \"=A1+2\"\n    },\n    \"C3\": {\n" +
                                            "      \"StringForm\": \"hello\"\n    }, \n    \"D5\":\n    {\n" +
@@ -46,47 +77,80 @@ public sealed class SpreadsheetTestsTests
                                            "      \"StringForm\": \"2\"\n    },\n    \"B1\":\n    {\n" +
                                            "      \"StringForm\": \"=1+1\"\n    }\n  }\n}";
 
+    /// <summary>
+    ///   Variable stores a json file in string format with very bad text formatting.
+    ///   For use in dynamic file creation for testing.
+    /// </summary>
     private string _textSpreadsheetFile = "C1: \"frog\",\nB2: \"10.1\",\nD3: \"=A7+1\"";
+    
+    // Helper methods
+    /// <summary>
+    ///   Creates a json file named "TestSheetFile.json" with a bad cell name inside.
+    /// </summary>
     private void MakeFileBadCellNameFile()
     {
         File.WriteAllText("TestSheetFile.json",_badCellNameFile);
     }
     
+    /// <summary>
+    ///   Creates a json file named "TestSheetFile.json" with a badly formatted double inside.
+    /// </summary>
     private void MakeFileBadFormattingDoubleNameFile()
     {
         File.WriteAllText("TestSheetFile.json",_badFormattingDoubleFile);
     }
     
+    /// <summary>
+    ///   Creates a json file named "TestSheetFile.json" with bad overall formatting.
+    /// </summary>
     private void MakeFileBadFormattingFormatNameFile()
     {
         File.WriteAllText("TestSheetFile.json",_badFormattingFormatFile);
     }
     
+    /// <summary>
+    ///   Creates a json file named "TestSheetFile.json" with a badly formatted formula value inside.
+    /// </summary>
     private void MakeFileBadFormattingFormulaNameFile()
     {
         File.WriteAllText("TestSheetFile.json",_badFormattingFormulaFile);
     }
     
+    /// <summary>
+    ///   Creates a json file named "TestSheetFile.json" with a circular dependency inside.
+    /// </summary>
     private void MakeFilInvalidCircularFile()
     {
         File.WriteAllText("TestSheetFile.json",_invalidCircularFile);
     }
     
+    /// <summary>
+    ///   Creates a json file named "TestSheetFile.json" with an invalid formula inside.
+    /// </summary>
     private void MakeFileInvalidFormulaFile()
     {
         File.WriteAllText("TestSheetFile.json",_invalidFormulaFile);
     }
     
+    /// <summary>
+    ///   Creates a json file named "TestSheetFile.json" representing a small Spreadsheet.
+    /// </summary>
     private void MakeFileSpreadsheetFile()
     {
         File.WriteAllText("TestSheetFile.json",_spreadsheetFile);
     }
     
+    /// <summary>
+    ///   Creates a json file named "TestSheetFile.json" representing a large Spreadsheet.
+    /// </summary>
     private void MakeFileLargeSpreadsheetFile()
     {
         File.WriteAllText("TestSheetFile.json",_largeSpreadsheetFile);
     }
     
+    /// <summary>
+    ///   Creates a txt file masked as a json file named "TestSheetFile.json" with very bad text formatting.
+    /// </summary>
     private void MakeFileTextSpreadsheetFile()
     {
         File.WriteAllText("TestSheetFile.json",_textSpreadsheetFile);
@@ -173,7 +237,7 @@ public sealed class SpreadsheetTestsTests
     public void SpreadsheetFileNameConstructor_StillOpenFileFileConstructor_Invalid()
     {
         MakeFileSpreadsheetFile();
-        using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
+        using (_ = File.Open("TestSheetFile.json", FileMode.Open))
         {
             Assert.Throws<SpreadsheetReadWriteException>(() =>
                 new Spreadsheet("TestSheetFile.json"));
@@ -197,6 +261,18 @@ public sealed class SpreadsheetTestsTests
     }
     
     // SpreadsheetReadWriteException
+    /// <summary>
+    ///   Tests to ensure the following have unique error messages in their SpreadsheetReadWriteException's:
+    /// <list type="bullet">
+    ///   Save: Non-existent file path
+    ///   Save: Bad file extension
+    ///   Constructor: Loading a non-existent file
+    ///   Constructor: Loading a file that is badly formatted
+    ///   Constructor: Loading a file with an invalid formula
+    ///   Constructor: Loading a file with a circular dependency
+    ///   Constructor: Loading a file with an invalid cell name
+    /// </list>
+    /// </summary>
     [TestMethod]
     public void SpreadsheetReadWriteException_DescriptiveUniqueMessages_Valid()
     {
@@ -282,7 +358,6 @@ public sealed class SpreadsheetTestsTests
         }
     
     // Save tests
-    // Save tests
     [TestMethod]
     public void SpreadsheetSave_ReloadsSavedFile_Valid()
     {
@@ -302,7 +377,7 @@ public sealed class SpreadsheetTestsTests
 
         using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
         {
-            using (JsonDocument doc = JsonDocument.Parse(file))
+            using (_ = JsonDocument.Parse(file))
             {
                 
             }
@@ -335,8 +410,8 @@ public sealed class SpreadsheetTestsTests
         sheet.Save("TestSheetFile.json");
         
         Spreadsheet newSheet = new Spreadsheet();
-        sheet.SetContentsOfCell("A1", "chicken");
-        sheet.Save("TestSheetFile.json");
+        newSheet.SetContentsOfCell("A1", "chicken");
+        newSheet.Save("TestSheetFile.json");
 
         Spreadsheet sheet3 = new Spreadsheet("TestSheetFile.json");
         Assert.HasCount(1, sheet3.GetNamesOfAllNonemptyCells());
@@ -444,6 +519,9 @@ public sealed class SpreadsheetTestsTests
         }
     }
     
+    /// <summary>
+    ///   Deletes "TestSheetFile.json" file after each test is run.
+    /// </summary>
     [TestCleanup]
     public void DeleteFiles()
     {
