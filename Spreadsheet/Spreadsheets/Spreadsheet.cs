@@ -10,6 +10,7 @@
 
 using System.Text.RegularExpressions;
 using System.Text.Json;
+using System.Transactions;
 
 namespace Spreadsheets;
 
@@ -115,7 +116,7 @@ public class Spreadsheet
     /// <summary>
     ///   This variable stores each <see cref="Cell"/> object, addressed by its string name
     /// </summary>
-    private readonly Dictionary<string, object> _cells = new Dictionary<string, object>();
+    private Dictionary<string, Cell> _cells = new Dictionary<string, Cell>();
     
     /// <summary>
     ///   This variable stores the dependency relationships between <see cref="Cell"/>s in a DependencyGraph
@@ -147,10 +148,12 @@ public class Spreadsheet
         {
             using (FileStream file = File.Open(filename, FileMode.Open))
             {
-                _cells = JsonSerializer.Deserialize<Dictionary<string, object>>(file);
+                _cells = JsonSerializer.Deserialize<Dictionary<string, Cell>>(file);
             }
-
-            // SetValuesOfCells(_cells.Keys);
+            
+            // GetCellsToRecalculate()
+            //
+            // UpdateCells(dependencies);
 
         }
         catch (Exception ex)
@@ -212,9 +215,9 @@ public class Spreadsheet
     /// </exception>
     public void Save( string filename )
 	  {
-          Changed = false;
           string json = JsonSerializer.Serialize(_cells);
 		  File.WriteAllText(filename, json);
+          Changed = false;
 	  }
 
     /// <summary>
@@ -231,9 +234,9 @@ public class Spreadsheet
     ///   If the provided name is invalid, throws an InvalidNameException.
     /// </exception>
     public object GetCellValue( string name )
-	  {
-		  throw new NotImplementedException();
-	  }
+    {
+        return _cells[name].Value;
+    }
 
     /// <summary>
     ///   <para>
@@ -298,13 +301,32 @@ public class Spreadsheet
     ///     If a formula would result in a circular dependency, throws CircularException.
     /// </exception>
     public IList<string> SetContentsOfCell( string name, string content )
-	  {
-          // TODO: make sure to check for valid names here and not in helper methods
-          // TODO: also store updated values dynamically
-		  throw new NotImplementedException();
-          Changed = true;
+    {
+        List<string> dependencies = new List<string>();
+        name = NormalizeName(name);
+        if (!CheckCellNameValidity(name))
+        {
+          throw new InvalidNameException();
+        }
 
-	  }
+        if (double.TryParse(content, out double num))
+        {
+            dependencies = (List<string>) SetCellContents(name, num);
+        }
+        else if (content.Substring(0, 1).Equals("="))
+        {
+            dependencies = (List<string>) SetCellContents(name, new Formula(content.Substring(1)));
+        }
+        else
+        {
+            dependencies = (List<string>) SetCellContents(name, content);
+        }
+        
+        UpdateCells(dependencies);
+        
+        Changed = true;
+        return dependencies;
+    }
 
 
     /// <summary>
@@ -324,20 +346,13 @@ public class Spreadsheet
     {
         name = NormalizeName(name);
         
-        if (CheckCellNameValidity(name))
+        if (_cells.TryGetValue(name, out Cell? value))
         {
-            if (_cells.TryGetValue(name, out object? value))
-            {
-                return ((Cell) value).Contents;
-            }
-            else
-            {
-                return string.Empty;
-            }
+            return value.Contents;
         }
         else
         {
-            throw new InvalidNameException();
+            return string.Empty;
         }
     }
 
@@ -370,16 +385,7 @@ public class Spreadsheet
     /// </returns>
     private IList<string> SetCellContents(string name, double number)
     {
-        name = NormalizeName(name);
-        if (CheckCellNameValidity(name))
-        {
-            SetCellContentsInner(name, number);
-        }
-        else
-        {
-            throw new InvalidNameException();
-        }
-
+        SetCellContentsInner(name, number);
         return new List<string>(GetCellsToRecalculate(name));
     }
 
@@ -397,15 +403,7 @@ public class Spreadsheet
     /// </returns>
     private IList<string> SetCellContents(string name, string text)
     {
-        name = NormalizeName(name);
-        if (CheckCellNameValidity(name))
-        {
-            SetCellContentsInner(name, text);
-        }
-        else
-        {
-            throw new InvalidNameException();
-        }
+        SetCellContentsInner(name, text);
         return new List<string>(GetCellsToRecalculate(name));
     }
 
@@ -430,20 +428,10 @@ public class Spreadsheet
     private IList<string> SetCellContents(string name, Formula formula)
     {
         _newFormulaPair = (name, formula);
-        name = NormalizeName(name);
-        
         IList<string> dependents = new List<string>(GetCellsToRecalculate(name));
         
-        if (CheckCellNameValidity(name))
-        {
-            SetCellContentsInner(name, formula);
-            _newFormulaPair = null;
-        }
-        else
-        {
-            _newFormulaPair = null;
-            throw new InvalidNameException();
-        }
+        SetCellContentsInner(name, formula);
+        _newFormulaPair = null;
         return dependents;
     }
 
@@ -466,17 +454,17 @@ public class Spreadsheet
             }
             else
             {
-                _cells[name] = new Cell(obj); 
+                _cells[name] = new Cell(obj, string.Empty); 
             }
         }
         else if (T == typeof(double))
         {
-            _cells[name] = new Cell(obj);
+            _cells[name] = new Cell(obj, string.Empty);
         }
         
         if (T == typeof(Formula))
         {
-            _cells[name] = new Cell(obj);
+            _cells[name] = new Cell(obj, string.Empty);
             _dependencies.ReplaceDependees(name, ((Formula) obj).GetVariables());
         }
         else if (_dependencies.HasDependees(name))
@@ -632,39 +620,60 @@ public class Spreadsheet
         changed.AddFirst(name);
     }
 
+    private void UpdateCells(IEnumerable<string> cellNames)
+    {
+        foreach (string cellName in cellNames)
+        {
+            UpdateCell(cellName);
+        }
+    }
+
+    private void UpdateCell(string cellName)
+    {
+        object newValue;
+        Cell oldCell = _cells[cellName];
+        if (oldCell.Value.GetType() == typeof(Formula))
+        {
+            newValue = ((Formula) oldCell.Value).Evaluate(CellLookup);
+            _cells[cellName] = new Cell(oldCell.Contents, newValue);
+        }
+        
+    }
+    
+    private double CellLookup(string cellName)
+    {
+        Cell cell = _cells[cellName];
+        if (cell.Contents.GetType() == typeof(Formula))
+        {
+            object result = ((Formula) cell.Contents).Evaluate(CellLookup);
+            
+            if (result.GetType() == typeof(double))
+            {
+                return (double)result;
+            }
+        }
+        else if (cell.Contents.GetType() == typeof(double))
+        {
+            return (double) cell.Contents;
+        }
+        throw new ArgumentException("No valid value found (found string)");
+    }
+
     /// <summary>
     ///   This class represents an individual cell. It stores the contents as a generic object property.
     /// </summary>
     private class Cell
     {
         /// <summary>
-        ///   This variable stores the contents Contents.
-        /// </summary>
-        private object _contents;
-        
-        /// <summary>
         ///   This property stores the contents of the cell as an object with a public getter and setter.
         /// </summary>
         public object Contents
-        {
-            get
-            {
-                return _contents;
-            }
-            set
-            {
-                _contents = value;
-                ParseValue(value);
-            }
-        }
-
-        public object Value
         {
             get;
             private set;
         }
 
-        public Type TypeOf
+        public object Value
         {
             get;
             private set;
@@ -674,29 +683,12 @@ public class Spreadsheet
         ///   Cell class Constructor. Stores object passed in Contents property. See <see cref="Cell"/> class summary.
         /// </summary>
         /// <param name="contents"></param>
-        public Cell(object contents)
+        public Cell(object contents, object value)
         {
             Contents = contents;
-            ParseValue(contents);
+            Value = value;
         }
 
-        private void ParseValue(object value)
-        {
-            if (value.GetType() == typeof(Formula))
-            {
-                Value = ((Formula)value).Evaluate();
-                TypeOf = typeof(Formula);
-            }
-            else if (value.GetType() == typeof(double))
-            {
-                Value = value;
-                TypeOf = typeof(double);
-            }
-            else
-            {
-                Value = value;
-                TypeOf = typeof(string);
-            }
-        }
+
     }
 }
