@@ -1,4 +1,5 @@
-﻿using Spreadsheets;
+﻿using System.Diagnostics;
+using Spreadsheets;
 
 namespace SpreadsheetTests;
 
@@ -585,131 +586,306 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_NumberLikeStringsSaveStrings_Valid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "1.1.1");
+        sheet.SetContentsOfCell("B1", "1ee1");
+        sheet.SetContentsOfCell("C1", "1ee-1");
+        sheet.SetContentsOfCell("D1", "four");
+        Assert.AreEqual("1.1.1", (string) sheet.GetCellContents("A1"));
+        Assert.AreEqual("1ee1", (string) sheet.GetCellContents("B1"));
+        Assert.AreEqual("1ee-1", (string) sheet.GetCellContents("C1"));
+        Assert.AreEqual("four", (string) sheet.GetCellContents("D1"));
     }
     
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_FormulaLikeStringsSaveStrings_Valid()
     {
-        
-    }
-    
-    [TestMethod]
-    public void SpreadsheetSetContentsOfCell_StringLikeDoublesSaveStrings_Valid()
-    {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "!=1+1");
+        sheet.SetContentsOfCell("B1", "'=1+1");
+        sheet.SetContentsOfCell("C1", " =1+1");
+        sheet.SetContentsOfCell("D1", ">1+1");
+        sheet.SetContentsOfCell("E1", "1+1");
+        Assert.AreEqual("!=1+1", (string) sheet.GetCellContents("A1"));
+        Assert.AreEqual("'=1+1", (string) sheet.GetCellContents("B1"));
+        Assert.AreEqual(" =1+1", (string) sheet.GetCellContents("C1"));
+        Assert.AreEqual(">1+1", (string) sheet.GetCellContents("D1"));
+        Assert.AreEqual("1+1", (string) sheet.GetCellContents("E1"));
     }
     
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_SciNoteDoubles_Valid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "1e9");
+        sheet.SetContentsOfCell("B1", "1E9");
+        sheet.SetContentsOfCell("C1", "1e-9");
+        Assert.AreEqual(1000000000, (double) sheet.GetCellContents("A1"));
+        Assert.AreEqual(1000000000, (double) sheet.GetCellContents("B1"));
+        Assert.AreEqual(.000000001, (double) sheet.GetCellContents("C1"), 1e-9);
     }
     
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_Integers_Valid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "1");
+        sheet.SetContentsOfCell("B1", "0");
+        sheet.SetContentsOfCell("C1", "100");
+        Assert.AreEqual(1, (double) sheet.GetCellContents("A1"));
+        Assert.AreEqual(0, (double) sheet.GetCellContents("B1"));
+        Assert.AreEqual(100, (double) sheet.GetCellContents("C1"));
     }
     
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_BadFormulaThrowsException_Invalid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        Assert.Throws<Formula.FormulaFormatException>(() => sheet.SetContentsOfCell("A1", "=1/0"));
+        Assert.Throws<Formula.FormulaFormatException>(() => sheet.SetContentsOfCell("A1", "=10pcChicken"));
     }
     
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_BadFormulaMakesNoChange_Invalid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        try
+        {
+            sheet.SetContentsOfCell("A1", "=10pcChicken");
+        }
+        catch
+        {
+            
+        }
+
+        ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
+        Assert.HasCount(0, result);
     }
     
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_NonsenseStringsSaveAsStrings_Valid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "alf14jAEFs");
+        sheet.SetContentsOfCell("B1", "A formula dog jumped over the cow");
+        sheet.SetContentsOfCell("C1", "12034981b0dn 10914n01932 4810n2n04981n");
+        Assert.AreEqual("alf14jAEFs", (string) sheet.GetCellContents("A1"));
+        Assert.AreEqual("A formula dog jumped over the cow", (string) sheet.GetCellContents("B1"));
+        Assert.AreEqual("12034981b0dn 10914n01932 4810n2n04981n", (string) sheet.GetCellContents("C1"));
     }
     
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_NullCellName_Invalid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        Assert.Throws<InvalidNameException>(() => sheet.SetContentsOfCell(null, "!=1+1"));
     }
     
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_ReplaceDependenciesWithNone_Valid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "=B1+C1");
+        sheet.SetContentsOfCell("B1", "=1+1");
+        sheet.SetContentsOfCell("C1", "=5+1");
+        sheet.SetContentsOfCell("A1", "=9+1");
+        IList<string> result = sheet.SetContentsOfCell("B1", "=9+1");
+        Assert.HasCount(1, result);
+        Assert.Contains("B1", result);
     }
     
     // GetCellValue tests
     [TestMethod]
-    public void SpreadsheetGetCellValue_DeletedCell_Invalid()
+    public void SpreadsheetGetCellValue_InvalidDependee_Invalid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "=B1+C1");
+        sheet.SetContentsOfCell("B1", "=1+1");
+        sheet.SetContentsOfCell("C1", "=5+1");
+        sheet.SetContentsOfCell("B1", "chicken");
+        object contents = sheet.GetCellValue("A1");
+        Assert.IsInstanceOfType(contents, typeof(Formula.FormulaError));
     }
     
     [TestMethod]
-    public void SpreadsheetGetCellValue_InvalidDependee_Invalid()
+    public void SpreadsheetGetCellValue_BadName_Invalid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "=B1+C1");
+        Assert.Throws<InvalidNameException>(()=>sheet.GetCellValue("1A"));
     }
     
-    [Timeout(100)]
+    [TestMethod]
+    public void SpreadsheetGetCellValue_EmptyCell_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        object contents = sheet.GetCellValue("A1");
+        Assert.IsInstanceOfType(contents, typeof(string));
+        Assert.AreEqual(string.Empty, (string) contents);
+    }
+    
+    [TestMethod]
+    public void SpreadsheetGetCellValue_EmptiedCell_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "chicken");
+        sheet.SetContentsOfCell("A1", string.Empty); 
+        object contents = sheet.GetCellValue("A1");
+        Assert.IsInstanceOfType(contents, typeof(string));
+        Assert.AreEqual(string.Empty, (string) contents);
+    }
+    
+    [TestMethod]
+    public void SpreadsheetGetCellValue_FullCellString_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "chicken");
+        object contents = sheet.GetCellValue("A1");
+        Assert.IsInstanceOfType(contents, typeof(string));
+        Assert.AreEqual("chicken", (string) contents);
+    }
+    
+    [TestMethod]
+    public void SpreadsheetGetCellValue_FullCellFormula_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "=1+1");
+        object contents = sheet.GetCellValue("A1");
+        Assert.IsInstanceOfType(contents, typeof(double));
+        Assert.AreEqual(2, (double) contents, 1e-9);
+    }
+    
+    [TestMethod]
+    public void SpreadsheetGetCellValue_FullCellDouble_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "1.01");
+        object contents = sheet.GetCellValue("A1");
+        Assert.IsInstanceOfType(contents, typeof(double));
+        Assert.AreEqual(1.01, (double) contents);
+    }
+    
     [TestMethod]
     public void SpreadsheetGetCellValue_RunsInO1_Valid()
     {
-        
+        Stopwatch timer = new Stopwatch();
+        Spreadsheet sheet = new Spreadsheet();
+        string formula = "=137*134*133*131*98*7*3*1*1*1*34*42*7*300070001*500001425252525252525252525";
+        sheet.SetContentsOfCell("A1", formula);
+        timer.Start();
+        for (int i = 0; i < 1000; i++)
+        {
+            _ = sheet.GetCellValue("A1");
+        }
+        timer.Stop();
+        Assert.IsLessThan(100, timer.ElapsedMilliseconds);
+    }
+    
+    [TestMethod]
+    public void SpreadsheetGetCellValue_LowercaseAccess_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "chicken");
+        string result = (string) sheet.GetCellValue("a1");
+        Assert.AreEqual("chicken", result);
     }
     
     // [] access operator tests
     [TestMethod]
-    public void SpreadsheetBrackets_DeletedCell_Invalid()
-    {
-        
-    }
-    
-    [TestMethod]
     public void SpreadsheetBrackets_InvalidDependee_Invalid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "=B1+C1");
+        sheet.SetContentsOfCell("B1", "=1+1");
+        sheet.SetContentsOfCell("C1", "=5+1");
+        sheet.SetContentsOfCell("B1", "chicken");
+        object contents = sheet["A1"];
+        Assert.IsInstanceOfType(contents, typeof(Formula.FormulaError));
     }
     
     [TestMethod]
-    public void SpreadsheetBrackets_EmptyCell_Invalid()
+    public void SpreadsheetBrackets_BadName_Invalid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "=B1+C1");
+        Assert.Throws<InvalidNameException>(()=>sheet["1A"]);
     }
     
     [TestMethod]
-    public void SpreadsheetBrackets_EmptiedCell_Invalid()
+    public void SpreadsheetBrackets_EmptyCell_Valid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        object contents = sheet["A1"];
+        Assert.IsInstanceOfType(contents, typeof(string));
+        Assert.AreEqual(string.Empty, (string) contents);
+    }
+    
+    [TestMethod]
+    public void SpreadsheetBrackets_EmptiedCell_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "chicken");
+        sheet.SetContentsOfCell("A1", string.Empty);
+        object contents = sheet["A1"];
+        Assert.IsInstanceOfType(contents, typeof(string));
+        Assert.AreEqual(string.Empty, (string) contents);
     }
     
     [TestMethod]
     public void SpreadsheetBrackets_FullCellString_Valid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "chicken");
+        sheet.SetContentsOfCell("A1", string.Empty);
+        object contents = sheet["A1"];
+        Assert.IsInstanceOfType(contents, typeof(string));
+        Assert.AreEqual(string.Empty, (string) contents);
     }
     
     [TestMethod]
     public void SpreadsheetBrackets_FullCellFormula_Valid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "=1+1");
+        object contents = sheet["A1"];
+        Assert.IsInstanceOfType(contents, typeof(double));
+        Assert.AreEqual(2, (double) contents, 1e-9);
     }
     
     [TestMethod]
     public void SpreadsheetBrackets_FullCellDouble_Valid()
     {
-        
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "1.01");
+        object contents = sheet["A1"];
+        Assert.IsInstanceOfType(contents, typeof(double));
+        Assert.AreEqual(1.01, (double) contents);
     }
     
     [Timeout(100)]
     [TestMethod]
     public void SpreadsheetBrackets_RunsInO1_Valid()
     {
-        
+        Stopwatch timer = new Stopwatch();
+        Spreadsheet sheet = new Spreadsheet();
+        string formula = "=137*134*133*131*98*7*3*1*1*1*34*42*7*300070001*500001425252525252525252525";
+        sheet.SetContentsOfCell("A1", formula);
+        timer.Start();
+        for (int i = 0; i < 1000; i++)
+        {
+            _ = sheet["A1"];
+        }
+        timer.Stop();
+        Assert.IsLessThan(100, timer.ElapsedMilliseconds);
+    }
+
+    [TestMethod]
+    public void SpreadsheetBrackets_LowercaseAccess_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "chicken");
+        string result = (string) sheet["a1"];
+        Assert.AreEqual("chicken", result);
     }
     
     
