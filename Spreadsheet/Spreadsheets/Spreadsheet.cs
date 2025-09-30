@@ -143,7 +143,28 @@ public class Spreadsheet
     /// <param name="filename">The path to the file containing the spreadsheet to load</param>
     public Spreadsheet(string filename)
     {
-        Changed = false;
+        try
+        {
+            using (FileStream file = File.Open(filename, FileMode.Open))
+            {
+                _cells = JsonSerializer.Deserialize<Dictionary<string, object>>(file);
+            }
+
+            SetValuesOfCells(_cells.Keys);
+
+        }
+        catch (Exception ex)
+        {
+            throw new SpreadsheetReadWriteException(ex.Message);
+        }
+        finally
+        {
+            Changed = false;
+        }
+    }
+
+    private void SetValuesOfCells(IEnumerable<string> listOfNames)
+    {
         throw new NotImplementedException();
     }
 
