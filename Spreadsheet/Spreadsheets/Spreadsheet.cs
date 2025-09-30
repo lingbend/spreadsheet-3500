@@ -213,7 +213,8 @@ public class Spreadsheet
     public void Save( string filename )
 	  {
           Changed = false;
-		  throw new NotImplementedException();
+          string json = JsonSerializer.Serialize(_cells);
+		  File.WriteAllText(filename, json);
 	  }
 
     /// <summary>
