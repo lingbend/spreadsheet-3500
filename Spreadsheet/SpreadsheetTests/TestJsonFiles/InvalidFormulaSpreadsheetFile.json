@@ -1,0 +1,13 @@
+﻿{
+  "Cells": {
+    "A1": {
+      "StringForm": "5"
+    },
+    "B3": {
+      "StringForm": "=1A+2"
+    },
+    "C3": {
+      "StringForm": "hello"
+    }
+  }
+}

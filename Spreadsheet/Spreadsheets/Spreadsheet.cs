@@ -277,6 +277,8 @@ public class Spreadsheet
     /// </exception>
     public IList<string> SetContentsOfCell( string name, string content )
 	  {
+          // TODO: make sure to check for valid names here and not in helper methods
+          // TODO: also store updated values dynamically
 		  throw new NotImplementedException();
 	  }
 

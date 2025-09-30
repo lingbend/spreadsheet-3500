@@ -5,6 +5,8 @@ namespace SpreadsheetTests;
 [TestClass]
 public sealed class SpreadsheetTests
 {
+    
+    // Constructor tests
     [TestMethod]
     public void SpreadsheetCircularException_Constructor_Valid()
     {
@@ -17,11 +19,106 @@ public sealed class SpreadsheetTests
         _ = new InvalidNameException();
     }
     
+    // File loading constructor is tested implicitly later
     [TestMethod]
-    public void SpreadsheetClass_Constructor_Valid()
+    public void SpreadsheetClass_DefaultConstructor_Valid()
     {
         _ = new Spreadsheet();
     }
+    
+    [TestMethod]
+    public void SpreadsheetSpreadsheetReadWriteException_Constructor_Valid()
+    {
+        _ = new SpreadsheetReadWriteException("placeholder");
+    }
+    
+    // Spreadsheet File Constructor Tests
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_LoadsSmallFileConstructor_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet("TestJsonFiles/TestSpreadsheetFile.json");
+        Assert.AreEqual(5, sheet.GetCellContents("A1"));
+        Assert.AreEqual(new Formula.Formula("A1+2"), sheet.GetCellContents("B3"));
+        Assert.AreEqual("hello", sheet.GetCellContents("C3"));
+        Assert.HasCount(3, sheet.GetNamesOfAllNonemptyCells());
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_LoadsLargeFileConstructor_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet("TestJsonFiles/TestLargeSpreadsheetFile.json");
+        Assert.AreEqual(5, sheet.GetCellContents("A1"));
+        Assert.AreEqual(new Formula.Formula("A1+2"), sheet.GetCellContents("B3"));
+        Assert.AreEqual("hello", sheet.GetCellContents("C3"));
+        Assert.AreEqual("cow", sheet.GetCellContents("D5"));
+        Assert.AreEqual(new Formula.Formula("1+1+A1"),sheet.GetCellContents("E50"));
+        Assert.AreEqual(new Formula.Formula("E50+1"), sheet.GetCellContents("FF5"));
+        Assert.AreEqual(1.6666, sheet.GetCellContents("V700"));
+        Assert.AreEqual(2, sheet.GetCellContents("N1"));
+        Assert.AreEqual(new Formula.Formula("1+1"), sheet.GetCellContents("B1"));
+        Assert.HasCount(9, sheet.GetNamesOfAllNonemptyCells());
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_NonExistFileConstructor_Invalid()
+    {
+        Assert.Throws<SpreadsheetReadWriteException>(()=>new Spreadsheet("Placeholder.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_LoadInvalidFormulaFileConstructor_Invalid()
+    {
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestJsonFiles/InvalidFormulaSpreadsheetFile.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_LoadCircularDependConstructor_Invalid()
+    {
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestJsonFiles/InvalidCircularSpreadsheetFile.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_UnrelatedFileConstructor_Invalid()
+    {
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestJsonFiles/TextSpreadsheetFile.txt"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_BadFormattingFormulaFileConstructor_Invalid()
+    {
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestJsonFiles/BadFormattingFormulaSpreadsheetFile.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_BadFormattingDoubleFileConstructor_Invalid()
+    {
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestJsonFiles/BadFormattingDoubleSpreadsheetFile.json"));
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_BadFormattingGeneralFileConstructor_Invalid()
+    {
+        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestJsonFiles/BadFormattingFormulaSpreadsheetFile.json"));
+    }
+    
+    // [TestMethod]
+    // public void SpreadsheetFileNameConstructor_StillOpenFileFileConstructor_Invalid()
+    // {
+    //     Spreadsheet sheet = new Spreadsheet();
+    // }
+    
+    // [TestMethod]
+    // public void SpreadsheetFileNameConstructor_RelativePathConstructor_Valid()
+    // {
+    //     Spreadsheet sheet = new Spreadsheet();
+    // }
+    //
+    // [TestMethod]
+    // public void SpreadsheetFileNameConstructor_ExplicitPathConstructor_Valid()
+    // {
+    //     Spreadsheet sheet = new Spreadsheet();
+    // }
+    
     
     // GetNamesOfAllNonemptyCells tests
 
@@ -188,7 +285,7 @@ public sealed class SpreadsheetTests
         Assert.Throws<InvalidNameException>(() => sheet.GetCellContents("1BADNAME"));
     }
     
-    // SetCellContents (string) tests
+    // SetContentsOfCell (string) tests
     [TestMethod]
     public void SpreadsheetSetCellContentsString_BadCellName_Invalid()
     {
@@ -275,7 +372,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    // SetCellContents (Formula) tests
+    // SetContentsOfCell (Formula) tests
     [TestMethod]
     public void SpreadsheetSetCellContentsFormula_BadCellName_Invalid()
     {
@@ -398,7 +495,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    // SetCellContents (double) tests
+    // SetContentsOfCell (double) tests
     [TestMethod]
     public void SpreadsheetSetCellContentsDouble_BadCellName_Invalid()
     {
@@ -483,6 +580,277 @@ public sealed class SpreadsheetTests
             observedNodes.Add(result[i]);
         }
     }
+    
+    // SetContentsOfCell general tests
+    [TestMethod]
+    public void SpreadsheetSetContentsOfCell_NumberLikeStringsSaveStrings_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSetContentsOfCell_FormulaLikeStringsSaveStrings_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSetContentsOfCell_StringLikeDoublesSaveStrings_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSetContentsOfCell_SciNoteDoubles_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSetContentsOfCell_Integers_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSetContentsOfCell_BadFormulaThrowsException_Invalid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSetContentsOfCell_BadFormulaMakesNoChange_Invalid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSetContentsOfCell_NonsenseStringsSaveAsStrings_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSetContentsOfCell_NullCellName_Invalid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSetContentsOfCell_ReplaceDependenciesWithNone_Valid()
+    {
+        
+    }
+    
+    // GetCellValue tests
+    [TestMethod]
+    public void SpreadsheetGetCellValue_DeletedCell_Invalid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetGetCellValue_InvalidDependee_Invalid()
+    {
+        
+    }
+    
+    [Timeout(100)]
+    [TestMethod]
+    public void SpreadsheetGetCellValue_RunsInO1_Valid()
+    {
+        
+    }
+    
+    // [] access operator tests
+    [TestMethod]
+    public void SpreadsheetBrackets_DeletedCell_Invalid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetBrackets_InvalidDependee_Invalid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetBrackets_EmptyCell_Invalid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetBrackets_EmptiedCell_Invalid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetBrackets_FullCellString_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetBrackets_FullCellFormula_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetBrackets_FullCellDouble_Valid()
+    {
+        
+    }
+    
+    [Timeout(100)]
+    [TestMethod]
+    public void SpreadsheetBrackets_RunsInO1_Valid()
+    {
+        
+    }
+    
+    
+    // Changed Property tests
+    [TestMethod]
+    public void SpreadsheetChangedProp_FalseAfterLoading_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetChangedProp_FalseAfterSaving_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetChangedProp_FalseAfterNewSheet_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetChangedProp_TrueAfter1Edit_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetChangedProp_TrueAfterManyEdits_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetChangedProp_TrueAfterReversedEdits_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetChangedProp_FalseAfterOnlyCircularDependency_Valid()
+    {
+        
+    }
+    
+    // Save tests
+    [TestMethod]
+    public void SpreadsheetSave_ReloadsSavedFile_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SavesInJson_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_OverwritesExistingFile_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_UsesCorrectJSONSchema_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SavesEmptySpreadsheetCellsAsEmptyObj_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SavesDoublesUsingToString_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SavesFormulasUsingEquals_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SaveToInvalidDir_Invalid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SaveFileDNE_Invalid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SaveToRelativePath_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_SaveToExplicitPath_Valid()
+    {
+        
+    }
+    
+    [TestMethod]
+    public void SpreadsheetSave_ThrowsReadWriteExcept_Invalid()
+    {
+        
+    }
+    
+    // More CircularException tests
+    [TestMethod]
+    public void SpreadsheetCircularException_DependencyReplacesAnother_Invalid()
+    {
+        
+    }
+    
+    // SpreadsheetReadWriteException
+    [TestMethod]
+    public void SpreadsheetReadWriteException_DescriptiveUniqueMessages_Valid()
+    {
+        // TODO: test messages for save to fake dir, DNE file
+        // TODO: test messages for setcell circular, bad formula, DNE file, bad format, bad formula
+        
+    }
+    
+    // More stress tests
+    
+    
+    //-	These will take longer than before
+    //-	Large #s of cells and long dependency chains
+
     
     // Efficiency tests
     [TestMethod]
