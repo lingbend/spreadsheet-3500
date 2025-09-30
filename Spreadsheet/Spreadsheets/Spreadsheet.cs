@@ -175,7 +175,7 @@ public class Spreadsheet
     /// </exception>
     public object this[string name]
     {
-      get { throw new NotImplementedException(); }
+        get { return GetCellValue(name); }
     }
 
     /// <summary>
