@@ -363,6 +363,8 @@ public sealed class SpreadsheetFileTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "cow");
+        sheet.SetContentsOfCell("B1", "pig");
+
         sheet.Save("TestSheetFile.json");
         Spreadsheet newSheet = new Spreadsheet("TestSheetFile.json");
         Assert.AreEqual(sheet, newSheet);
@@ -429,7 +431,8 @@ public sealed class SpreadsheetFileTests
 
         using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
         {
-            string stringFile = file.ToString();
+            using StreamReader reader = new StreamReader(file);
+            string stringFile = reader.ReadToEnd();
             
             Assert.Contains("Cells", stringFile);
             Assert.Contains("{", stringFile);
@@ -437,7 +440,7 @@ public sealed class SpreadsheetFileTests
             Assert.Contains(":", stringFile);
             Assert.Contains("StringForm", stringFile);
             
-            Spreadsheet newSheet = JsonSerializer.Deserialize<Spreadsheet>(file);
+            Spreadsheet newSheet = JsonSerializer.Deserialize<Spreadsheet>(stringFile);
             ISet<string> cells = newSheet.GetNamesOfAllNonemptyCells();
             Assert.HasCount(3, cells);
         }
@@ -451,14 +454,15 @@ public sealed class SpreadsheetFileTests
 
         using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
         {
-            string stringFile = file.ToString();
+            using StreamReader reader = new StreamReader(file);
+            string stringFile = reader.ReadToEnd();
             Assert.Contains("Cells", stringFile);
             Assert.Contains("{", stringFile);
             Assert.Contains("}", stringFile);
             Assert.Contains(":", stringFile);
             Assert.DoesNotContain("StringForm", stringFile);
             
-            Spreadsheet newSheet = JsonSerializer.Deserialize<Spreadsheet>(file);
+            Spreadsheet newSheet = JsonSerializer.Deserialize<Spreadsheet>(stringFile);
             ISet<string> cells = newSheet.GetNamesOfAllNonemptyCells();
             Assert.HasCount(0, cells);
         }
@@ -496,10 +500,12 @@ public sealed class SpreadsheetFileTests
 
         using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
         {
-            string stringFile = file.ToString();
-            Assert.Contains("\"" + d.ToString() + "\"", stringFile);
-            Assert.Contains("\"" + d2.ToString() + "\"", stringFile);
-            Assert.Contains("\"" + d3.ToString() + "\"", stringFile);
+            using StreamReader reader = new StreamReader(file);
+            string stringFile = reader.ReadToEnd();
+            
+            Assert.Contains("\"" + d+ "\"", stringFile);
+            Assert.Contains("\"" + d2 + "\"", stringFile);
+            Assert.Contains("\"" + d3 + "\"", stringFile);
         }
     }
     
@@ -513,7 +519,8 @@ public sealed class SpreadsheetFileTests
 
         using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
         {
-            string stringFile = file.ToString();
+            using StreamReader reader = new StreamReader(file);
+            string stringFile = reader.ReadToEnd();
             Assert.Contains("\"=1+1\"", stringFile);
             Assert.Contains("\"=A1\"", stringFile);
         }
