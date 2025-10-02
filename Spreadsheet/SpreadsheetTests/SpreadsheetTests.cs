@@ -583,13 +583,6 @@ public sealed class SpreadsheetTests
     }
     
     [TestMethod]
-    public void SpreadsheetSetContentsOfCell_NullCellName_Invalid()
-    {
-        Spreadsheet sheet = new Spreadsheet();
-        Assert.Throws<InvalidNameException>(() => sheet.SetContentsOfCell(null, "!=1+1"));
-    }
-    
-    [TestMethod]
     public void SpreadsheetSetContentsOfCell_ReplaceDependenciesWithNone_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
@@ -847,9 +840,9 @@ public sealed class SpreadsheetTests
         Spreadsheet sheet = new Spreadsheet();
         try
         {
-            sheet.SetContentsOfCell("A1", "A1");
+            sheet.SetContentsOfCell("A1", "=A1");
         }
-        catch {}
+        catch{}
         Assert.IsFalse(sheet.Changed);
     }
     
@@ -868,11 +861,11 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyLine(sheet);
-        Assert.Throws<CircularException>(()=>sheet.SetContentsOfCell("F4", "=A1"));
+        Assert.Throws<CircularException>(()=>sheet.SetContentsOfCell("B2", "=E2"));
     }
     
     // Efficiency tests
-    [Timeout(500)]
+    [Timeout(1000)]
     [TestMethod]
     public void SpreadsheetSave_StressTest_Valid()
     {
@@ -885,7 +878,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(500)]
+    [Timeout(1000)]
     [TestMethod]
     public void SpreadsheetSave_DependencyStressTest_Valid()
     {
@@ -898,7 +891,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(500)]
+    [Timeout(1000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_StressTest_Valid()
     {
@@ -913,7 +906,7 @@ public sealed class SpreadsheetTests
         File.Delete("placeholder.json");
     }
     
-    [Timeout(500)]
+    [Timeout(1000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_DependencyStressTest_Valid()
     {

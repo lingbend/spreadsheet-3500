@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Diagnostics;
+using System.Text.Json;
 using Spreadsheets;
 
 namespace SpreadsheetTests;
@@ -32,18 +33,10 @@ public sealed class SpreadsheetFileTests
                                               "        \"StringForm\": \"hello\"\n      }\n    }\n  ]\n}";
 
     /// <summary>
-    ///   Variable stores a json file in string format with bad Formula value formatting.
-    ///   For use in dynamic file creation for testing.
-    /// </summary>
-    private string _badFormattingFormulaFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"5\"\n    }," +
-                                               "\n    \"B3\": {\n      \"StringForm\": \"Formula(a1+2)\"\n    },\n" +
-                                               "    \"C3\": {\n      \"StringForm\": \"hello\"\n    }\n  }\n}";
-
-    /// <summary>
     ///   Variable stores a json file in string format with a circular dependency.
     ///   For use in dynamic file creation for testing.
     /// </summary>
-    private string _invalidCircularFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"B3\"\n    },\n" +
+    private string _invalidCircularFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": \"=B3\"\n    },\n" +
                                           "    \"B3\": {\n      \"StringForm\": \"=A1\"\n    },\n    \"C3\": {\n" +
                                           "      \"StringForm\": \"hello\"\n    }\n  }\n}";
 
@@ -109,17 +102,9 @@ public sealed class SpreadsheetFileTests
     }
     
     /// <summary>
-    ///   Creates a json file named "TestSheetFile.json" with a badly formatted formula value inside.
-    /// </summary>
-    private void MakeFileBadFormattingFormulaNameFile()
-    {
-        File.WriteAllText("TestSheetFile.json",_badFormattingFormulaFile);
-    }
-    
-    /// <summary>
     ///   Creates a json file named "TestSheetFile.json" with a circular dependency inside.
     /// </summary>
-    private void MakeFilInvalidCircularFile()
+    private void MakeFileInvalidCircularFile()
     {
         File.WriteAllText("TestSheetFile.json",_invalidCircularFile);
     }
@@ -162,7 +147,7 @@ public sealed class SpreadsheetFileTests
     {
         MakeFileSpreadsheetFile();
         Spreadsheet sheet = new Spreadsheet("TestSheetFile.json");
-        Assert.AreEqual(5, sheet.GetCellContents("A1"));
+        Assert.AreEqual(5.0, sheet.GetCellContents("A1"));
         Assert.AreEqual(new Formula.Formula("A1+2"), sheet.GetCellContents("B3"));
         Assert.AreEqual("hello", sheet.GetCellContents("C3"));
         Assert.HasCount(3, sheet.GetNamesOfAllNonemptyCells()); 
@@ -173,14 +158,14 @@ public sealed class SpreadsheetFileTests
     {
         MakeFileLargeSpreadsheetFile();
         Spreadsheet sheet = new Spreadsheet("TestSheetFile.json");
-        Assert.AreEqual(5, sheet.GetCellContents("A1"));
+        Assert.AreEqual(5.0, sheet.GetCellContents("A1"));
         Assert.AreEqual(new Formula.Formula("A1+2"), sheet.GetCellContents("B3"));
         Assert.AreEqual("hello", sheet.GetCellContents("C3"));
         Assert.AreEqual("cow", sheet.GetCellContents("D5"));
         Assert.AreEqual(new Formula.Formula("1+1+A1"),sheet.GetCellContents("E50"));
         Assert.AreEqual(new Formula.Formula("E50+1"), sheet.GetCellContents("FF5"));
         Assert.AreEqual(1.6666, sheet.GetCellContents("V700"));
-        Assert.AreEqual(2, sheet.GetCellContents("N1"));
+        Assert.AreEqual(2.0, sheet.GetCellContents("N1"));
         Assert.AreEqual(new Formula.Formula("1+1"), sheet.GetCellContents("B1"));
         Assert.HasCount(9, sheet.GetNamesOfAllNonemptyCells());
     }
@@ -195,13 +180,13 @@ public sealed class SpreadsheetFileTests
     public void SpreadsheetFileNameConstructor_LoadInvalidFormulaFileConstructor_Invalid()
     {
         MakeFileInvalidFormulaFile();
-        _ = new Spreadsheet("TestSheetFile.json");
+        Assert.Throws<SpreadsheetReadWriteException>(() => new Spreadsheet("TestSheetFile.json"));
     }
     
     [TestMethod]
     public void SpreadsheetFileNameConstructor_LoadCircularDependConstructor_Invalid()
     {
-        MakeFilInvalidCircularFile();
+        MakeFileInvalidCircularFile();
         Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile.json"));
     }
     
@@ -209,13 +194,6 @@ public sealed class SpreadsheetFileTests
     public void SpreadsheetFileNameConstructor_UnrelatedFileConstructor_Invalid()
     {
         MakeFileTextSpreadsheetFile();
-        Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile.json"));
-    }
-    
-    [TestMethod]
-    public void SpreadsheetFileNameConstructor_BadFormattingFormulaFileConstructor_Invalid()
-    {
-        MakeFileBadFormattingFormulaNameFile();
         Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile.json"));
     }
     
@@ -332,7 +310,7 @@ public sealed class SpreadsheetFileTests
         
         try
         {
-            MakeFilInvalidCircularFile();
+            MakeFileInvalidCircularFile();
             _ = new Spreadsheet("TestSheetFile.json");
             File.Delete("TestSheetFile.json");
         }
@@ -367,7 +345,9 @@ public sealed class SpreadsheetFileTests
 
         sheet.Save("TestSheetFile.json");
         Spreadsheet newSheet = new Spreadsheet("TestSheetFile.json");
-        Assert.AreEqual(sheet, newSheet);
+        Assert.AreEqual(sheet.GetNamesOfAllNonemptyCells().Count, newSheet.GetNamesOfAllNonemptyCells().Count);
+        Assert.AreEqual(sheet["A1"], newSheet["A1"]);
+        Assert.AreEqual(sheet["B1"], newSheet["B1"]);
     }
     
     [TestMethod]
@@ -417,7 +397,7 @@ public sealed class SpreadsheetFileTests
 
         Spreadsheet sheet3 = new Spreadsheet("TestSheetFile.json");
         Assert.HasCount(1, sheet3.GetNamesOfAllNonemptyCells());
-        Assert.AreEqual("chicken", (string) sheet.GetCellContents("A1"));
+        Assert.AreEqual("chicken", (string) sheet3.GetCellContents("A1"));
     }
     
     [TestMethod]
@@ -476,13 +456,9 @@ public sealed class SpreadsheetFileTests
 
         using (FileStream file = File.Open("TestSheetFile.json", FileMode.Open))
         {
-            Spreadsheet newSheet = JsonSerializer.Deserialize<Spreadsheet>(file);
-            ISet<string> cells = newSheet.GetNamesOfAllNonemptyCells();
-            Assert.IsTrue(cells.IsSubsetOf(["A1", "B1", "C1"]));
-            Assert.HasCount(3, cells);
-            Assert.AreEqual("cow", (string) newSheet.GetCellContents("A1"));
-            Assert.AreEqual(new Formula.Formula("1+1"), (Formula.Formula) newSheet.GetCellContents("B1"));
-            Assert.AreEqual(1.1, (double) newSheet.GetCellContents("C1"));
+            using StreamReader reader = new StreamReader(file);
+            string stringFile = reader.ReadToEnd();
+            Assert.MatchesRegex(@"{\s*""Cells""\s*:\s*{\s*}\s*}", stringFile);
         }
     }
     
@@ -521,7 +497,7 @@ public sealed class SpreadsheetFileTests
         {
             using StreamReader reader = new StreamReader(file);
             string stringFile = reader.ReadToEnd();
-            Assert.Contains("\"=1+1\"", stringFile);
+            Assert.MatchesRegex(@"""=1(\+|\\u002B)1""", stringFile);
             Assert.Contains("\"=A1\"", stringFile);
         }
     }

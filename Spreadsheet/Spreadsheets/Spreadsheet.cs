@@ -168,7 +168,7 @@ public class Spreadsheet
             foreach (string cellName in newCells.Keys)
             {
                 
-                SetContentsOfCell(cellName, newCells[cellName].Contents.ToString());
+                SetContentsOfCell(cellName, newCells[cellName].StringForm);
             }
 
         }
@@ -223,7 +223,7 @@ public class Spreadsheet
     ///   explanatory message.
     /// </exception>
     public void Save( string filename )
-	  {
+    {
           try
           {
               string json = JsonSerializer.Serialize(this);
@@ -332,7 +332,7 @@ public class Spreadsheet
         name = NormalizeName(name);
         if (!CheckCellNameValidity(name))
         {
-          throw new InvalidNameException();
+            throw new InvalidNameException();
         }
 
         if (double.TryParse(content, out double num))
@@ -371,8 +371,11 @@ public class Spreadsheet
     public object GetCellContents(string name)
     {
         name = NormalizeName(name);
-        
-        if (Cells.TryGetValue(name, out Cell? value))
+        if (!CheckCellNameValidity(name))
+        {
+            throw new InvalidNameException();
+        }
+        else if (Cells.TryGetValue(name, out Cell? value))
         {
             return value.Contents;
         }
@@ -656,17 +659,16 @@ public class Spreadsheet
 
     private void UpdateCell(string cellName)
     {
-        object newValue;
         if (!Cells.TryGetValue(cellName, out Cell oldCell))
         {
             return;
         }
-        if (oldCell.Value.GetType() == typeof(Formula))
+        if (oldCell.Contents.GetType() == typeof(Formula))
         {
-            newValue = ((Formula) oldCell.Value).Evaluate(CellLookup);
+            object newValue = ((Formula) oldCell.Contents).Evaluate(CellLookup);
             Cells[cellName] = new Cell(oldCell.Contents, newValue);
         }
-        else if (oldCell.Value.Equals(string.Empty))
+        else
         {
             Cells[cellName] = new Cell(oldCell.Contents, oldCell.Contents);
         }
@@ -703,7 +705,7 @@ public class Spreadsheet
         /// <summary>
         ///   This property stores the contents of the cell as an object with a public getter and setter.
         /// </summary>
-        [JsonPropertyName("StringForm")]
+        [JsonIgnore]
         public object Contents
         {
             get;
@@ -718,6 +720,14 @@ public class Spreadsheet
             private set;
         }
         
+        [JsonInclude]
+        public string? StringForm
+        { 
+            get;
+            private set;
+            
+        }
+        
         /// <summary>
         ///   Cell class Constructor. Stores object passed in Contents property. See <see cref="Cell"/> class summary.
         /// </summary>
@@ -726,6 +736,15 @@ public class Spreadsheet
         {
             Contents = contents;
             Value = value;
+            if (contents?.GetType() == typeof(Formula))
+            {
+                StringForm = $"={contents}";
+            }
+            else
+            {
+                StringForm = contents?.ToString() ?? string.Empty;
+            }
+            
         }
         
         // private class CellJsonConverter : JsonConverter<Cell>
