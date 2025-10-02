@@ -8,15 +8,23 @@
 //     - Updated documentation
 // Skeleton code filled in by Benjamin Lingwall, Fall 2025
 
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using System.Transactions;
 
 namespace Spreadsheets;
 
 using Formula;
 using DependencyGraph;
+
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Serialization)]
+[JsonSerializable(typeof(Spreadsheet)), JsonSerializable(typeof(Spreadsheet.Cell))]
+internal partial class SpreadsheetSerializerContext : JsonSerializerContext
+{
+}
 
 /// <summary>
 /// <para>
@@ -119,8 +127,8 @@ public class Spreadsheet
     ///   This variable stores each <see cref="Cell"/> object, addressed by its string name
     /// </summary>
 
-    [JsonInclude]
-    private Dictionary<string, Cell> Cells { get; set; } = new Dictionary<string, Cell>();
+    [JsonInclude, JsonPropertyName("Cells")]
+    internal Dictionary<string, Cell> _cells = new Dictionary<string, Cell>();
     
     /// <summary>
     ///   This variable stores the dependency relationships between <see cref="Cell"/>s in a DependencyGraph
@@ -156,10 +164,7 @@ public class Spreadsheet
     /// <param name="filename">The path to the file containing the spreadsheet to load</param>
     public Spreadsheet(string filename)
     {
-        if (!ValidateFileTypeIsJson(filename))
-        {
-            throw new SpreadsheetReadWriteException("Cannot open invalid file type");
-        }
+        ValidateFileTypeIsJson(filename);
 
         Dictionary<string, Cell> newCells;
         try
@@ -167,7 +172,7 @@ public class Spreadsheet
             using (FileStream file = File.Open(filename, FileMode.Open))
             {
                 Spreadsheet tempSheet = JsonSerializer.Deserialize<Spreadsheet>(file);
-                newCells = tempSheet.Cells;
+                newCells = tempSheet._cells;
             }
 
             foreach (string cellName in newCells.Keys)
@@ -187,22 +192,22 @@ public class Spreadsheet
         }
     }
     
-    private bool ValidateFileTypeIsJson(string fileName)
+    private void ValidateFileTypeIsJson(string fileName)
     {
         if (Regex.IsMatch(fileName, @"^.*\.json$"))
         {
-            return true;
+            return;
         }
-        return false;
+        throw new SpreadsheetReadWriteException("Cannot open invalid file type");
     }
 
-    private bool ValidateFileName(string fileName)
+    private void ValidateFileName(string fileName)
     {
         if (Regex.IsMatch(fileName, @"^[^\.]*(?:\.json)?$"))
         {
-            return true;
+            return;
         }
-        return false;
+        throw new SpreadsheetReadWriteException("Invalid file name");
     }
 
     private string AddFileExtension(string fileName)
@@ -225,7 +230,7 @@ public class Spreadsheet
     /// </returns>
     public ISet<string> GetNamesOfAllNonemptyCells()
     {
-        return new HashSet<string>(Cells.Keys);
+        return new HashSet<string>(_cells.Keys);
     }
 
     /// <summary>
@@ -239,16 +244,13 @@ public class Spreadsheet
     /// </exception>
     public void Save( string filename )
     {
-        if (!ValidateFileName(filename))
-        {
-            throw new SpreadsheetReadWriteException("Invalid file name");
-        }
-
-        filename = AddFileExtension(filename);
+        ValidateFileName(filename);
         try
         {
-            string json = JsonSerializer.Serialize(this);
-            File.WriteAllText(filename, json);
+            // This might improve efficiency but need to make it serialize properly
+            string json = JsonSerializer.Serialize(this, SpreadsheetSerializerContext.Default.Spreadsheet);  
+            // string json = JsonSerializer.Serialize(this); 
+            File.WriteAllText(AddFileExtension(filename), json);
             Changed = false;
         }
         catch (Exception ex)
@@ -273,7 +275,7 @@ public class Spreadsheet
     public object GetCellValue( string name )
     {
         name = NormalizeName(name);
-        if (Cells.TryGetValue(name, out Cell cell))
+        if (_cells.TryGetValue(name, out Cell cell))
         {
             return cell.Value;
         }
@@ -414,7 +416,7 @@ public class Spreadsheet
         {
             throw new InvalidNameException();
         }
-        else if (Cells.TryGetValue(name, out Cell? value))
+        else if (_cells.TryGetValue(name, out Cell? value))
         {
             return value.Contents;
         }
@@ -506,8 +508,8 @@ public class Spreadsheet
     /// <summary>
     ///   Helper function for <see cref="SetCellContents(string, double)"/>,
     ///   <see cref="SetCellContents(string, string)"/>, and <see cref="SetCellContents(string, Formula)"/>.
-    ///   This function handles saving the Cell object in the Dictionary <see cref="Cells"/>, updating dependencies
-    ///   in <see cref="_dependencies"/>, and deleting empty string references in Cells.
+    ///   This function handles saving the Cell object in the Dictionary <see cref="_cells"/>, updating dependencies
+    ///   in <see cref="_dependencies"/>, and deleting empty string references in _cells.
     /// </summary>
     /// <param name="name">The name of the cell address</param>
     /// <param name="obj">The contents to put in the cell address</param>
@@ -518,21 +520,21 @@ public class Spreadsheet
         {
             if ((string)obj == string.Empty)
             {
-                Cells.Remove(name);
+                _cells.Remove(name);
             }
             else
             {
-                Cells[name] = new Cell(obj, string.Empty); 
+                _cells[name] = new Cell(obj, string.Empty); 
             }
         }
         else if (T == typeof(double))
         {
-            Cells[name] = new Cell(obj, string.Empty);
+            _cells[name] = new Cell(obj, string.Empty);
         }
         
         if (T == typeof(Formula))
         {
-            Cells[name] = new Cell(obj, string.Empty);
+            _cells[name] = new Cell(obj, string.Empty);
             _dependencies.ReplaceDependees(name, ((Formula) obj).GetVariables());
         }
         else if (_dependencies.HasDependees(name))
@@ -698,24 +700,24 @@ public class Spreadsheet
 
     private void UpdateCell(string cellName)
     {
-        if (!Cells.TryGetValue(cellName, out Cell oldCell))
+        if (!_cells.TryGetValue(cellName, out Cell oldCell))
         {
             return;
         }
         if (oldCell.Contents.GetType() == typeof(Formula))
         {
             object newValue = ((Formula) oldCell.Contents).Evaluate(CellLookup);
-            Cells[cellName] = new Cell(oldCell.Contents, newValue);
+            _cells[cellName] = new Cell(oldCell.Contents, newValue);
         }
         else
         {
-            Cells[cellName] = new Cell(oldCell.Contents, oldCell.Contents);
+            _cells[cellName] = new Cell(oldCell.Contents, oldCell.Contents);
         }
     }
     
     private double CellLookup(string cellName)
     {
-        if (!Cells.TryGetValue(cellName, out Cell cell))
+        if (!_cells.TryGetValue(cellName, out Cell cell))
         {
             
         }
@@ -738,8 +740,8 @@ public class Spreadsheet
     /// <summary>
     ///   This class represents an individual cell. It stores the contents as a generic object property.
     /// </summary>
-    // [JsonConverter(typeof(CellJsonConverter))]
-    private class Cell
+    [JsonConverter(typeof(CellJsonConverter))]
+    internal class Cell
     {
         /// <summary>
         ///   This property stores the contents of the cell as an object with a public getter and setter.
@@ -758,14 +760,9 @@ public class Spreadsheet
             get;
             private set;
         }
-        
+
         [JsonInclude]
-        public string? StringForm
-        { 
-            get;
-            private set;
-            
-        }
+        internal string StringForm;
         
         /// <summary>
         ///   Cell class Constructor. Stores object passed in Contents property. See <see cref="Cell"/> class summary.
@@ -786,17 +783,26 @@ public class Spreadsheet
             
         }
         
-        // private class CellJsonConverter : JsonConverter<Cell>
-        // {
-        //     public override Cell Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions _)
-        //     {
-        //         throw new NotImplementedException();
-        //     }
-        //
-        //     public override void Write(Utf8JsonWriter writer, Cell cell, JsonSerializerOptions options)
-        //     {
-        //         writer.WriteStringValue(cell.Contents.ToString());
-        //     }
-        // }
+        public Cell(){}
+        
+        internal class CellJsonConverter : JsonConverter<Spreadsheet.Cell>
+        {
+            public override Spreadsheet.Cell Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions _)
+            {
+                using (JsonDocument doc = JsonDocument.ParseValue(ref reader))
+                {
+                    return new Cell(doc.RootElement.Clone().GetProperty("StringForm").ToString(), null);
+                }
+            }
+        
+            public override void Write(Utf8JsonWriter writer, Spreadsheet.Cell cell, JsonSerializerOptions options)
+            {
+                writer.WriteStartObject();
+                writer.WritePropertyName("StringForm");
+                writer.WriteStringValue(cell.StringForm);
+                writer.WriteEndObject();
+            }
+        }
     }
 }
+

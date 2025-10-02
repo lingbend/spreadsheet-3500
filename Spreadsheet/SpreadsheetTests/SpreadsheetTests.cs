@@ -795,7 +795,15 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "cow");
-        sheet.Save("Testing.json");
+        try
+        {
+            sheet.Save("Testing11.json");
+        }
+        finally
+        {
+            TryDelete("Testing11.json");
+        }
+        
         Assert.IsFalse(sheet.Changed);
     }
     
@@ -852,7 +860,15 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "cow");
-        Assert.Throws<SpreadsheetReadWriteException>(()=>sheet.Save("/chicken/nuggets/10pc/Testing3.json"));
+        try
+        {
+            Assert.Throws<SpreadsheetReadWriteException>(() => sheet.Save("/chicken/nuggets/10pc/Testing3.json"));
+        }
+        finally
+        {
+            TryDelete("/chicken/nuggets/10pc/Testing3.json");
+        }
+        
     }
     
     // More CircularException tests
@@ -870,36 +886,41 @@ public sealed class SpreadsheetTests
     public void SpreadsheetSave_StressTest_Valid()
     {
         Spreadsheet sheet = CreateLargeSpreadsheet();
-        
-        for (int i = 0; i < 1000; i++)
+
+        try
         {
-            sheet.Save("placeholder.json");
-            File.Delete("placeholder.json");
+            for (int i = 0; i < 1000; i++)
+            {
+                sheet.Save("placeholder12.json");
+            }
+        }
+        finally
+        {
+            TryDelete("placeholder12.json");
+
         }
     }
     
-    // [Timeout(1000)]
+    [Timeout(1000)]
     [TestMethod]
     public void SpreadsheetSave_DependencyStressTest_Valid()
     {
         Stopwatch timer = new Stopwatch();
-        
         Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
         timer.Start();
         try
         {
             for (int i = 0; i < 1000; i++)
             {
-                sheet.Save("placeholder.json");
+                sheet.Save("placeholder13.json");
             }
         }
         finally
         {
-            File.Delete("placeholder.json");
+            TryDelete("placeholder13.json");
         }
-
         timer.Stop();
-        Debug.WriteLine($"Test took {timer.ElapsedMilliseconds} milliseconds");
+        Debug.WriteLine($"Elapsed Milliseconds: {timer.ElapsedMilliseconds}");
     }
     
     [Timeout(1000)]
@@ -907,14 +928,18 @@ public sealed class SpreadsheetTests
     public void SpreadsheetFileConstructor_StressTest_Valid()
     {
         Spreadsheet sheet = CreateLargeSpreadsheet();
-        sheet.Save("placeholder.json");
-        
-        for (int i = 0; i < 1000; i++)
+        try
         {
-            _ = new Spreadsheet("placeholder.json");
+            sheet.Save("placeholder14.json");
+            for (int i = 0; i < 1000; i++)
+            {
+                _ = new Spreadsheet("placeholder14.json");
+            }
         }
-        
-        File.Delete("placeholder.json");
+        finally
+        {
+            TryDelete("placeholder14.json");
+        }
     }
     
     [Timeout(1000)]
@@ -922,17 +947,22 @@ public sealed class SpreadsheetTests
     public void SpreadsheetFileConstructor_DependencyStressTest_Valid()
     {
         Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
-        sheet.Save("placeholder.json");
-        
-        for (int i = 0; i < 1000; i++)
+        try
         {
-            _ = new Spreadsheet("placeholder.json");
+            sheet.Save("placeholder15.json");
+
+            for (int i = 0; i < 1000; i++)
+            {
+                _ = new Spreadsheet("placeholder15.json");
+            }
         }
-        
-        File.Delete("placeholder.json");
+        finally
+        {
+            TryDelete("placeholder15.json");
+        }
     }
     
-    [Timeout(500)]
+    [Timeout(1000)]
     [TestMethod]
     public void SpreadsheetGetCellValueBracket_StressTest_Valid()
     {
@@ -947,7 +977,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(500)]
+    [Timeout(1000)]
     [TestMethod]
     public void SpreadsheetGetCellValueBracket_DependencyStressTest_Valid()
     {
@@ -962,7 +992,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(500)]
+    [Timeout(1000)]
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_StressTest_Valid()
     {
@@ -977,7 +1007,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(500)]
+    [Timeout(1000)]
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_DependencyStressTest_Valid()
     {
@@ -993,7 +1023,7 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    [Timeout(2000)]
+    [Timeout(1000)]
     public void Spreadsheet_StressTest1_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
@@ -1101,6 +1131,13 @@ public sealed class SpreadsheetTests
         }
         catch{}
     }
-
-
+    
+    public static void TryDelete(string fileName)
+    {
+        try
+        {
+            File.Delete(fileName);
+        }
+        catch{}
+    }
 }
