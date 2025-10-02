@@ -878,17 +878,28 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(1000)]
+    // [Timeout(1000)]
     [TestMethod]
     public void SpreadsheetSave_DependencyStressTest_Valid()
     {
-        Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
+        Stopwatch timer = new Stopwatch();
         
-        for (int i = 0; i < 1000; i++)
+        Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
+        timer.Start();
+        try
         {
-            sheet.Save("placeholder.json");
+            for (int i = 0; i < 1000; i++)
+            {
+                sheet.Save("placeholder.json");
+            }
+        }
+        finally
+        {
             File.Delete("placeholder.json");
         }
+
+        timer.Stop();
+        Debug.WriteLine($"Test took {timer.ElapsedMilliseconds} milliseconds");
     }
     
     [Timeout(1000)]

@@ -156,6 +156,11 @@ public class Spreadsheet
     /// <param name="filename">The path to the file containing the spreadsheet to load</param>
     public Spreadsheet(string filename)
     {
+        if (!ValidateFileTypeIsJson(filename))
+        {
+            throw new SpreadsheetReadWriteException("Cannot open invalid file type");
+        }
+
         Dictionary<string, Cell> newCells;
         try
         {
@@ -181,6 +186,34 @@ public class Spreadsheet
             Changed = false;
         }
     }
+    
+    private bool ValidateFileTypeIsJson(string fileName)
+    {
+        if (Regex.IsMatch(fileName, @"^.*\.json$"))
+        {
+            return true;
+        }
+        return false;
+    }
+
+    private bool ValidateFileName(string fileName)
+    {
+        if (Regex.IsMatch(fileName, @"^[^\.]*(?:\.json)?$"))
+        {
+            return true;
+        }
+        return false;
+    }
+
+    private string AddFileExtension(string fileName)
+    {
+        if (Regex.IsMatch(fileName, @"^[^\.]*\.json$"))
+        {
+            return fileName;
+        }
+
+        return $"{fileName}.json";
+    }
 
     /// <summary>
     ///   Provides a copy of the normalized names of all the <see cref="Cell"/>s in the <see cref="Spreadsheet"/>
@@ -194,24 +227,6 @@ public class Spreadsheet
     {
         return new HashSet<string>(Cells.Keys);
     }
-    
-    /// <summary>
-    ///   <para>
-    ///     Return the value of the named cell, as defined by
-    ///     <see cref="GetCellValue(string)"/>.
-    ///   </para>
-    /// </summary>
-    /// <param name="name"> The cell in question. </param>
-    /// <returns>
-    ///   <see cref="GetCellValue(string)"/>
-    /// </returns>
-    /// <exception cref="InvalidNameException">
-    ///   If the provided name is invalid, throws an InvalidNameException.
-    /// </exception>
-    public object this[string name]
-    {
-        get { return GetCellValue(name); }
-    }
 
     /// <summary>
     /// Saves this spreadsheet to a file
@@ -224,17 +239,23 @@ public class Spreadsheet
     /// </exception>
     public void Save( string filename )
     {
-          try
-          {
-              string json = JsonSerializer.Serialize(this);
-              File.WriteAllText(filename, json);
-              Changed = false;
-          }
-          catch (Exception ex)
-          {
-              throw new SpreadsheetReadWriteException(ex.Message);
-          }
-	  }
+        if (!ValidateFileName(filename))
+        {
+            throw new SpreadsheetReadWriteException("Invalid file name");
+        }
+
+        filename = AddFileExtension(filename);
+        try
+        {
+            string json = JsonSerializer.Serialize(this);
+            File.WriteAllText(filename, json);
+            Changed = false;
+        }
+        catch (Exception ex)
+        {
+            throw new SpreadsheetReadWriteException(ex.Message);
+        }
+    }
 
     /// <summary>
     ///   <para>
@@ -262,6 +283,24 @@ public class Spreadsheet
         }
 
         throw new InvalidNameException();
+    }
+    
+    /// <summary>
+    ///   <para>
+    ///     Return the value of the named cell, as defined by
+    ///     <see cref="GetCellValue(string)"/>.
+    ///   </para>
+    /// </summary>
+    /// <param name="name"> The cell in question. </param>
+    /// <returns>
+    ///   <see cref="GetCellValue(string)"/>
+    /// </returns>
+    /// <exception cref="InvalidNameException">
+    ///   If the provided name is invalid, throws an InvalidNameException.
+    /// </exception>
+    public object this[string name]
+    {
+        get { return GetCellValue(name); }
     }
 
     /// <summary>
