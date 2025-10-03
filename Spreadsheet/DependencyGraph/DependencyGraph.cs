@@ -157,8 +157,7 @@ public class DependencyGraph
     /// <param name="newDependents"> The new dependents for nodeName</param>
     public void ReplaceDependents(string nodeName, IEnumerable<string> newDependents)
     {
-        List<string> oldDependents = _pairs.Dependents(nodeName);
-        foreach (string dependent in oldDependents)
+        foreach (string dependent in _pairs.Dependents(nodeName))
         {
             _pairs.RemovePair(nodeName, dependent);
         }
@@ -180,8 +179,7 @@ public class DependencyGraph
     /// <param name="newDependees"> The new dependees for nodeName</param>
     public void ReplaceDependees(string nodeName, IEnumerable<string> newDependees)
     {
-        List<string> oldDependees = _pairs.Dependees(nodeName);
-        foreach (string dependee in oldDependees)
+        foreach (string dependee in _pairs.Dependees(nodeName))
         {
             _pairs.RemovePair(dependee, nodeName);
         }
@@ -270,14 +268,14 @@ public class DependencyGraph
         /// </summary>
         /// <param name="dependent"> string corresponding to dependent </param>
         /// <returns> a list of strings of dependees if any </returns>
-        public List<string> Dependees(string dependent)
+        public IEnumerable<string> Dependees(string dependent)
         {
             if (_nodes.TryGetValue(dependent, out Node? value))
             {
-                return new List<string>(value.GetDependees());
+                return value.GetDependees();
             }
 
-            return new List<string>();
+            return new HashSet<string>();
         }
         
         /// <summary>
@@ -285,15 +283,15 @@ public class DependencyGraph
         /// </summary>
         /// <param name="dependee"> string corresponding to dependee </param>
         /// <returns> a list of strings of dependees if any </returns>
-        public List<string> Dependents(string dependee)
+        public IEnumerable<string> Dependents(string dependee)
         {
             
             if (_nodes.TryGetValue(dependee, out Node? value))
             {
-                return new List<string>(value.GetDependents());
+                return value.GetDependents();
             }
 
-            return new List<string>();
+            return new HashSet<string>();
         }
 
         /// <summary>
@@ -389,19 +387,14 @@ public class DependencyGraph
             /// <returns> a boolean of whether the relation was added or not </returns>
             public bool CreateRelation(string dependee, string dependent)
             {
-                if (dependee == _identity && !_stringDependents.Contains(dependent))
+                if (dependee == _identity && !_stringDependents.Contains(dependent) && _stringDependents.Add(dependent))
                 {
-                    if (_stringDependents.Add(dependent))
-                    {
-                        return true;
-                    }
+                    return true;
                 }
-                else if (dependent == _identity && !_stringDependees.Contains(dependee))
+                else if (dependent == _identity && !_stringDependees.Contains(dependee)
+                                                && _stringDependees.Add(dependee))
                 {
-                    if (_stringDependees.Add(dependee))
-                    {
-                        return true;
-                    }
+                    return true;
                 }
                 return false;
             }
@@ -415,19 +408,15 @@ public class DependencyGraph
             /// <returns> a boolean of whether the relation was added or not </returns>
             public bool DeleteRelation(string dependee, string dependent)
             {
-                if (dependee == _identity && _stringDependents.Contains(dependent))
+                if (dependee == _identity && _stringDependents.Contains(dependent)
+                                          && _stringDependents.Remove(dependent))
                 {
-                    if (_stringDependents.Remove(dependent))
-                    {
-                        return true;
-                    }
+                    return true;
                 }
-                else if (dependent == _identity && _stringDependees.Contains(dependee))
+                else if (dependent == _identity && _stringDependees.Contains(dependee)
+                                                && _stringDependees.Remove(dependee))
                 {
-                    if (_stringDependees.Remove(dependee))
-                    {
-                        return true;
-                    }
+                    return true;
                 }
                 return false;
             }
@@ -440,19 +429,7 @@ public class DependencyGraph
             /// <returns> a boolean of whether the objects are "equal" </returns>
             public override bool Equals(object? obj)
             {
-                if (obj == null)
-                {
-                    return false;
-                }
-                if (obj.GetType() != typeof(Node))
-                {
-                    return false;
-                }
-                if (((Node)obj)._identity == _identity)
-                {
-                    return true;
-                }
-                return false;
+                return obj != null && obj.GetType() == typeof(Node) && ((Node)obj)._identity == _identity;
             }
 
             /// <summary>
