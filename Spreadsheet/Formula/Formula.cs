@@ -407,18 +407,7 @@ public class Formula
     /// </returns>
     public override bool Equals( object? obj )
     {
-        if (obj == null || obj.GetType() != typeof(Formula))
-        {
-            return false;
-        }
-        else if (this.ToString() == ((Formula) obj).ToString())
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
+        return obj != null && obj.GetType() == typeof(Formula) && ToString() == ((Formula)obj).ToString();
     }
     
     /// <summary>
@@ -486,7 +475,7 @@ public class Formula
                 {
                     if (operatorStack.TryPeek(out Token? top) && top.Contents is "+" or "-")
                     {
-                        TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err);
+                        TopOpTop2Vals(ref valueStack, ref operatorStack, out _);
                     }
                 }
                 operatorStack.Push(token);
@@ -496,7 +485,7 @@ public class Formula
 
                 if (operatorStack.TryPeek(out Token? top) && top.Contents is "+" or "-")
                 {
-                    TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err);
+                    TopOpTop2Vals(ref valueStack, ref operatorStack, out _);
                 }
                 _ = operatorStack.Pop();
                 if (operatorStack.TryPeek(out Token? top2) && top2.Contents is "*" or "/")
@@ -511,7 +500,7 @@ public class Formula
         
         if (operatorStack.Count != 0)
         {
-            TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err);
+            TopOpTop2Vals(ref valueStack, ref operatorStack, out _);
         }
         return double.Parse(valueStack.Pop().Contents);
     }
@@ -526,14 +515,7 @@ public class Formula
     /// <returns> A boolean of whether the expression is dividing by 0 </returns>
     private bool CheckDivideByZero(Token op, Token divisor)
     {
-        if (op.Contents is "/" && divisor.Contents is "0")
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
+        return op.Contents is "/" && divisor.Contents is "0";
     }
 
     /// <summary>
@@ -551,7 +533,7 @@ public class Formula
         try
         { 
             token = new Token(lookup(token.Contents).ToString());
-            err = new FormulaError(String.Empty);
+            err = new FormulaError(string.Empty);
             return true;
         }
         catch (ArgumentException)
@@ -641,26 +623,21 @@ public class Formula
             Number,
             Invalid
         }
-    
-        /// <summary>
-        ///   This variable stores the <see cref="Type"/> value for the <see cref="Token"/>.
-        /// </summary>
-        private readonly Type _type;
-        
-        /// <summary>
-        ///   This variable stores the string value for the <see cref="Token"/>.
-        /// </summary>
-        private readonly string _contents;
 
         /// <summary>
-        ///   This parameter is used as a getter for the private <see cref="_type"/> variable.
+        ///   This parameter stores the <see cref="Type"/> value for the <see cref="Token"/>.
         /// </summary>
         public Type TokenType { get; private set; }
         
         /// <summary>
-        ///   This parameter is used as a getter for the private <see cref="_contents"/> variable.
+        ///   This parameter stores the string value for the <see cref="Token"/>.
         /// </summary>
         public string Contents { get; private set; }
+
+        /// <summary>
+        ///   This variable stores the numeric value of the Token, if any.
+        /// </summary>
+        private double _number;
         
         /// <summary>
         ///   Initializes a new instance of the <see cref="Token"/> class.
@@ -673,10 +650,12 @@ public class Formula
         /// <param name="input"> The string representation of the token </param>
         public Token(string input)
         {
-            _contents = input;
-            _type = GetTokenType(input);
-            TokenType = _type;
-            Contents = _contents;
+            Contents = input;
+            TokenType = GetTokenType(input);
+            if (TokenType == Type.Number)
+            {
+                _number = double.Parse(input);
+            }
         }
 
         /// <summary>
@@ -686,27 +665,21 @@ public class Formula
         /// <returns> a <see cref="Type"/> corresponding the string </returns>
         private Type GetTokenType(string input)
         {
-            if (input == "(")
+            switch (input)
             {
-                return Type.OpenParen;
+                case "(":
+                    return Type.OpenParen;
+                case ")":
+                    return Type.CloseParen;
+                case var i when ("+-/*".Contains(i) && i.Length == 1):
+                    return Type.Operate;
+                case var i when IsVar(i):
+                    return Type.Variable;
+                case var i when double.TryParse(i, out _):
+                    return Type.Number;
+                default:
+                    return Type.Invalid;
             }
-            if (input == ")")
-            {
-                return Type.CloseParen;
-            }
-            if ("+-/*".Contains(input) && input.Length == 1)
-            {
-                return Type.Operate;
-            }
-            if (IsVar(input))
-            {
-                return Type.Variable;
-            }
-            if (double.TryParse(input, out _))
-            {
-                return Type.Number;
-            }
-            return Type.Invalid;
         }
 
         /// <summary>
@@ -721,17 +694,13 @@ public class Formula
             switch (op.Contents)
             {
                 case "+":
-                    return new Token((double.Parse(token1.Contents) + double.Parse(token2.Contents))
-                        .ToString());
+                    return new Token((token1._number + token2._number).ToString());
                 case "-":
-                    return new Token((double.Parse(token1.Contents) - double.Parse(token2.Contents))
-                        .ToString());
+                    return new Token((token1._number - token2._number).ToString());
                 case "*":
-                    return new Token((double.Parse(token1.Contents) * double.Parse(token2.Contents))
-                        .ToString());
+                    return new Token((token1._number * token2._number).ToString());
                 default:
-                    return new Token((double.Parse(token1.Contents) / double.Parse(token2.Contents))
-                        .ToString());
+                    return new Token((token1._number / token2._number).ToString());
             }    
         }
 
@@ -822,19 +791,13 @@ public class Formula
         /// <returns> a string with an error message if the test fails </returns>
         private static string ValidTokenRule(List<Token> tokens)
         {
-            List<string> invalidTokens = new List<string>();
             
             foreach (Token token in tokens)
             {
                 if (token.TokenType == Token.Type.Invalid)
                 {
-                    invalidTokens.Add(token.Contents);
+                    return "The formula contains invalid tokens.";
                 }
-            }
-
-            if (invalidTokens.Count >= 1)
-            {
-                return "The tokens: " + string.Join(" ", invalidTokens) + " are invalid.";
             }
             
             return string.Empty;
@@ -867,8 +830,7 @@ public class Formula
 
                 if (closingParens > openingParens)
                 {
-                    return "Too many closing parenthesis before opening parenthesis were detected at character: " +
-                           index;
+                    return $"Too many closing parenthesis before opening parenthesis were detected at character: {index}";
                 }
             }
 
@@ -898,13 +860,9 @@ public class Formula
                 }
             }
 
-            if (closingParens > openingParens)
+            if (closingParens != openingParens)
             {
-                return "More closing parenthesis than opening detected.";
-            }
-            if (closingParens < openingParens)
-            {
-                return "More opening parenthesis than closing detected.";  
+                return "An imbalance in closing and opening parenthesis was detected.";
             }
 
             return string.Empty;
@@ -924,7 +882,7 @@ public class Formula
             if (tokenType != Token.Type.OpenParen && tokenType != Token.Type.Number
                                                           && tokenType != Token.Type.Variable)
             {
-                return "The token " + firstToken.Contents + " is the incorrect type for a first token.";
+                return $"The token {firstToken.Contents} is the incorrect type for a first token.";
             }
 
             return string.Empty;
@@ -945,7 +903,7 @@ public class Formula
             if (tokenType != Token.Type.CloseParen && tokenType != Token.Type.Number
                                                            && tokenType != Token.Type.Variable)
             {
-                return "The token " + lastToken.Contents + " is the incorrect type for a last token.";
+                return $"The token {lastToken.Contents} is the incorrect type for a last token.";
             }
 
             return string.Empty;
@@ -972,8 +930,7 @@ public class Formula
                     && (secondToken.TokenType != Token.Type.OpenParen && secondToken.TokenType != Token.Type.Number
                                                                          && secondToken.TokenType != Token.Type.Variable))
                 {
-                    return "The wrong character: " + secondToken.Contents +
-                        ", following a " + firstToken.Contents + " was detected at index " + (secondIndex - 1);
+                    return $"The wrong character: {secondToken.Contents}, following {firstToken.Contents} was detected.";
                 }
             }
 
@@ -1001,8 +958,7 @@ public class Formula
                 || firstToken.TokenType == Token.Type.CloseParen) && (secondToken.TokenType != Token.Type.Operate
                                                                     && secondToken.TokenType != Token.Type.CloseParen))
                 {
-                    return "The wrong character: " + secondToken.Contents +
-                           ", following a " + firstToken.Contents + " was detected at index " + (secondIndex - 1);
+                    return $"The wrong character: {secondToken.Contents} following {firstToken.Contents} was detected";
                 }
             }
 
