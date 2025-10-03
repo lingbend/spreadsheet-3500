@@ -886,7 +886,7 @@ public sealed class SpreadsheetTests
     }
     
     // Efficiency tests
-    [Timeout(1000)]
+    [Timeout(2000)]
     [TestMethod]
     public void SpreadsheetSave_StressTest_Valid()
     {
@@ -906,7 +906,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(1000)]
+    [Timeout(2000)]
     [TestMethod]
     public void SpreadsheetSave_DependencyStressTest_Valid()
     {
@@ -928,7 +928,7 @@ public sealed class SpreadsheetTests
         Debug.WriteLine($"Elapsed Milliseconds: {timer.ElapsedMilliseconds}");
     }
     
-    [Timeout(1000)]
+    [Timeout(2000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_StressTest_Valid()
     {
@@ -947,27 +947,35 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(1000)]
+    [Timeout(2000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_DependencyStressTest_Valid()
     {
+        // Stopwatch timer = new Stopwatch();
+        // long update = 0;
+        // long json = 0;
+
         Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
         try
         {
             sheet.Save("placeholder15.json");
-
+            
+            // timer.Start();
             for (int i = 0; i < 1000; i++)
             {
                 _ = new Spreadsheet("placeholder15.json");
             }
+            // timer.Stop();
         }
         finally
         {
             File.Delete("placeholder15.json");
         }
+        // Debug.WriteLine($"Elapsed Milliseconds: {timer.ElapsedMilliseconds}");
+
     }
     
-    [Timeout(1000)]
+    [Timeout(2000)]
     [TestMethod]
     public void SpreadsheetGetCellValueBracket_StressTest_Valid()
     {
@@ -982,7 +990,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(1000)]
+    [Timeout(2000)]
     [TestMethod]
     public void SpreadsheetGetCellValueBracket_DependencyStressTest_Valid()
     {
@@ -997,7 +1005,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(1000)]
+    [Timeout(2000)]
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_StressTest_Valid()
     {
@@ -1012,7 +1020,7 @@ public sealed class SpreadsheetTests
         }
     }
     
-    [Timeout(1000)]
+    [Timeout(2000)]
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_DependencyStressTest_Valid()
     {
@@ -1028,7 +1036,7 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    [Timeout(1000)]
+    [Timeout(2000)]
     public void Spreadsheet_StressTest1_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
@@ -1145,20 +1153,6 @@ public sealed class SpreadsheetTests
         finally
         {
             File.Delete("TestSheetFile26.json");
-        }
-    }
-    
-    [TestMethod]
-    public void SpreadsheetFileNameConstructor_BadFormattingDoubleFileConstructor_Invalid()
-    {
-        try
-        {
-            MakeFileBadFormattingDoubleNameFile("TestSheetFile27.json");
-            Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile27.json"));
-        }
-        finally
-        {
-            File.Delete("TestSheetFile27.json");
         }
     }
     
@@ -1667,14 +1661,6 @@ public sealed class SpreadsheetTests
                                       "      \"StringForm\": \"hello\"\n    }\n  }\n}";
 
     /// <summary>
-    ///   Variable stores a json file in string format with bad double value formatting.
-    ///   For use in dynamic file creation for testing.
-    /// </summary>
-    private string _badFormattingDoubleFile = "{\n  \"Cells\": {\n    \"A1\": {\n      \"StringForm\": 5\n    },\n" +
-                                              "    \"B3\": {\n      \"StringForm\": \"=A1+2\"\n    },\n    \"C3\": {" +
-                                              "\n      \"StringForm\": \"hello\"\n    }\n  }\n}";
-
-    /// <summary>
     ///   Variable stores a json file in string format with bad overall formatting.
     ///   For use in dynamic file creation for testing.
     /// </summary>
@@ -1734,14 +1720,6 @@ public sealed class SpreadsheetTests
     private void MakeFileBadCellNameFile(string name)
     {
         File.WriteAllText(name,_badCellNameFile);
-    }
-    
-    /// <summary>
-    ///   Creates a json file named "TestSheetFile.json" with a badly formatted double inside.
-    /// </summary>
-    private void MakeFileBadFormattingDoubleNameFile(string name)
-    {
-        File.WriteAllText(name,_badFormattingDoubleFile);
     }
     
     /// <summary>

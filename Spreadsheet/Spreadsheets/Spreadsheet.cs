@@ -12,8 +12,6 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
-using System.Transactions;
 
 namespace Spreadsheets;
 
@@ -127,8 +125,8 @@ public class Spreadsheet
     ///   This variable stores each <see cref="Cell"/> object, addressed by its string name
     /// </summary>
 
-    [JsonInclude, JsonPropertyName("Cells")]
-    internal Dictionary<string, Cell> _cells = new Dictionary<string, Cell>();
+    [JsonInclude]
+    internal Dictionary<string, Cell> Cells = new Dictionary<string, Cell>();
     
     /// <summary>
     ///   This variable stores the dependency relationships between <see cref="Cell"/>s in a DependencyGraph
@@ -139,19 +137,19 @@ public class Spreadsheet
     ///   This variable stores any temporary <see cref="Formula"/> pairs for circular dependency checking
     /// </summary>
     private (string, object)? _newFormulaPair;
-    
+
     /// <summary>
     /// True if this spreadsheet has been changed since it was
     /// created or saved (whichever happened most recently),
     /// False otherwise.
     /// </summary>
     [JsonIgnore]
-    public bool Changed { get; private set; }
+    public bool Changed { get; private set; } = false;
 
-    public Spreadsheet()
-    {
-        Changed = false;
-    }
+    // public long _updateTime = 0;
+    // public long _jsonTime = 0;
+
+    public Spreadsheet(){}
     
     /// <summary>
     /// Constructs a spreadsheet using the saved data in the file referred to by
@@ -171,13 +169,14 @@ public class Spreadsheet
         {
             using (FileStream file = File.Open(filename, FileMode.Open))
             {
-                Spreadsheet tempSheet = JsonSerializer.Deserialize<Spreadsheet>(file);
-                newCells = tempSheet._cells;
+                // Stopwatch timer = Stopwatch.StartNew();
+                newCells = JsonSerializer.Deserialize<Spreadsheet>(file).Cells;
+                // timer.Stop();
+                // _jsonTime += timer.ElapsedMilliseconds;
             }
 
             foreach (string cellName in newCells.Keys)
             {
-                
                 SetContentsOfCell(cellName, newCells[cellName].StringForm);
             }
 
@@ -230,7 +229,7 @@ public class Spreadsheet
     /// </returns>
     public ISet<string> GetNamesOfAllNonemptyCells()
     {
-        return new HashSet<string>(_cells.Keys);
+        return new HashSet<string>(Cells.Keys);
     }
 
     /// <summary>
@@ -247,9 +246,7 @@ public class Spreadsheet
         ValidateFileName(filename);
         try
         {
-            // This might improve efficiency but need to make it serialize properly
             string json = JsonSerializer.Serialize(this, SpreadsheetSerializerContext.Default.Spreadsheet);  
-            // string json = JsonSerializer.Serialize(this); 
             File.WriteAllText(AddFileExtension(filename), json);
             Changed = false;
         }
@@ -275,7 +272,7 @@ public class Spreadsheet
     public object GetCellValue( string name )
     {
         name = NormalizeName(name);
-        if (_cells.TryGetValue(name, out Cell cell))
+        if (Cells.TryGetValue(name, out Cell cell))
         {
             return cell.Value;
         }
@@ -303,6 +300,36 @@ public class Spreadsheet
     public object this[string name]
     {
         get { return GetCellValue(name); }
+    }
+    
+    /// <summary>
+    ///   Returns the contents (as opposed to the value) of the named <see cref="Cell"/>.
+    /// </summary>
+    ///
+    /// <exception cref="InvalidNameException">
+    ///   Thrown if the name is invalid.
+    /// </exception>
+    ///
+    /// <param name="name">The name of the spreadsheet <see cref="Cell"/> to query. </param>
+    /// <returns>
+    ///   The contents as either a string, a double, or a Formula.
+    ///   See the <see cref="Spreadsheet"/> class header summary.
+    /// </returns>
+    public object GetCellContents(string name)
+    {
+        name = NormalizeName(name);
+        if (!CheckCellNameValidity(name))
+        {
+            throw new InvalidNameException();
+        }
+        else if (Cells.TryGetValue(name, out Cell? value))
+        {
+            return value.Contents;
+        }
+        else
+        {
+            return string.Empty;
+        }
     }
 
     /// <summary>
@@ -367,63 +394,33 @@ public class Spreadsheet
     /// <exception cref="CircularException">
     ///     If a formula would result in a circular dependency, throws CircularException.
     /// </exception>
-    public IList<string> SetContentsOfCell( string name, string content )
+    public IList<string> SetContentsOfCell( string name, string content)
     {
-        List<string> dependencies = new List<string>();
+        IList<string> dependencies;
         name = NormalizeName(name);
         if (!CheckCellNameValidity(name))
         {
             throw new InvalidNameException();
         }
-
+        // Stopwatch timer = Stopwatch.StartNew();
         if (double.TryParse(content, out double num))
         {
-            dependencies = (List<string>) SetCellContents(name, num);
+            dependencies = SetCellContents(name, num);
         }
-        else if (content.Length > 0 && content.Substring(0, 1).Equals("="))
+        else if (content.StartsWith('='))
         {
-            dependencies = (List<string>) SetCellContents(name, new Formula(content.Substring(1)));
+            dependencies = SetCellContents(name, new Formula(content.Substring(1)));
+            UpdateCells(dependencies);
         }
         else
-        {
-            dependencies = (List<string>) SetCellContents(name, content);
+        { 
+            dependencies = SetCellContents(name, content);
         }
-        
-        UpdateCells(dependencies);
+        // timer.Stop();
+        // _updateTime += timer.ElapsedMilliseconds;
         
         Changed = true;
         return dependencies;
-    }
-
-
-    /// <summary>
-    ///   Returns the contents (as opposed to the value) of the named <see cref="Cell"/>.
-    /// </summary>
-    ///
-    /// <exception cref="InvalidNameException">
-    ///   Thrown if the name is invalid.
-    /// </exception>
-    ///
-    /// <param name="name">The name of the spreadsheet <see cref="Cell"/> to query. </param>
-    /// <returns>
-    ///   The contents as either a string, a double, or a Formula.
-    ///   See the <see cref="Spreadsheet"/> class header summary.
-    /// </returns>
-    public object GetCellContents(string name)
-    {
-        name = NormalizeName(name);
-        if (!CheckCellNameValidity(name))
-        {
-            throw new InvalidNameException();
-        }
-        else if (_cells.TryGetValue(name, out Cell? value))
-        {
-            return value.Contents;
-        }
-        else
-        {
-            return string.Empty;
-        }
     }
 
     /// <summary>
@@ -455,8 +452,17 @@ public class Spreadsheet
     /// </returns>
     private IList<string> SetCellContents(string name, double number)
     {
-        SetCellContentsInner(name, number);
-        return new List<string>(GetCellsToRecalculate(name));
+        Cells[name] = new Cell(number, number);
+        if (_dependencies.HasDependees(name))
+        {
+            _dependencies.ReplaceDependees(name, []);
+        }
+        // SetCellContentsInner(name, number);
+        if (_dependencies.HasDependents(name))
+        {
+            return new List<string>(GetCellsToRecalculate(name));
+        }
+        return [name];
     }
 
     /// <summary>
@@ -473,8 +479,25 @@ public class Spreadsheet
     /// </returns>
     private IList<string> SetCellContents(string name, string text)
     {
-        SetCellContentsInner(name, text);
-        return new List<string>(GetCellsToRecalculate(name));
+        if (text.Length == 0)
+        {
+            Cells.Remove(name);
+        }
+        else
+        {
+            Cells[name] = new Cell(text, text); 
+        }
+        if (_dependencies.HasDependees(name))
+        {
+            _dependencies.ReplaceDependees(name, []);
+        }
+        
+        // SetCellContentsInner(name, text);
+        if (_dependencies.HasDependents(name))
+        {
+            return new List<string>(GetCellsToRecalculate(name));
+        }
+        return [name];
     }
 
     /// <summary>
@@ -497,10 +520,13 @@ public class Spreadsheet
     /// </returns>
     private IList<string> SetCellContents(string name, Formula formula)
     {
+        
         _newFormulaPair = (name, formula);
         IList<string> dependents = new List<string>(GetCellsToRecalculate(name));
+        Cells[name] = new Cell(formula, string.Empty);
+        _dependencies.ReplaceDependees(name, formula.GetVariables());
         
-        SetCellContentsInner(name, formula);
+        // SetCellContentsInner(name, formula);
         _newFormulaPair = null;
         return dependents;
     }
@@ -508,7 +534,7 @@ public class Spreadsheet
     /// <summary>
     ///   Helper function for <see cref="SetCellContents(string, double)"/>,
     ///   <see cref="SetCellContents(string, string)"/>, and <see cref="SetCellContents(string, Formula)"/>.
-    ///   This function handles saving the Cell object in the Dictionary <see cref="_cells"/>, updating dependencies
+    ///   This function handles saving the Cell object in the Dictionary <see cref="Cells"/>, updating dependencies
     ///   in <see cref="_dependencies"/>, and deleting empty string references in _cells.
     /// </summary>
     /// <param name="name">The name of the cell address</param>
@@ -520,21 +546,21 @@ public class Spreadsheet
         {
             if ((string)obj == string.Empty)
             {
-                _cells.Remove(name);
+                Cells.Remove(name);
             }
             else
             {
-                _cells[name] = new Cell(obj, string.Empty); 
+                Cells[name] = new Cell(obj, obj); 
             }
         }
         else if (T == typeof(double))
         {
-            _cells[name] = new Cell(obj, string.Empty);
+            Cells[name] = new Cell(obj, obj);
         }
         
         if (T == typeof(Formula))
         {
-            _cells[name] = new Cell(obj, string.Empty);
+            Cells[name] = new Cell(obj, string.Empty);
             _dependencies.ReplaceDependees(name, ((Formula) obj).GetVariables());
         }
         else if (_dependencies.HasDependees(name))
@@ -592,9 +618,9 @@ public class Spreadsheet
         }
         
         // if a Formula was just changed/added make sure to check the new relations, instead of old:
-        if (_newFormulaPair is not null && ((Formula) _newFormulaPair?.Item2).GetVariables().Contains(name))
+        if (_newFormulaPair is not null && ((Formula) _newFormulaPair?.Item2!).GetVariables().Contains(name))
         {
-            directDependents.Add(_newFormulaPair?.Item1);
+            directDependents.Add(_newFormulaPair?.Item1!);
         }
 
         return directDependents;
@@ -652,10 +678,9 @@ public class Spreadsheet
     /// </returns>
     private IEnumerable<string> GetCellsToRecalculate(string name)
     {
-        LinkedList<string> changed = new();
-        HashSet<string> visited = [];
-        Visit(name, name, visited, changed);
-        return changed;
+        OrderedDictionary<string, bool> changed = new(1);
+        Visit(name, name, changed);
+        return changed.Keys;
     }
 
     /// <summary>
@@ -670,9 +695,10 @@ public class Spreadsheet
     /// <exception cref="CircularException">If the first cell is one of its own dependencies, this indicates a circular
     ///   dependency and a CircularException is thrown.    
     /// </exception>
-    private void Visit(string start, string name, ISet<string> visited, LinkedList<string> changed)
+    private void Visit(string start, string name, OrderedDictionary<string, bool> changed)
     {
-        visited.Add(name);
+        changed.TryAdd(name, true);
+        
         foreach (string n in GetDirectDependents(name))
         {
             // if one of the first cell's eventual dependents is itself, throw a CircularException
@@ -680,14 +706,12 @@ public class Spreadsheet
             {
                 throw new CircularException();
             }
-            else if (!visited.Contains(n))
+            else if (!changed.ContainsKey(n))
             {
                 // depth first recursive call
-                Visit(start, n, visited, changed);
+                Visit(start, n, changed);
             }
         }
-        
-        changed.AddFirst(name);
     }
 
     private void UpdateCells(IEnumerable<string> cellNames)
@@ -700,26 +724,29 @@ public class Spreadsheet
 
     private void UpdateCell(string cellName)
     {
-        if (!_cells.TryGetValue(cellName, out Cell oldCell))
+        if (!Cells.TryGetValue(cellName, out Cell oldCell))
         {
             return;
         }
         if (oldCell.Contents.GetType() == typeof(Formula))
         {
-            object newValue = ((Formula) oldCell.Contents).Evaluate(CellLookup);
-            _cells[cellName] = new Cell(oldCell.Contents, newValue);
+            Cells[cellName] = new Cell(oldCell.Contents, ((Formula) oldCell.Contents).Evaluate(CellLookup));
         }
         else
         {
-            _cells[cellName] = new Cell(oldCell.Contents, oldCell.Contents);
+            Cells[cellName] = new Cell(oldCell.Contents, oldCell.Contents);
         }
     }
     
     private double CellLookup(string cellName)
     {
-        if (!_cells.TryGetValue(cellName, out Cell cell))
+        if (!Cells.TryGetValue(cellName, out Cell cell))
         {
-            
+            throw new ArgumentException("No valid value found (found string)");
+        }
+        else if (cell.Contents.GetType() == typeof(double))
+        {
+            return (double) cell.Contents;
         }
         else if (cell.Contents.GetType() == typeof(Formula))
         {
@@ -729,10 +756,6 @@ public class Spreadsheet
             {
                 return (double)result;
             }
-        }
-        else if (cell.Contents.GetType() == typeof(double))
-        {
-            return (double) cell.Contents;
         }
         throw new ArgumentException("No valid value found (found string)");
     }
@@ -750,7 +773,6 @@ public class Spreadsheet
         public object Contents
         {
             get;
-            private set;
         }
 
         
@@ -758,7 +780,6 @@ public class Spreadsheet
         public object Value
         {
             get;
-            private set;
         }
 
         [JsonInclude]
@@ -768,34 +789,34 @@ public class Spreadsheet
         ///   Cell class Constructor. Stores object passed in Contents property. See <see cref="Cell"/> class summary.
         /// </summary>
         /// <param name="contents"></param>
-        public Cell(object contents, object value)
+        internal Cell(object contents, object value)
         {
             Contents = contents;
             Value = value;
-            if (contents?.GetType() == typeof(Formula))
+            if (contents?.GetType() != typeof(Formula))
             {
-                StringForm = $"={contents}";
+                StringForm = contents?.ToString() ?? string.Empty;
             }
             else
             {
-                StringForm = contents?.ToString() ?? string.Empty;
+                StringForm = $"={contents}";
             }
             
         }
         
         public Cell(){}
         
-        internal class CellJsonConverter : JsonConverter<Spreadsheet.Cell>
+        internal class CellJsonConverter : JsonConverter<Cell>
         {
-            public override Spreadsheet.Cell Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions _)
+            public override Cell Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions _)
             {
                 using (JsonDocument doc = JsonDocument.ParseValue(ref reader))
                 {
-                    return new Cell(doc.RootElement.Clone().GetProperty("StringForm").ToString(), null);
+                    return new Cell(doc.RootElement.GetProperty("StringForm").ToString(), null);
                 }
             }
         
-            public override void Write(Utf8JsonWriter writer, Spreadsheet.Cell cell, JsonSerializerOptions options)
+            public override void Write(Utf8JsonWriter writer, Cell cell, JsonSerializerOptions _)
             {
                 writer.WriteStartObject();
                 writer.WritePropertyName("StringForm");
