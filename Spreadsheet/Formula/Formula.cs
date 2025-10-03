@@ -80,20 +80,20 @@ public class Formula
     ///   This variable stores each token from the formula as strings in their original order.
     /// </summary>
     private readonly List<string> _cleanOrderedStringTokens;
-    
+
     /// <summary>
     ///   This variable stores each token from the formula as <see cref="Token"/> class objects in the order they were
     ///   in the original string.
     /// </summary>
     private readonly List<Token> _cleanOrderedObjTokens;
-    
+
     /// <summary>
     ///   This variable stores canonical variables as strings so the GetVariables method only needs to build
     ///   it once.
     /// </summary>
     private HashSet<string> _cleanVariables = new HashSet<string>();
 
-        
+
     /// <summary>
     ///   This variable stores the canonical string form of the <see cref="Formula"/>, such that it can be used
     ///   to reconstruct it, has no spaces, and has all letters capitalized.
@@ -131,19 +131,19 @@ public class Formula
     ///   </list>
     /// </summary>
     /// <param name="formula"> The string representation of the formula to be created.</param>
-    public Formula( string formula )
+    public Formula(string formula)
     {
         List<string> tokens = GetTokenStrings(formula);
         _cleanOrderedStringTokens = NormalizeTokens(tokens);
         _cleanOrderedObjTokens = GetTokenObjects(_cleanOrderedStringTokens);
         _canonicalStringRepr = string.Concat(_cleanOrderedStringTokens);
-        
+
         // Gets a list of rule checking delegate methods of the form: List<Token> >>> string.Empty or string (if error) 
         List<SyntaxRules.SyntaxRule> syntaxRules = SyntaxRules.Get();
-        
+
         // Makes a list of error strings (if any) triggered by checking the tokens with the rule methods
         List<string> ruleResults = CheckSyntaxRules(_cleanOrderedObjTokens, syntaxRules);
-        
+
         if (ruleResults.Count >= 1)
         {
             string message = string.Join(" ", ruleResults);
@@ -167,7 +167,7 @@ public class Formula
 
         return objectTokens;
     }
-    
+
     /// <summary>
     ///   This method transforms a list of string tokens into a returned list of normalized string tokens such that 
     ///   they have all letters capitalized and all numbers are normalized using double.TryParse and double.ToString().
@@ -188,7 +188,7 @@ public class Formula
                 newTokens.Add(token.ToUpper());
             }
         }
-        
+
         return newTokens;
     }
 
@@ -226,8 +226,8 @@ public class Formula
     ///   <remarks>
     ///     Important: no variable should appear more than once in the returned set, even
     ///     if it is used more than once in the Formula.
-	///     Variables are be returned in canonical form, having all letters converted
-	///     to uppercase.
+    ///     Variables are be returned in canonical form, having all letters converted
+    ///     to uppercase.
     ///   </remarks>
     ///   <list type="bullet">
     ///     <item>new("x1+y1*z1").GetVariables() should return a set containing "X1", "Y1", and "Z1".</item>
@@ -235,7 +235,7 @@ public class Formula
     ///   </list>
     /// </summary>
     /// <returns> the set of variables (string names) representing the variables referenced by the formula. </returns>
-    public ISet<string> GetVariables( )
+    public ISet<string> GetVariables()
     {
         if (_cleanVariables.Count >= 1)
         {
@@ -253,7 +253,7 @@ public class Formula
         }
 
         _cleanVariables = cleanVariables;
-        
+
         return _cleanVariables;
     }
 
@@ -291,7 +291,7 @@ public class Formula
     ///   A canonical version (string) of the formula. All "equal" formulas
     ///   should have the same value here.
     /// </returns>
-    public override string ToString( )
+    public override string ToString()
     {
         return _canonicalStringRepr;
     }
@@ -302,11 +302,11 @@ public class Formula
     /// </summary>
     /// <param name="token"> A token that may be a variable. </param>
     /// <returns> true if the string matches the requirements, e.g., A1 or a1. </returns>
-    private static bool IsVar( string token )
+    private static bool IsVar(string token)
     {
         // notice the use of ^ and $ to denote that the entire string being matched is just the variable
         string standaloneVarPattern = $"^{VariableRegExPattern}$";
-        return Regex.IsMatch( token, standaloneVarPattern );
+        return Regex.IsMatch(token, standaloneVarPattern);
     }
 
     /// <summary>
@@ -330,7 +330,7 @@ public class Formula
     /// </summary>
     /// <param name="formula"> A string representing an infix formula such as 1*B1/3.0. </param>
     /// <returns> The ordered list of tokens in the formula. </returns>
-    private static List<string> GetTokenStrings( string formula )
+    private static List<string> GetTokenStrings(string formula)
     {
         List<string> results = [];
 
@@ -342,18 +342,18 @@ public class Formula
 
         // Overall pattern
         string pattern = string.Format(
-                                        "({0}) | ({1}) | ({2}) | ({3}) | ({4}) | ({5})",
-                                        lpPattern,
-                                        rpPattern,
-                                        opPattern,
-                                        VariableRegExPattern,
-                                        doublePattern,
-                                        spacePattern);
+            "({0}) | ({1}) | ({2}) | ({3}) | ({4}) | ({5})",
+            lpPattern,
+            rpPattern,
+            opPattern,
+            VariableRegExPattern,
+            doublePattern,
+            spacePattern);
 
         // Enumerate matching tokens that don't consist solely of white space.
-        foreach ( string s in Regex.Split( formula, pattern, RegexOptions.IgnorePatternWhitespace ) )
+        foreach (string s in Regex.Split(formula, pattern, RegexOptions.IgnorePatternWhitespace))
         {
-            if ( !Regex.IsMatch( s, @"^\s*$", RegexOptions.Singleline ) )
+            if (!Regex.IsMatch(s, @"^\s*$", RegexOptions.Singleline))
             {
                 results.Add(s);
             }
@@ -361,7 +361,7 @@ public class Formula
 
         return results;
     }
-    
+
     /// <summary>
     ///   <para>
     ///     Reports whether f1 == f2, using the notion of equality from the <see cref="Equals"/> method.
@@ -370,7 +370,7 @@ public class Formula
     /// <param name="f1"> The first of two formula objects. </param>
     /// <param name="f2"> The second of two formula objects. </param>
     /// <returns> true if the two formulas are the same.</returns>
-    public static bool operator ==( Formula f1, Formula f2 )
+    public static bool operator ==(Formula f1, Formula f2)
     {
         return f1.Equals(f2);
     }
@@ -383,7 +383,7 @@ public class Formula
     /// <param name="f1"> The first of two formula objects. </param>
     /// <param name="f2"> The second of two formula objects. </param>
     /// <returns> true if the two formulas are not equal to each other.</returns>
-    public static bool operator !=( Formula f1, Formula f2 )
+    public static bool operator !=(Formula f1, Formula f2)
     {
         return !f1.Equals(f2);
     }
@@ -405,11 +405,11 @@ public class Formula
     /// <returns>
     ///   True if the two objects represent the same formula.
     /// </returns>
-    public override bool Equals( object? obj )
+    public override bool Equals(object? obj)
     {
         return obj != null && obj.GetType() == typeof(Formula) && ToString() == ((Formula)obj).ToString();
     }
-    
+
     /// <summary>
     ///   <para>
     ///     Evaluates this Formula, using the lookup delegate to determine the values of
@@ -437,7 +437,7 @@ public class Formula
     ///   </para>
     /// </param>
     /// <returns> Either a double or a FormulaError, based on evaluating the formula.</returns>
-    public object Evaluate( Lookup lookup )
+    public object Evaluate(Lookup lookup)
     {
         Stack<Token> valueStack = new Stack<Token>();
         Stack<Token> operatorStack = new Stack<Token>();
@@ -445,7 +445,7 @@ public class Formula
         for (int index = 0; index < _cleanOrderedObjTokens.Count; index++)
         {
             Token token = _cleanOrderedObjTokens[index];
-            
+
             if (token.TokenType is Token.Type.Variable)
             {
                 if (!ConvertVarToNum(lookup, ref token, out FormulaError err))
@@ -453,55 +453,60 @@ public class Formula
                     return err;
                 }
             }
-            
-            if (token.TokenType is Token.Type.Number)
+
+            switch (token.TokenType)
             {
-                if (operatorStack.TryPeek(out Token? top) && top.Contents is "*" or "/")
-                {
-                    valueStack.Push(token);
-                    if (!TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err))
+                case Token.Type.Number:
+                    if (operatorStack.TryPeek(out Token? top1) && top1.Contents is "*" or "/")
                     {
-                        return err;
+                        valueStack.Push(token);
+                        if (!TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err))
+                        {
+                            return err;
+                        }
                     }
-                }
-                else
-                {
-                    valueStack.Push(token);
-                }
-            }
-            else if (token.TokenType is Token.Type.Operate or Token.Type.OpenParen)
-            {
-                if (token.Contents is "+" or "-")
-                {
-                    if (operatorStack.TryPeek(out Token? top) && top.Contents is "+" or "-")
+                    else
+                    {
+                        valueStack.Push(token);
+                    }
+
+                    break;
+                case Token.Type.Operate:
+                case Token.Type.OpenParen:
+                    if (token.Contents is "+" or "-")
+                    {
+                        if (operatorStack.TryPeek(out Token? top2) && top2.Contents is "+" or "-")
+                        {
+                            TopOpTop2Vals(ref valueStack, ref operatorStack, out _);
+                        }
+                    }
+
+                    operatorStack.Push(token);
+                    break;
+                case Token.Type.CloseParen:
+                    if (operatorStack.TryPeek(out Token? top3) && top3.Contents is "+" or "-")
                     {
                         TopOpTop2Vals(ref valueStack, ref operatorStack, out _);
                     }
-                }
-                operatorStack.Push(token);
-            }
-            else if (token.TokenType is Token.Type.CloseParen)
-            {
 
-                if (operatorStack.TryPeek(out Token? top) && top.Contents is "+" or "-")
-                {
-                    TopOpTop2Vals(ref valueStack, ref operatorStack, out _);
-                }
-                _ = operatorStack.Pop();
-                if (operatorStack.TryPeek(out Token? top2) && top2.Contents is "*" or "/")
-                {
-                    if (!TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err))
+                    operatorStack.Pop();
+                    if (operatorStack.TryPeek(out Token? top4) && top4.Contents is "*" or "/")
                     {
-                        return err;
+                        if (!TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err))
+                        {
+                            return err;
+                        }
                     }
-                }
+
+                    break;
             }
         }
-        
+
         if (operatorStack.Count != 0)
         {
             TopOpTop2Vals(ref valueStack, ref operatorStack, out _);
         }
+
         return double.Parse(valueStack.Pop().Contents);
     }
 
@@ -531,7 +536,7 @@ public class Formula
     private bool ConvertVarToNum(Lookup lookup, ref Token token, out FormulaError err)
     {
         try
-        { 
+        {
             token = new Token(lookup(token.Contents).ToString());
             err = new FormulaError(string.Empty);
             return true;
@@ -556,17 +561,17 @@ public class Formula
     private bool TopOpTop2Vals(ref Stack<Token> valueStack, ref Stack<Token> operatorStack, out FormulaError err)
     {
         err = new FormulaError(String.Empty);
-        
+
         Token num1 = valueStack.Pop();
         Token num2 = valueStack.Pop();
         Token op = operatorStack.Pop();
-        
+
         if (CheckDivideByZero(op, num1))
         {
             err = new FormulaError("Divide by Zero Error");
             return false;
         }
-        
+
         valueStack.Push(Token.Operate(num2, op, num1));
         return true;
     }
@@ -579,12 +584,12 @@ public class Formula
     ///   </para>
     /// </summary>
     /// <returns> The hashcode for the object. </returns>
-    public override int GetHashCode( )
+    public override int GetHashCode()
     {
         return _canonicalStringRepr.GetHashCode();
     }
-    
-    
+
+
     /// <summary>
     ///   <para>
     ///     This class represents an individual token of a formula written in standard infix notation.
@@ -610,7 +615,6 @@ public class Formula
     /// </summary>
     private class Token
     {
-        
         /// <summary>
         ///   This enum is used to quickly identify what kind a <see cref="Token"/> is.
         /// </summary>
@@ -628,7 +632,7 @@ public class Formula
         ///   This parameter stores the <see cref="Type"/> value for the <see cref="Token"/>.
         /// </summary>
         public Type TokenType { get; private set; }
-        
+
         /// <summary>
         ///   This parameter stores the string value for the <see cref="Token"/>.
         /// </summary>
@@ -638,7 +642,7 @@ public class Formula
         ///   This variable stores the numeric value of the Token, if any.
         /// </summary>
         private double _number;
-        
+
         /// <summary>
         ///   Initializes a new instance of the <see cref="Token"/> class.
         ///   <para>
@@ -701,10 +705,10 @@ public class Formula
                     return new Token((token1._number * token2._number).ToString());
                 default:
                     return new Token((token1._number / token2._number).ToString());
-            }    
+            }
         }
-
     }
+
     /// <summary>
     ///   <para>
     ///     This static class contains the individual tests of a Formula's validity according to standard infix notation.
@@ -752,13 +756,16 @@ public class Formula
         ///   returns a string.
         /// </summary>
         public delegate string SyntaxRule(List<Token> tokens);
-        
+
         /// <summary>
         ///   This is an index of the <see cref="SyntaxRule"/> delegates for syntax checking.
         /// </summary>
-        private static readonly List<SyntaxRule> RuleTestIndex = [OneTokenRule, ValidTokenRule, ClosingParenRule,
-            BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisOperatorFollowingRule, ExtraFollowingRule];
-        
+        private static readonly List<SyntaxRule> RuleTestIndex =
+        [
+            OneTokenRule, ValidTokenRule, ClosingParenRule,
+            BalancedParenRule, FirstTokenRule, LastTokenRule, ParenthesisOperatorFollowingRule, ExtraFollowingRule
+        ];
+
         /// <summary>
         ///   This method is a getter for the variable <see cref="RuleTestIndex"/>
         /// </summary>
@@ -780,6 +787,7 @@ public class Formula
             {
                 throw new FormulaFormatException("There must be at least one token.");
             }
+
             return string.Empty;
         }
 
@@ -791,7 +799,6 @@ public class Formula
         /// <returns> a string with an error message if the test fails </returns>
         private static string ValidTokenRule(List<Token> tokens)
         {
-            
             foreach (Token token in tokens)
             {
                 if (token.TokenType == Token.Type.Invalid)
@@ -799,7 +806,7 @@ public class Formula
                     return "The formula contains invalid tokens.";
                 }
             }
-            
+
             return string.Empty;
         }
 
@@ -830,7 +837,8 @@ public class Formula
 
                 if (closingParens > openingParens)
                 {
-                    return $"Too many closing parenthesis before opening parenthesis were detected at character: {index}";
+                    return
+                        $"Too many closing parenthesis before opening parenthesis were detected at character: {index}";
                 }
             }
 
@@ -878,16 +886,16 @@ public class Formula
         {
             Token firstToken = tokens[0];
             Token.Type tokenType = firstToken.TokenType;
-            
+
             if (tokenType != Token.Type.OpenParen && tokenType != Token.Type.Number
-                                                          && tokenType != Token.Type.Variable)
+                                                  && tokenType != Token.Type.Variable)
             {
                 return $"The token {firstToken.Contents} is the incorrect type for a first token.";
             }
 
             return string.Empty;
         }
-        
+
         /// <summary>
         ///   This method tests the rule that the last token must be a number, variable, or closing parenthesis.
         /// </summary>
@@ -899,9 +907,9 @@ public class Formula
             Token lastToken = tokens[^1];
             Token.Type tokenType = lastToken.TokenType;
 
-            
+
             if (tokenType != Token.Type.CloseParen && tokenType != Token.Type.Number
-                                                           && tokenType != Token.Type.Variable)
+                                                   && tokenType != Token.Type.Variable)
             {
                 return $"The token {lastToken.Contents} is the incorrect type for a last token.";
             }
@@ -928,15 +936,16 @@ public class Formula
 
                 if ((firstToken.TokenType == Token.Type.OpenParen || firstToken.TokenType == Token.Type.Operate)
                     && (secondToken.TokenType != Token.Type.OpenParen && secondToken.TokenType != Token.Type.Number
-                                                                         && secondToken.TokenType != Token.Type.Variable))
+                                                                      && secondToken.TokenType != Token.Type.Variable))
                 {
-                    return $"The wrong character: {secondToken.Contents}, following {firstToken.Contents} was detected.";
+                    return
+                        $"The wrong character: {secondToken.Contents}, following {firstToken.Contents} was detected.";
                 }
             }
 
             return string.Empty;
         }
-        
+
         /// <summary>
         ///   This method tests the rule that closing parentheses, variables, and numbers must be followed only by
         ///   an operator or closing parenthesis.
@@ -954,9 +963,10 @@ public class Formula
                 Token secondToken = tokens[secondIndex];
                 secondIndex++;
 
-                if ((firstToken.TokenType == Token.Type.Number || firstToken.TokenType == Token.Type.Variable 
-                || firstToken.TokenType == Token.Type.CloseParen) && (secondToken.TokenType != Token.Type.Operate
-                                                                    && secondToken.TokenType != Token.Type.CloseParen))
+                if ((firstToken.TokenType == Token.Type.Number || firstToken.TokenType == Token.Type.Variable
+                                                               || firstToken.TokenType == Token.Type.CloseParen) &&
+                    (secondToken.TokenType != Token.Type.Operate
+                     && secondToken.TokenType != Token.Type.CloseParen))
                 {
                     return $"The wrong character: {secondToken.Contents} following {firstToken.Contents} was detected";
                 }
@@ -964,10 +974,7 @@ public class Formula
 
             return string.Empty;
         }
-        
-        
     }
-    
 }
 
 /// <summary>
@@ -982,8 +989,8 @@ public class FormulaFormatException : Exception
     ///   </para>
     /// </summary>
     /// <param name="message"> A developer defined message describing why the exception occured.</param>
-    public FormulaFormatException( string message )
-        : base( message )
+    public FormulaFormatException(string message)
+        : base(message)
     {
         // All this does is call the base constructor. No extra code needed.
     }
@@ -1001,7 +1008,7 @@ public class FormulaError
     ///   </para>
     /// </summary>
     /// <param name="message"> Contains a message for why the error occurred.</param>
-    public FormulaError( string message )
+    public FormulaError(string message)
     {
         Reason = message;
     }
@@ -1024,4 +1031,4 @@ public class FormulaError
 ///   The name of the variable (e.g., "A1") to lookup.
 /// </param>
 /// <returns> The value of the given variable (if one exists). </returns>
-public delegate double Lookup( string variableName );
+public delegate double Lookup(string variableName);
