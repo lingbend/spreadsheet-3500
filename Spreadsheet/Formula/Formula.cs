@@ -16,9 +16,18 @@
 // </authors>
 // </summary>
 
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+
 namespace Formula;
 
 using System.Text.RegularExpressions;
+
+internal static partial class CompiledRegex
+{
+    [GeneratedRegex(@"(\() | (\)) | ([\+\-*/]) | ((?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?) | (?:\s+?) | ([a-zA-Z]+?\d+) ", RegexOptions.IgnorePatternWhitespace | RegexOptions.NonBacktracking)]
+    internal static partial Regex TokenRegex();
+}
 
 /// <summary>
 ///   <para>
@@ -74,12 +83,12 @@ public class Formula
     ///   All variables are letters followed by numbers.  This pattern
     ///   represents valid variable name strings.
     /// </summary>
-    private const string VariableRegExPattern = @"[a-zA-Z]+\d+";
+    private const string VariableRegExPattern = @"[a-zA-Z]+?\d+";
 
     /// <summary>
     ///   This variable stores each token from the formula as strings in their original order.
     /// </summary>
-    private readonly List<string> _cleanOrderedStringTokens;
+    private readonly LinkedList<string> _cleanOrderedStringTokens;
 
     /// <summary>
     ///   This variable stores each token from the formula as <see cref="Token"/> class objects in the order they were
@@ -133,7 +142,7 @@ public class Formula
     /// <param name="formula"> The string representation of the formula to be created.</param>
     public Formula(string formula)
     {
-        List<string> tokens = GetTokenStrings(formula);
+        IEnumerable<string> tokens = GetTokenStrings(formula);
         _cleanOrderedStringTokens = NormalizeTokens(tokens);
         _cleanOrderedObjTokens = GetTokenObjects(_cleanOrderedStringTokens);
         _canonicalStringRepr = string.Concat(_cleanOrderedStringTokens);
@@ -156,7 +165,7 @@ public class Formula
     ///   in the same order.
     /// </summary>
     /// <param name="stringTokens"> An ordered list of string tokens </param>
-    private List<Token> GetTokenObjects(List<string> stringTokens)
+    private List<Token> GetTokenObjects(LinkedList<string> stringTokens)
     {
         List<Token> objectTokens = new List<Token>();
         foreach (string token in stringTokens)
@@ -174,18 +183,18 @@ public class Formula
     /// </summary>
     /// <param name="oldTokens"> An ordered list of un-normalized string tokens </param>
     /// <returns> a list of normalized string tokens </returns>
-    private List<string> NormalizeTokens(List<string> oldTokens)
+    private LinkedList<string> NormalizeTokens(IEnumerable<string> oldTokens)
     {
-        List<string> newTokens = [];
+        LinkedList<string> newTokens = [];
         foreach (string token in oldTokens)
         {
             if (double.TryParse(token, out double numberToken))
             {
-                newTokens.Add(numberToken.ToString());
+                newTokens.AddLast(numberToken.ToString());
             }
             else
             {
-                newTokens.Add(token.ToUpper());
+                newTokens.AddLast(token.ToUpper());
             }
         }
 
@@ -309,6 +318,7 @@ public class Formula
         return Regex.IsMatch(token, standaloneVarPattern);
     }
 
+
     /// <summary>
     ///   <para>
     ///     Given an expression, enumerates the tokens that compose it.
@@ -330,32 +340,16 @@ public class Formula
     /// </summary>
     /// <param name="formula"> A string representing an infix formula such as 1*B1/3.0. </param>
     /// <returns> The ordered list of tokens in the formula. </returns>
-    private static List<string> GetTokenStrings(string formula)
+    private static LinkedList<string> GetTokenStrings(string formula)
     {
-        List<string> results = [];
-
-        string lpPattern = @"\(";
-        string rpPattern = @"\)";
-        string opPattern = @"[\+\-*/]";
-        string doublePattern = @"(?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?";
-        string spacePattern = @"\s+";
-
-        // Overall pattern
-        string pattern = string.Format(
-            "({0}) | ({1}) | ({2}) | ({3}) | ({4}) | ({5})",
-            lpPattern,
-            rpPattern,
-            opPattern,
-            VariableRegExPattern,
-            doublePattern,
-            spacePattern);
+        LinkedList<string> results = new LinkedList<string>();
 
         // Enumerate matching tokens that don't consist solely of white space.
-        foreach (string s in Regex.Split(formula, pattern, RegexOptions.IgnorePatternWhitespace))
+        foreach (string s in CompiledRegex.TokenRegex().Split(formula))
         {
             if (!Regex.IsMatch(s, @"^\s*$", RegexOptions.Singleline))
             {
-                results.Add(s);
+                results.AddLast(s);
             }
         }
 
@@ -563,7 +557,6 @@ public class Formula
         err = new FormulaError(String.Empty);
 
         Token num1 = valueStack.Pop();
-        Token num2 = valueStack.Pop();
         Token op = operatorStack.Pop();
 
         if (CheckDivideByZero(op, num1))
@@ -572,7 +565,7 @@ public class Formula
             return false;
         }
 
-        valueStack.Push(Token.Operate(num2, op, num1));
+        valueStack.Push(Token.Operate(valueStack.Pop(), op, num1));
         return true;
     }
 
@@ -684,6 +677,11 @@ public class Formula
                 default:
                     return Type.Invalid;
             }
+        }
+
+        public override string ToString()
+        {
+            return TokenType + " " + Contents;
         }
 
         /// <summary>

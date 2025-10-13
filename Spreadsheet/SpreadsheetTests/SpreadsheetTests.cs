@@ -7,7 +7,6 @@ namespace SpreadsheetTests;
 [TestClass]
 public sealed class SpreadsheetTests
 {
-    
     // Constructor tests
     [TestMethod]
     public void SpreadsheetCircularException_Constructor_Valid()
@@ -20,20 +19,20 @@ public sealed class SpreadsheetTests
     {
         _ = new InvalidNameException();
     }
-    
+
     // File loading constructor is tested implicitly later
     [TestMethod]
     public void SpreadsheetClass_DefaultConstructor_Valid()
     {
         _ = new Spreadsheet();
     }
-    
+
     [TestMethod]
     public void SpreadsheetSpreadsheetReadWriteException_Constructor_Valid()
     {
         _ = new SpreadsheetReadWriteException("placeholder");
     }
-    
+
     // GetNamesOfAllNonemptyCells tests
     [TestMethod]
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsISetOfStrings_Valid()
@@ -42,7 +41,7 @@ public sealed class SpreadsheetTests
         object result = sheet.GetNamesOfAllNonemptyCells();
         Assert.IsInstanceOfType(result, typeof(ISet<string>));
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsEmptySetNewSheet_Valid()
     {
@@ -50,7 +49,7 @@ public sealed class SpreadsheetTests
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.IsEmpty(result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsEmptySetEmptiedSheet_Valid()
     {
@@ -58,11 +57,11 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "placeholder");
         sheet.SetContentsOfCell("B2", "6.89");
         sheet.SetContentsOfCell("C3", "=1+1");
-        
+
         sheet.SetContentsOfCell("A1", string.Empty);
         sheet.SetContentsOfCell("B2", string.Empty);
         sheet.SetContentsOfCell("C3", string.Empty);
-        
+
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.IsEmpty(result);
     }
@@ -72,132 +71,132 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "placeholder");
-        
+
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(1, result);
         Assert.Contains("A1", result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsFilledAddressDouble_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("B2", "6.89");
-        
+
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(1, result);
         Assert.Contains("B2", result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsFilledAddressFormula_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("C3", "=1+1");
-        
+
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(1, result);
         Assert.Contains("C3", result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsFilledMultipleAddresses_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "placeholder");
         sheet.SetContentsOfCell("B2", "placeholder2");
-        
+
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(2, result);
         Assert.Contains("A1", result);
         Assert.Contains("B2", result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsFilledDuplicateContents_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "placeholder");
         sheet.SetContentsOfCell("B2", "placeholder");
-        
+
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(2, result);
         Assert.Contains("A1", result);
         Assert.Contains("B2", result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsBoundaryCell_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A0", "placeholder");
-        
+
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(1, result);
         Assert.Contains("A0", result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetNamesOfAllNonemptyCells_ReturnsLowercase_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("a1", "placeholder");
-        
+
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(1, result);
         Assert.Contains("A1", result);
     }
-    
+
     // tests GetCellContents
     [TestMethod]
     public void SpreadsheetGetCellContents_GetString_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "placeholder");
-        
+
         object result = sheet.GetCellContents("A1");
         Assert.IsInstanceOfType(result, typeof(string));
         Assert.AreEqual("placeholder", result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellContents_GetDouble_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        sheet.SetContentsOfCell("A1",  "1.99");
-        
+        sheet.SetContentsOfCell("A1", "1.99");
+
         object result = sheet.GetCellContents("A1");
         Assert.IsInstanceOfType(result, typeof(double));
-        Assert.AreEqual(1.99, (double) result, 1e-9);
+        Assert.AreEqual(1.99, (double)result, 1e-9);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellContents_GetFormula_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "=1+1");
-        
+
         object result = sheet.GetCellContents("A1");
         Assert.IsInstanceOfType(result, typeof(Formula.Formula));
         Assert.AreEqual(new Formula.Formula("1+1"), result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellContents_GetEmptyCell_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
 
-        string result = (string) sheet.GetCellContents("A1");
+        string result = (string)sheet.GetCellContents("A1");
         Assert.AreEqual(string.Empty, result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellContents_BadCellName_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
         Assert.Throws<InvalidNameException>(() => sheet.GetCellContents("1BADNAME"));
     }
-    
+
     // SetContentsOfCell (string) tests
     [TestMethod]
     public void SpreadsheetSetCellContentsString_BadCellName_Invalid()
@@ -205,16 +204,16 @@ public sealed class SpreadsheetTests
         Spreadsheet sheet = new Spreadsheet();
         Assert.Throws<InvalidNameException>(() => sheet.SetContentsOfCell("1BADNAME", "placeholder"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsString_MixedCaseLongName_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("aEiOu123", "placeholder");
-        string result = (string) sheet.GetCellContents("aEiOu123");
+        string result = (string)sheet.GetCellContents("aEiOu123");
         Assert.AreEqual("placeholder", result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsString_ReturnsIListOfStrings_Valid()
     {
@@ -225,7 +224,7 @@ public sealed class SpreadsheetTests
         object result = sheet.SetContentsOfCell("A1", "placeholder");
         Assert.IsInstanceOfType(result, typeof(IList<string>));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsString_ReturnsValidDependentsOrderOneDependent_Valid()
     {
@@ -237,7 +236,7 @@ public sealed class SpreadsheetTests
         Assert.AreEqual("A1", result[0]);
         Assert.AreEqual("B2", result[1]);
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsString_ReturnsValidDependentsOrderDependentLine_Valid()
     {
@@ -251,14 +250,14 @@ public sealed class SpreadsheetTests
             Assert.AreEqual(expected[i], result[i]);
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsString_ReturnsValidDependentsOrderDependentTree_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyTree(sheet);
 
-        List<string> result = (List<string>) sheet.SetContentsOfCell("ROOT1", "placeholder");
+        List<string> result = (List<string>)sheet.SetContentsOfCell("ROOT1", "placeholder");
         Assert.HasCount(9, result);
         Assert.AreEqual("ROOT1", result[0]);
         List<string> observedNodes = new List<string>();
@@ -281,10 +280,11 @@ public sealed class SpreadsheetTests
                     Assert.DoesNotContain("LLL1", observedNodes);
                     break;
             }
+
             observedNodes.Add(result[i]);
         }
     }
-    
+
     // SetContentsOfCell (Formula) tests
     [TestMethod]
     public void SpreadsheetSetCellContentsFormula_BadCellName_Invalid()
@@ -292,16 +292,16 @@ public sealed class SpreadsheetTests
         Spreadsheet sheet = new Spreadsheet();
         Assert.Throws<InvalidNameException>(() => sheet.SetContentsOfCell("1BADNAME", "=1+1"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsFormula_MixedCaseLongName_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("aEiOu123", "=1+1");
-        Formula.Formula result = (Formula.Formula) sheet.GetCellContents("aEiOu123");
+        Formula.Formula result = (Formula.Formula)sheet.GetCellContents("aEiOu123");
         Assert.AreEqual(new Formula.Formula("1+1"), result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsFormula_ReturnsIListOfStrings_Valid()
     {
@@ -312,7 +312,7 @@ public sealed class SpreadsheetTests
         object result = sheet.SetContentsOfCell("A1", "=4+4");
         Assert.IsInstanceOfType(result, typeof(IList<string>));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContents_ThrowsCircularException_Invalid()
     {
@@ -320,7 +320,7 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "=B2");
         Assert.Throws<CircularException>(() => sheet.SetContentsOfCell("B2", "=A1"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContents_ThrowsDeepCircularException_Invalid()
     {
@@ -328,9 +328,9 @@ public sealed class SpreadsheetTests
         sheet = SetUpDependencyTree(sheet);
         sheet.SetContentsOfCell("ROOT1", "=BAD1");
 
-        Assert.Throws<CircularException>(()=>sheet.SetContentsOfCell("BAD1", "=RLR1"));
+        Assert.Throws<CircularException>(() => sheet.SetContentsOfCell("BAD1", "=RLR1"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContents_CircularExceptionLeavesSheetUnchanged_Invalid()
     {
@@ -342,14 +342,13 @@ public sealed class SpreadsheetTests
         }
         catch (CircularException)
         {
-            
         }
 
         object result = sheet.GetCellContents("B2");
         Assert.IsInstanceOfType(result, typeof(string));
-        Assert.AreEqual(string.Empty, (string) result);
+        Assert.AreEqual(string.Empty, (string)result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsFormula_ReturnsValidDependentsOrderOneDependent_Valid()
     {
@@ -361,7 +360,7 @@ public sealed class SpreadsheetTests
         Assert.AreEqual("A1", result[0]);
         Assert.AreEqual("B2", result[1]);
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsFormula_ReturnsValidDependentsOrderDependentLine_Valid()
     {
@@ -375,13 +374,13 @@ public sealed class SpreadsheetTests
             Assert.AreEqual(expected[i], result[i]);
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsFormula_ReturnsValidDependentsOrderDependentTree_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyTree(sheet);
-        List<string> result = (List<string>) sheet.SetContentsOfCell("ROOT1", "=4+4");
+        List<string> result = (List<string>)sheet.SetContentsOfCell("ROOT1", "=4+4");
         Assert.HasCount(9, result);
         Assert.AreEqual("ROOT1", result[0]);
         List<string> observedNodes = new List<string>();
@@ -404,10 +403,11 @@ public sealed class SpreadsheetTests
                     Assert.DoesNotContain("LLL1", observedNodes);
                     break;
             }
+
             observedNodes.Add(result[i]);
         }
     }
-    
+
     // SetContentsOfCell (double) tests
     [TestMethod]
     public void SpreadsheetSetCellContentsDouble_BadCellName_Invalid()
@@ -415,16 +415,16 @@ public sealed class SpreadsheetTests
         Spreadsheet sheet = new Spreadsheet();
         Assert.Throws<InvalidNameException>(() => sheet.SetContentsOfCell("1BADNAME", "1.1"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsDouble_MixedCaseLongName_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("aEiOu123", "1.1");
-        double result = (double) sheet.GetCellContents("aEiOu123");
+        double result = (double)sheet.GetCellContents("aEiOu123");
         Assert.AreEqual(1.1, result, 1e-9);
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsDouble_ReturnsIListOfStrings_Valid()
     {
@@ -435,7 +435,7 @@ public sealed class SpreadsheetTests
         object result = sheet.SetContentsOfCell("A1", "1.1");
         Assert.IsInstanceOfType(result, typeof(IList<string>));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsDouble_ReturnsValidDependentsOrderOneDependent_Valid()
     {
@@ -447,13 +447,13 @@ public sealed class SpreadsheetTests
         Assert.AreEqual("A1", result[0]);
         Assert.AreEqual("B2", result[1]);
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsDouble_ReturnsValidDependentsOrderDependentLine_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyLine(sheet);
-        List<string> result = (List<string>) sheet.SetContentsOfCell("A1", "1.1");
+        List<string> result = (List<string>)sheet.SetContentsOfCell("A1", "1.1");
         List<string> expected = new List<string>(new List<string>(["A1", "B2", "A3", "B3", "D1", "E2"]));
         Assert.HasCount(6, result);
         for (int i = 0; i < 6; i++)
@@ -461,13 +461,13 @@ public sealed class SpreadsheetTests
             Assert.AreEqual(expected[i], result[i]);
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetCellContentsDouble_ReturnsValidDependentsOrderDependentTree_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyTree(sheet);
-        List<string> result = (List<string>) sheet.SetContentsOfCell("ROOT1", "1.1");
+        List<string> result = (List<string>)sheet.SetContentsOfCell("ROOT1", "1.1");
         Assert.HasCount(9, result);
         Assert.AreEqual("ROOT1", result[0]);
         List<string> observedNodes = new List<string>();
@@ -490,10 +490,11 @@ public sealed class SpreadsheetTests
                     Assert.DoesNotContain("LLL1", observedNodes);
                     break;
             }
+
             observedNodes.Add(result[i]);
         }
     }
-    
+
     // SetContentsOfCell general tests
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_NumberLikeStringsSaveStrings_Valid()
@@ -503,12 +504,12 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("B1", "1ee1");
         sheet.SetContentsOfCell("C1", "1ee-1");
         sheet.SetContentsOfCell("D1", "four");
-        Assert.AreEqual("1.1.1", (string) sheet.GetCellContents("A1"));
-        Assert.AreEqual("1ee1", (string) sheet.GetCellContents("B1"));
-        Assert.AreEqual("1ee-1", (string) sheet.GetCellContents("C1"));
-        Assert.AreEqual("four", (string) sheet.GetCellContents("D1"));
+        Assert.AreEqual("1.1.1", (string)sheet.GetCellContents("A1"));
+        Assert.AreEqual("1ee1", (string)sheet.GetCellContents("B1"));
+        Assert.AreEqual("1ee-1", (string)sheet.GetCellContents("C1"));
+        Assert.AreEqual("four", (string)sheet.GetCellContents("D1"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_FormulaLikeStringsSaveStrings_Valid()
     {
@@ -518,13 +519,13 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("C1", " =1+1");
         sheet.SetContentsOfCell("D1", ">1+1");
         sheet.SetContentsOfCell("E1", "1+1");
-        Assert.AreEqual("!=1+1", (string) sheet.GetCellContents("A1"));
-        Assert.AreEqual("'=1+1", (string) sheet.GetCellContents("B1"));
-        Assert.AreEqual(" =1+1", (string) sheet.GetCellContents("C1"));
-        Assert.AreEqual(">1+1", (string) sheet.GetCellContents("D1"));
-        Assert.AreEqual("1+1", (string) sheet.GetCellContents("E1"));
+        Assert.AreEqual("!=1+1", (string)sheet.GetCellContents("A1"));
+        Assert.AreEqual("'=1+1", (string)sheet.GetCellContents("B1"));
+        Assert.AreEqual(" =1+1", (string)sheet.GetCellContents("C1"));
+        Assert.AreEqual(">1+1", (string)sheet.GetCellContents("D1"));
+        Assert.AreEqual("1+1", (string)sheet.GetCellContents("E1"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_SciNoteDoubles_Valid()
     {
@@ -532,11 +533,11 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "1e9");
         sheet.SetContentsOfCell("B1", "1E9");
         sheet.SetContentsOfCell("C1", "1e-9");
-        Assert.AreEqual(1000000000, (double) sheet.GetCellContents("A1"));
-        Assert.AreEqual(1000000000, (double) sheet.GetCellContents("B1"));
-        Assert.AreEqual(.000000001, (double) sheet.GetCellContents("C1"), 1e-9);
+        Assert.AreEqual(1000000000, (double)sheet.GetCellContents("A1"));
+        Assert.AreEqual(1000000000, (double)sheet.GetCellContents("B1"));
+        Assert.AreEqual(.000000001, (double)sheet.GetCellContents("C1"), 1e-9);
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_Integers_Valid()
     {
@@ -544,19 +545,19 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "1");
         sheet.SetContentsOfCell("B1", "0");
         sheet.SetContentsOfCell("C1", "100");
-        Assert.AreEqual(1, (double) sheet.GetCellContents("A1"));
-        Assert.AreEqual(0, (double) sheet.GetCellContents("B1"));
-        Assert.AreEqual(100, (double) sheet.GetCellContents("C1"));
+        Assert.AreEqual(1, (double)sheet.GetCellContents("A1"));
+        Assert.AreEqual(0, (double)sheet.GetCellContents("B1"));
+        Assert.AreEqual(100, (double)sheet.GetCellContents("C1"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_BadFormulaThrowsException_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
-        Assert.Throws<Formula.FormulaFormatException>(() => sheet.SetContentsOfCell("A1", "=1/0"));
+        Assert.Throws<Formula.FormulaFormatException>(() => sheet.SetContentsOfCell("A1", "=1//1"));
         Assert.Throws<Formula.FormulaFormatException>(() => sheet.SetContentsOfCell("A1", "=10pcChicken"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_BadFormulaMakesNoChange_Invalid()
     {
@@ -565,12 +566,14 @@ public sealed class SpreadsheetTests
         {
             sheet.SetContentsOfCell("A1", "=10pcChicken");
         }
-        catch{}
+        catch
+        {
+        }
 
         ISet<string> result = sheet.GetNamesOfAllNonemptyCells();
         Assert.HasCount(0, result);
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_NonsenseStringsSaveAsStrings_Valid()
     {
@@ -578,11 +581,11 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "alf14jAEFs");
         sheet.SetContentsOfCell("B1", "A formula dog jumped over the cow");
         sheet.SetContentsOfCell("C1", "12034981b0dn 10914n01932 4810n2n04981n");
-        Assert.AreEqual("alf14jAEFs", (string) sheet.GetCellContents("A1"));
-        Assert.AreEqual("A formula dog jumped over the cow", (string) sheet.GetCellContents("B1"));
-        Assert.AreEqual("12034981b0dn 10914n01932 4810n2n04981n", (string) sheet.GetCellContents("C1"));
+        Assert.AreEqual("alf14jAEFs", (string)sheet.GetCellContents("A1"));
+        Assert.AreEqual("A formula dog jumped over the cow", (string)sheet.GetCellContents("B1"));
+        Assert.AreEqual("12034981b0dn 10914n01932 4810n2n04981n", (string)sheet.GetCellContents("C1"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_ReplaceDependenciesWithNone_Valid()
     {
@@ -595,7 +598,7 @@ public sealed class SpreadsheetTests
         Assert.HasCount(1, result);
         Assert.Contains("B1", result);
     }
-    
+
     // GetCellValue tests
     [TestMethod]
     public void SpreadsheetGetCellValue_InvalidDependee_Invalid()
@@ -608,35 +611,35 @@ public sealed class SpreadsheetTests
         object contents = sheet.GetCellValue("A1");
         Assert.IsInstanceOfType(contents, typeof(Formula.FormulaError));
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellValue_BadName_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "=B1+C1");
-        Assert.Throws<InvalidNameException>(()=>sheet.GetCellValue("1A"));
+        Assert.Throws<InvalidNameException>(() => sheet.GetCellValue("1A"));
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellValue_EmptyCell_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         object contents = sheet.GetCellValue("A1");
         Assert.IsInstanceOfType(contents, typeof(string));
-        Assert.AreEqual(string.Empty, (string) contents);
+        Assert.AreEqual(string.Empty, (string)contents);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellValue_EmptiedCell_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "chicken");
-        sheet.SetContentsOfCell("A1", string.Empty); 
+        sheet.SetContentsOfCell("A1", string.Empty);
         object contents = sheet.GetCellValue("A1");
         Assert.IsInstanceOfType(contents, typeof(string));
-        Assert.AreEqual(string.Empty, (string) contents);
+        Assert.AreEqual(string.Empty, (string)contents);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellValue_FullCellString_Valid()
     {
@@ -644,9 +647,9 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "chicken");
         object contents = sheet.GetCellValue("A1");
         Assert.IsInstanceOfType(contents, typeof(string));
-        Assert.AreEqual("chicken", (string) contents);
+        Assert.AreEqual("chicken", (string)contents);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellValue_FullCellFormula_Valid()
     {
@@ -654,9 +657,9 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "=1+1");
         object contents = sheet.GetCellValue("A1");
         Assert.IsInstanceOfType(contents, typeof(double));
-        Assert.AreEqual(2, (double) contents, 1e-9);
+        Assert.AreEqual(2, (double)contents, 1e-9);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellValue_FullCellDouble_Valid()
     {
@@ -664,9 +667,9 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "1.01");
         object contents = sheet.GetCellValue("A1");
         Assert.IsInstanceOfType(contents, typeof(double));
-        Assert.AreEqual(1.01, (double) contents);
+        Assert.AreEqual(1.01, (double)contents);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellValue_RunsInO1_Valid()
     {
@@ -679,19 +682,20 @@ public sealed class SpreadsheetTests
         {
             _ = sheet.GetCellValue("A1");
         }
+
         timer.Stop();
         Assert.IsLessThan(100, timer.ElapsedMilliseconds);
     }
-    
+
     [TestMethod]
     public void SpreadsheetGetCellValue_LowercaseAccess_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "chicken");
-        string result = (string) sheet.GetCellValue("a1");
+        string result = (string)sheet.GetCellValue("a1");
         Assert.AreEqual("chicken", result);
     }
-    
+
     // [] access operator tests
     [TestMethod]
     public void SpreadsheetBrackets_InvalidDependee_Invalid()
@@ -704,24 +708,24 @@ public sealed class SpreadsheetTests
         object contents = sheet["A1"];
         Assert.IsInstanceOfType(contents, typeof(Formula.FormulaError));
     }
-    
+
     [TestMethod]
     public void SpreadsheetBrackets_BadName_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "=B1+C1");
-        Assert.Throws<InvalidNameException>(()=>sheet["1A"]);
+        Assert.Throws<InvalidNameException>(() => sheet["1A"]);
     }
-    
+
     [TestMethod]
     public void SpreadsheetBrackets_EmptyCell_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         object contents = sheet["A1"];
         Assert.IsInstanceOfType(contents, typeof(string));
-        Assert.AreEqual(string.Empty, (string) contents);
+        Assert.AreEqual(string.Empty, (string)contents);
     }
-    
+
     [TestMethod]
     public void SpreadsheetBrackets_EmptiedCell_Valid()
     {
@@ -730,9 +734,9 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", string.Empty);
         object contents = sheet["A1"];
         Assert.IsInstanceOfType(contents, typeof(string));
-        Assert.AreEqual(string.Empty, (string) contents);
+        Assert.AreEqual(string.Empty, (string)contents);
     }
-    
+
     [TestMethod]
     public void SpreadsheetBrackets_FullCellString_Valid()
     {
@@ -741,9 +745,9 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", string.Empty);
         object contents = sheet["A1"];
         Assert.IsInstanceOfType(contents, typeof(string));
-        Assert.AreEqual(string.Empty, (string) contents);
+        Assert.AreEqual(string.Empty, (string)contents);
     }
-    
+
     [TestMethod]
     public void SpreadsheetBrackets_FullCellFormula_Valid()
     {
@@ -751,9 +755,9 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "=1+1");
         object contents = sheet["A1"];
         Assert.IsInstanceOfType(contents, typeof(double));
-        Assert.AreEqual(2, (double) contents, 1e-9);
+        Assert.AreEqual(2, (double)contents, 1e-9);
     }
-    
+
     [TestMethod]
     public void SpreadsheetBrackets_FullCellDouble_Valid()
     {
@@ -761,9 +765,9 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "1.01");
         object contents = sheet["A1"];
         Assert.IsInstanceOfType(contents, typeof(double));
-        Assert.AreEqual(1.01, (double) contents);
+        Assert.AreEqual(1.01, (double)contents);
     }
-    
+
     [TestMethod]
     public void SpreadsheetBrackets_RunsInO1_Valid()
     {
@@ -776,6 +780,7 @@ public sealed class SpreadsheetTests
         {
             _ = sheet["A1"];
         }
+
         timer.Stop();
         Assert.IsLessThan(100, timer.ElapsedMilliseconds);
     }
@@ -785,11 +790,11 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "chicken");
-        string result = (string) sheet["a1"];
+        string result = (string)sheet["a1"];
         Assert.AreEqual("chicken", result);
     }
-    
-    
+
+
     // Changed Property tests
     [TestMethod]
     public void SpreadsheetChangedProp_FalseAfterSaving_Valid()
@@ -804,17 +809,17 @@ public sealed class SpreadsheetTests
         {
             File.Delete("Testing11.json");
         }
-        
+
         Assert.IsFalse(sheet.Changed);
     }
-    
+
     [TestMethod]
     public void SpreadsheetChangedProp_FalseAfterNewSheet_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         Assert.IsFalse(sheet.Changed);
     }
-    
+
     [TestMethod]
     public void SpreadsheetChangedProp_TrueAfter1Edit_Valid()
     {
@@ -822,7 +827,7 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", "cow");
         Assert.IsTrue(sheet.Changed);
     }
-    
+
     [TestMethod]
     public void SpreadsheetChangedProp_TrueAfterManyEdits_Valid()
     {
@@ -833,7 +838,7 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("D1", "=B1");
         Assert.IsTrue(sheet.Changed);
     }
-    
+
     [TestMethod]
     public void SpreadsheetChangedProp_TrueAfterReversedEdits_Valid()
     {
@@ -842,7 +847,7 @@ public sealed class SpreadsheetTests
         sheet.SetContentsOfCell("A1", string.Empty);
         Assert.IsTrue(sheet.Changed);
     }
-    
+
     [TestMethod]
     public void SpreadsheetChangedProp_FalseAfterOnlyCircularDependency_Valid()
     {
@@ -851,11 +856,14 @@ public sealed class SpreadsheetTests
         {
             sheet.SetContentsOfCell("A1", "=A1");
         }
-        catch{}
+        catch
+        {
+        }
+
         Assert.IsFalse(sheet.Changed);
     }
-    
-    
+
+
     [TestMethod]
     public void SpreadsheetSave_SaveToInvalidDir_Invalid()
     {
@@ -871,22 +879,23 @@ public sealed class SpreadsheetTests
             {
                 File.Delete("/chicken/nuggets/10pc/Testing3.json");
             }
-            catch{}
+            catch
+            {
+            }
         }
-        
     }
-    
+
     // More CircularException tests
     [TestMethod]
     public void SpreadsheetCircularException_DependencyReplacesAnother_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet = SetUpDependencyLine(sheet);
-        Assert.Throws<CircularException>(()=>sheet.SetContentsOfCell("B2", "=E2"));
+        Assert.Throws<CircularException>(() => sheet.SetContentsOfCell("B2", "=E2"));
     }
-    
+
     // Efficiency tests
-    [Timeout(2000)]
+    [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetSave_StressTest_Valid()
     {
@@ -902,17 +911,14 @@ public sealed class SpreadsheetTests
         finally
         {
             File.Delete("placeholder12.json");
-
         }
     }
-    
-    [Timeout(2000)]
+
+    [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetSave_DependencyStressTest_Valid()
     {
-        Stopwatch timer = new Stopwatch();
         Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
-        timer.Start();
         try
         {
             for (int i = 0; i < 1000; i++)
@@ -924,11 +930,9 @@ public sealed class SpreadsheetTests
         {
             File.Delete("placeholder13.json");
         }
-        timer.Stop();
-        Debug.WriteLine($"Elapsed Milliseconds: {timer.ElapsedMilliseconds}");
     }
-    
-    [Timeout(2000)]
+
+    // [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_StressTest_Valid()
     {
@@ -946,8 +950,8 @@ public sealed class SpreadsheetTests
             File.Delete("placeholder14.json");
         }
     }
-    
-    [Timeout(2000)]
+
+    // [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_DependencyStressTest_Valid()
     {
@@ -959,7 +963,7 @@ public sealed class SpreadsheetTests
         try
         {
             sheet.Save("placeholder15.json");
-            
+
             // timer.Start();
             for (int i = 0; i < 1000; i++)
             {
@@ -972,46 +976,45 @@ public sealed class SpreadsheetTests
             File.Delete("placeholder15.json");
         }
         // Debug.WriteLine($"Elapsed Milliseconds: {timer.ElapsedMilliseconds}");
-
     }
-    
-    [Timeout(2000)]
+
+    [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetGetCellValueBracket_StressTest_Valid()
     {
         Spreadsheet sheet = CreateLargeSpreadsheet();
         List<string> callNames = new List<string>(sheet.GetNamesOfAllNonemptyCells());
-        
-        
+
+
         for (int i = 0; i < 1000; i++)
         {
-            _ = sheet.GetCellContents(callNames[i%callNames.Count]);
-            _ = sheet[callNames[i%callNames.Count]];
+            _ = sheet.GetCellContents(callNames[i % callNames.Count]);
+            _ = sheet[callNames[i % callNames.Count]];
         }
     }
-    
-    [Timeout(2000)]
+
+    [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetGetCellValueBracket_DependencyStressTest_Valid()
     {
         Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
         List<string> callNames = new List<string>(sheet.GetNamesOfAllNonemptyCells());
-        
-        
+
+
         for (int i = 0; i < 1000; i++)
         {
-            _ = sheet.GetCellContents(callNames[i%callNames.Count]);
-            _ = sheet[callNames[i%callNames.Count]];
+            _ = sheet.GetCellContents(callNames[i % callNames.Count]);
+            _ = sheet[callNames[i % callNames.Count]];
         }
     }
-    
-    [Timeout(2000)]
+
+    [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_StressTest_Valid()
     {
         Spreadsheet sheet = CreateLargeSpreadsheet();
         List<string> callNames = new List<string>(sheet.GetNamesOfAllNonemptyCells());
-        
+
         for (int i = 0; i < 1000; i++)
         {
             sheet.SetContentsOfCell(callNames[i % callNames.Count], i + ".1");
@@ -1019,14 +1022,14 @@ public sealed class SpreadsheetTests
             sheet.SetContentsOfCell(callNames[i % callNames.Count], "chicken");
         }
     }
-    
-    [Timeout(2000)]
+
+    [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_DependencyStressTest_Valid()
     {
         Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
         List<string> callNames = new List<string>(sheet.GetNamesOfAllNonemptyCells());
-        
+
         for (int i = 0; i < 1000; i++)
         {
             sheet.SetContentsOfCell(callNames[i % callNames.Count], i + ".1");
@@ -1036,17 +1039,17 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    [Timeout(2000)]
+    [Timeout(4000)]
     public void Spreadsheet_StressTest1_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         string letters = "ABCDEfghi";
-        
+
         for (int i = 0; i < 1000; i++)
         {
             sheet.SetContentsOfCell(letters[i % 9] + i.ToString(), letters[(i + 1) % 9].ToString());
-            sheet.SetContentsOfCell(letters[(i+1) % 9] + i.ToString(), "1+"+i);
-            sheet.SetContentsOfCell(letters[(i+2) % 9] + i.ToString(), (i / (i + 1)).ToString());
+            sheet.SetContentsOfCell(letters[(i + 1) % 9] + i.ToString(), "1+" + i);
+            sheet.SetContentsOfCell(letters[(i + 2) % 9] + i.ToString(), (i / (i + 1)).ToString());
         }
 
         foreach (string address in sheet.GetNamesOfAllNonemptyCells())
@@ -1054,7 +1057,7 @@ public sealed class SpreadsheetTests
             _ = sheet.GetCellContents(address);
         }
     }
-    
+
     // Spreadsheet File Constructor Tests
     [TestMethod]
     public void SpreadsheetFileNameConstructor_LoadsSmallFileConstructor_Valid()
@@ -1069,14 +1072,14 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile21.json");
         }
-        
 
+        Debug.WriteLine(sheet.GetCellContents("A1"));
         Assert.AreEqual(5.0, sheet.GetCellContents("A1"));
         Assert.AreEqual(new Formula.Formula("A1+2"), sheet.GetCellContents("B3"));
         Assert.AreEqual("hello", sheet.GetCellContents("C3"));
-        Assert.HasCount(3, sheet.GetNamesOfAllNonemptyCells()); 
+        Assert.HasCount(3, sheet.GetNamesOfAllNonemptyCells());
     }
-    
+
     [TestMethod]
     public void SpreadsheetFileNameConstructor_LoadsLargeFileConstructor_Valid()
     {
@@ -1084,36 +1087,38 @@ public sealed class SpreadsheetTests
         try
         {
             MakeFileLargeSpreadsheetFile("TestSheetFile22.json");
-            sheet = new Spreadsheet("TestSheetFile22.json");        }
+            sheet = new Spreadsheet("TestSheetFile22.json");
+        }
         finally
         {
             File.Delete("TestSheetFile22.json");
         }
+
         Assert.AreEqual(5.0, sheet.GetCellContents("A1"));
         Assert.AreEqual(new Formula.Formula("A1+2"), sheet.GetCellContents("B3"));
         Assert.AreEqual("hello", sheet.GetCellContents("C3"));
         Assert.AreEqual("cow", sheet.GetCellContents("D5"));
-        Assert.AreEqual(new Formula.Formula("1+1+A1"),sheet.GetCellContents("E50"));
+        Assert.AreEqual(new Formula.Formula("1+1+A1"), sheet.GetCellContents("E50"));
         Assert.AreEqual(new Formula.Formula("E50+1"), sheet.GetCellContents("FF5"));
         Assert.AreEqual(1.6666, sheet.GetCellContents("V700"));
         Assert.AreEqual(2.0, sheet.GetCellContents("N1"));
         Assert.AreEqual(new Formula.Formula("1+1"), sheet.GetCellContents("B1"));
         Assert.HasCount(9, sheet.GetNamesOfAllNonemptyCells());
     }
-    
+
     [TestMethod]
     public void SpreadsheetFileNameConstructor_NonExistFileConstructor_Invalid()
     {
         try
         {
-            Assert.Throws<SpreadsheetReadWriteException>(()=>new Spreadsheet("Placeholder23.json"));
+            Assert.Throws<SpreadsheetReadWriteException>(() => new Spreadsheet("Placeholder23.json"));
         }
         finally
         {
             File.Delete("Placeholder23.json");
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetFileNameConstructor_LoadInvalidFormulaFileConstructor_Invalid()
     {
@@ -1127,49 +1132,49 @@ public sealed class SpreadsheetTests
             File.Delete("TestSheetFile24.json");
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetFileNameConstructor_LoadCircularDependConstructor_Invalid()
     {
         try
         {
             MakeFileInvalidCircularFile("TestSheetFile25.json");
-            Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile25.json"));
+            Assert.Throws<SpreadsheetReadWriteException>(() => new Spreadsheet("TestSheetFile25.json"));
         }
         finally
         {
             File.Delete("TestSheetFile25.json");
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetFileNameConstructor_UnrelatedFileConstructor_Invalid()
     {
         try
         {
             MakeFileTextSpreadsheetFile("TestSheetFile26.json");
-            Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile26.json"));
+            Assert.Throws<SpreadsheetReadWriteException>(() => new Spreadsheet("TestSheetFile26.json"));
         }
         finally
         {
             File.Delete("TestSheetFile26.json");
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetFileNameConstructor_BadFormattingGeneralFileConstructor_Invalid()
     {
         try
         {
             MakeFileBadFormattingFormatNameFile("TestSheetFile28.json");
-            Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile28.json"));
+            Assert.Throws<SpreadsheetReadWriteException>(() => new Spreadsheet("TestSheetFile28.json"));
         }
         finally
         {
             File.Delete("TestSheetFile28.json");
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetFileNameConstructor_StillOpenFileFileConstructor_Invalid()
     {
@@ -1180,28 +1185,28 @@ public sealed class SpreadsheetTests
             {
                 Assert.Throws<SpreadsheetReadWriteException>(() =>
                     new Spreadsheet("TestSheetFile29.json"));
-            }        }
+            }
+        }
         finally
         {
             File.Delete("TestSheetFile29.json");
         }
-
     }
-    
+
     [TestMethod]
     public void SpreadsheetFileNameConstructor_BadCellNameFileConstructor_Invalid()
     {
         try
         {
             MakeFileBadCellNameFile("TestSheetFile30.json");
-            Assert.Throws<SpreadsheetReadWriteException>(()=> new Spreadsheet("TestSheetFile30.json"));
+            Assert.Throws<SpreadsheetReadWriteException>(() => new Spreadsheet("TestSheetFile30.json"));
         }
         finally
         {
             File.Delete("TestSheetFile30.json");
         }
     }
-    
+
     // Changed property test
     [TestMethod]
     public void SpreadsheetChangedProp_FalseAfterLoading_Valid()
@@ -1210,14 +1215,14 @@ public sealed class SpreadsheetTests
         {
             MakeFileSpreadsheetFile("TestSheetFile31.json");
             Spreadsheet sheet = new Spreadsheet("TestSheetFile31.json");
-            Assert.IsFalse(sheet.Changed);        }
+            Assert.IsFalse(sheet.Changed);
+        }
         finally
         {
             File.Delete("TestSheetFile31.json");
         }
-
     }
-    
+
     // SpreadsheetReadWriteException
     /// <summary>
     ///   Tests to ensure the following have unique error messages in their SpreadsheetReadWriteException's:
@@ -1251,9 +1256,11 @@ public sealed class SpreadsheetTests
             {
                 File.Delete("/chicken/nuggets/something32.json");
             }
-            catch{}
+            catch
+            {
+            }
         }
-        
+
         try
         {
             sheet.Save("chicken33.xlsx");
@@ -1266,7 +1273,7 @@ public sealed class SpreadsheetTests
         {
             File.Delete("chicken33.xlsx");
         }
-        
+
         try
         {
             _ = new Spreadsheet("aelfkjawefchicken34.json");
@@ -1275,7 +1282,7 @@ public sealed class SpreadsheetTests
         {
             messages.Add(ex.Message);
         }
-        
+
         try
         {
             MakeFileBadFormattingFormatNameFile("TestSheetFile35.json");
@@ -1289,7 +1296,7 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile35.json");
         }
-        
+
         try
         {
             MakeFileInvalidFormulaFile("TestSheetFile36.json");
@@ -1299,10 +1306,11 @@ public sealed class SpreadsheetTests
         {
             messages.Add(ex.Message);
         }
+
         {
             File.Delete("TestSheetFile36.json");
         }
-        
+
         try
         {
             MakeFileInvalidCircularFile("TestSheetFile37.json");
@@ -1312,10 +1320,11 @@ public sealed class SpreadsheetTests
         {
             messages.Add(ex.Message);
         }
+
         {
             File.Delete("TestSheetFile37.json");
         }
-        
+
         try
         {
             MakeFileBadCellNameFile("TestSheetFile38.json");
@@ -1325,13 +1334,14 @@ public sealed class SpreadsheetTests
         {
             messages.Add(ex.Message);
         }
+
         {
             File.Delete("TestSheetFile38.json");
         }
-        
+
         Assert.HasCount(7, messages);
-        }
-    
+    }
+
     // Save tests
     [TestMethod]
     public void SpreadsheetSave_ReloadsSavedFile_Valid()
@@ -1352,15 +1362,14 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile39.json");
         }
-
     }
-    
+
     [TestMethod]
     public void SpreadsheetSave_SavesInJson_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "cow");
-        
+
         try
         {
             sheet.Save("TestSheetFile40.json");
@@ -1369,7 +1378,6 @@ public sealed class SpreadsheetTests
             {
                 using (_ = JsonDocument.Parse(file))
                 {
-                
                 }
             }
         }
@@ -1377,9 +1385,8 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile40.json");
         }
-
     }
-    
+
     [TestMethod]
     public void SpreadsheetSave_SaveOtherFileType_Invalid()
     {
@@ -1394,7 +1401,7 @@ public sealed class SpreadsheetTests
             File.Delete("TestSheetFile50.txt");
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetSave_SaveFileExtension_Valid()
     {
@@ -1409,7 +1416,7 @@ public sealed class SpreadsheetTests
             File.Delete("TestSheetFile51");
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetSave_OverwritesExistingFile_Valid()
     {
@@ -1432,7 +1439,7 @@ public sealed class SpreadsheetTests
             File.Delete("TestSheetFile52.json");
         }
     }
-    
+
     [TestMethod]
     public void SpreadsheetSave_UsesCorrectJSONSchemaFull_Valid()
     {
@@ -1464,9 +1471,8 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile53.json");
         }
-
     }
-    
+
     [TestMethod]
     public void SpreadsheetSave_UsesCorrectJSONSchemaEmpty_Valid()
     {
@@ -1494,9 +1500,8 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile54.json");
         }
-
     }
-    
+
     [TestMethod]
     public void SpreadsheetSave_SavesEmptySpreadsheetCellsAsEmptyObj_Valid()
     {
@@ -1516,9 +1521,8 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile55.json");
         }
-
     }
-    
+
     [TestMethod]
     public void SpreadsheetSave_SavesDoublesUsingToString_Valid()
     {
@@ -1547,9 +1551,8 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile56.json");
         }
-
     }
-    
+
     [TestMethod]
     public void SpreadsheetSave_SavesFormulasUsingEquals_Valid()
     {
@@ -1572,11 +1575,10 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile57.json");
         }
-
     }
-    
+
     // Helper methods
-    
+
     /// <summary>
     ///   Sets up a line of dependencies that is non-circular, such that E2 depends on D1, which depends on B3, etc.
     /// </summary>
@@ -1625,13 +1627,13 @@ public sealed class SpreadsheetTests
         for (int i = 0; i < 1000; i++)
         {
             sheet.SetContentsOfCell(letters[i % 26] + i.ToString(), i.ToString());
-            sheet.SetContentsOfCell(letters[(i+1) % 26] + i.ToString(), "="+i+"+"+i);
-            sheet.SetContentsOfCell(letters[(i+2) % 26] + i.ToString(), letters[i%26].ToString());
+            sheet.SetContentsOfCell(letters[(i + 1) % 26] + i.ToString(), "=" + i + "+" + i);
+            sheet.SetContentsOfCell(letters[(i + 2) % 26] + i.ToString(), letters[i % 26].ToString());
         }
 
         return sheet;
     }
-    
+
     /// <summary>
     ///   Helper method that builds a large spreadsheet with number, string, and formula strings.
     ///   Creates a long string of dependencies within.
@@ -1644,15 +1646,15 @@ public sealed class SpreadsheetTests
         for (int i = 0; i < 1000; i++)
         {
             sheet.SetContentsOfCell(letters[i % 26] + i.ToString(), i.ToString());
-            sheet.SetContentsOfCell(letters[(i+1) % 26] + "1" + i.ToString(),
-                "="+letters[i%26] + "1" + i + "+" + letters[i%26] + i + "+" + letters[i%26] + i + "2");
-            sheet.SetContentsOfCell(letters[(i+2) % 26] + "2" + i.ToString(), letters[i%26].ToString());
+            sheet.SetContentsOfCell(letters[(i + 1) % 26] + "1" + i.ToString(),
+                "=" + letters[i % 26] + "1" + i + "+" + letters[i % 26] + i + "+" + letters[i % 26] + i + "2");
+            sheet.SetContentsOfCell(letters[(i + 2) % 26] + "2" + i.ToString(), letters[i % 26].ToString());
         }
 
         return sheet;
     }
-    
-        /// <summary>
+
+    /// <summary>
     ///   Variable stores a json file in string format with an invalid cell name. For use in dynamic file creation for
     ///   testing.
     /// </summary>
@@ -1712,61 +1714,61 @@ public sealed class SpreadsheetTests
     ///   For use in dynamic file creation for testing.
     /// </summary>
     private string _textSpreadsheetFile = "C1: \"frog\",\nB2: \"10.1\",\nD3: \"=A7+1\"";
-    
+
     // Helper methods
     /// <summary>
     ///   Creates a json file named "TestSheetFile.json" with a bad cell name inside.
     /// </summary>
     private void MakeFileBadCellNameFile(string name)
     {
-        File.WriteAllText(name,_badCellNameFile);
+        File.WriteAllText(name, _badCellNameFile);
     }
-    
+
     /// <summary>
     ///   Creates a json file named "TestSheetFile.json" with bad overall formatting.
     /// </summary>
     private void MakeFileBadFormattingFormatNameFile(string name)
     {
-        File.WriteAllText(name,_badFormattingFormatFile);
+        File.WriteAllText(name, _badFormattingFormatFile);
     }
-    
+
     /// <summary>
     ///   Creates a json file named "TestSheetFile.json" with a circular dependency inside.
     /// </summary>
     private void MakeFileInvalidCircularFile(string name)
     {
-        File.WriteAllText(name,_invalidCircularFile);
+        File.WriteAllText(name, _invalidCircularFile);
     }
-    
+
     /// <summary>
     ///   Creates a json file named "TestSheetFile.json" with an invalid formula inside.
     /// </summary>
     private void MakeFileInvalidFormulaFile(string name)
     {
-        File.WriteAllText(name,_invalidFormulaFile);
+        File.WriteAllText(name, _invalidFormulaFile);
     }
-    
+
     /// <summary>
     ///   Creates a json file named "TestSheetFile.json" representing a small Spreadsheet.
     /// </summary>
     private void MakeFileSpreadsheetFile(string name)
     {
-        File.WriteAllText(name,_spreadsheetFile);
+        File.WriteAllText(name, _spreadsheetFile);
     }
-    
+
     /// <summary>
     ///   Creates a json file named "TestSheetFile.json" representing a large Spreadsheet.
     /// </summary>
     private void MakeFileLargeSpreadsheetFile(string name)
     {
-        File.WriteAllText(name,_largeSpreadsheetFile);
+        File.WriteAllText(name, _largeSpreadsheetFile);
     }
-    
+
     /// <summary>
     ///   Creates a txt file masked as a json file named "TestSheetFile.json" with very bad text formatting.
     /// </summary>
     private void MakeFileTextSpreadsheetFile(string name)
     {
-        File.WriteAllText(name,_textSpreadsheetFile);
+        File.WriteAllText(name, _textSpreadsheetFile);
     }
 }

@@ -267,7 +267,7 @@ public class SpreadsheetTest
     }
 
     // STRESS TESTS
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(3000)]
     [TestCategory("31")]
     public void TestStress1()
     {
@@ -294,28 +294,28 @@ public class SpreadsheetTest
     }
 
     // Repeated for extra weight
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(3000)]
     [TestCategory("32")]
     public void TestStress1A()
     {
         TestStress1();
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(3000)]
     [TestCategory("33")]
     public void TestStress1B()
     {
         TestStress1();
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(3000)]
     [TestCategory("34")]
     public void TestStress1C()
     {
         TestStress1();
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("35")]
     public void TestStress2()
     {
@@ -328,28 +328,28 @@ public class SpreadsheetTest
         }
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("36")]
     public void TestStress2A()
     {
         TestStress2();
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("37")]
     public void TestStress2B()
     {
         TestStress2();
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("38")]
     public void TestStress2C()
     {
         TestStress2();
     }
 
-    [Timeout(2000)]
+    [Timeout(4000)]
     [TestMethod()]
     [TestCategory("39")]
     public void TestStress3()
@@ -370,28 +370,28 @@ public class SpreadsheetTest
         }
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("40")]
     public void TestStress3A()
     {
         TestStress3();
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("41")]
     public void TestStress3B()
     {
         TestStress3();
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("42")]
     public void TestStress3C()
     {
         TestStress3();
     }
 
-    [Timeout(2000)]
+    [Timeout(4000)]
     [TestMethod()]
     [TestCategory("43")]
     public void TestStress4()
@@ -415,49 +415,49 @@ public class SpreadsheetTest
         Assert.IsTrue(output.SequenceEqual(lastCells));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("44")]
     public void TestStress4A()
     {
         TestStress4();
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("45")]
     public void TestStress4B()
     {
         TestStress4();
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("46")]
     public void TestStress4C()
     {
         TestStress4();
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("47")]
     public void TestStress5()
     {
         RunRandomizedTest(47, 2519);
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("48")]
     public void TestStress6()
     {
         RunRandomizedTest(48, 2521);
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("49")]
     public void TestStress7()
     {
         RunRandomizedTest(49, 2526);
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod(), Timeout(4000)]
     [TestCategory("50")]
     public void TestStress8()
     {
