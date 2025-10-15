@@ -25,7 +25,18 @@ using System.Text.RegularExpressions;
 
 internal static partial class CompiledRegex
 {
-    [GeneratedRegex(@"(\() | (\)) | ([\+\-*/]) | ((?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?) | (?:\s+?) | ([a-zA-Z]+?\d+) ", RegexOptions.IgnorePatternWhitespace | RegexOptions.NonBacktracking)]
+    const string  lpPattern = @"\(";
+    const string rpPattern = @"\)";
+    const string opPattern = @"[\+\-*/]";
+    const string doublePattern = @"(?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?";
+    const string spacePattern = @"\s+?";
+    const string variablePattern = @"[a-zA-Z]+?\d+";
+
+    // Overall pattern
+    const string pattern = 
+        $"({lpPattern}) | ({rpPattern}) | ({opPattern}) | ({variablePattern}) | ({doublePattern}) | ({spacePattern})";
+    
+    [GeneratedRegex(pattern, RegexOptions.IgnorePatternWhitespace | RegexOptions.NonBacktracking)]
     internal static partial Regex TokenRegex();
 }
 
@@ -677,11 +688,6 @@ public class Formula
                 default:
                     return Type.Invalid;
             }
-        }
-
-        public override string ToString()
-        {
-            return TokenType + " " + Contents;
         }
 
         /// <summary>

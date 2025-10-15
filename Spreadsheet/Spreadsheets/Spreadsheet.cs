@@ -145,9 +145,6 @@ public class Spreadsheet
     [JsonIgnore]
     public bool Changed { get; private set; } = false;
 
-    // public long _updateTime = 0;
-    // public long _jsonTime = 0;
-
     public Spreadsheet()
     {
     }
@@ -171,7 +168,7 @@ public class Spreadsheet
             ConcurrentDictionary<string, Cell> newCells;
             using (FileStream file = File.Open(filename, FileMode.Open))
             {
-                newCells = JsonSerializer.Deserialize<Spreadsheet>(file).Cells;
+                newCells = JsonSerializer.Deserialize<Spreadsheet>(file)!.Cells;
             }
 
             LinkedList<string> formulaCellNames = new LinkedList<string>();
@@ -230,15 +227,8 @@ public class Spreadsheet
         throw new SpreadsheetReadWriteException("Invalid file name");
     }
 
-    private string AddFileExtension(string fileName)
-    {
-        if (Regex.IsMatch(fileName, @"^[^\.]*\.json$"))
-        {
-            return fileName;
-        }
-
-        return $"{fileName}.json";
-    }
+ 
+    
 
     /// <summary>
     ///   Provides a copy of the normalized names of all the <see cref="Cell"/>s in the <see cref="Spreadsheet"/>
@@ -267,11 +257,12 @@ public class Spreadsheet
         ValidateFileName(filename);
         try
         {
-            // string json = JsonSerializer.Serialize(this, SpreadsheetSerializerContext.Default.Spreadsheet);
-            // File.WriteAllText(AddFileExtension(filename), json);
-            using (FileStream stream = new FileStream(filename, FileMode.Create)){ 
-                JsonSerializer.Serialize(stream, this);
-            }
+            LinkedList<string> cellJsons = new LinkedList<string>();
+            Parallel.ForEach(Cells, (cell, state) =>
+            {
+                cellJsons.AddLast("\"" + cell.Key + "\":" + JsonSerializer.Serialize(cell.Value, SpreadsheetSerializerContext.Default.Cell));
+            });
+            File.WriteAllText(filename, "{\"Cells\": {" + string.Join(',', cellJsons) + "}}");
             Changed = false;
         }
         catch (Exception ex)
@@ -296,16 +287,15 @@ public class Spreadsheet
     public object GetCellValue(string name)
     {
         name = NormalizeName(name);
+        if (!CheckCellNameValidity(name))
+        {
+            throw new InvalidNameException();
+        }
         if (Cells.TryGetValue(name, out Cell cell))
         {
             return cell.Value;
         }
-        else if (CheckCellNameValidity(name))
-        {
-            return string.Empty;
-        }
-
-        throw new InvalidNameException();
+        return string.Empty;
     }
 
     /// <summary>
@@ -445,7 +435,7 @@ public class Spreadsheet
         Changed = true;
         return dependencies;
     }
-
+    
     /// <summary>
     ///  Set the contents of the named <see cref="Cell"/> to the given number.
     /// </summary>
@@ -545,13 +535,18 @@ public class Spreadsheet
     /// </returns>
     private IList<string> SetCellContents(string name, Formula formula)
     {
-        _newFormulaPair = (name, formula);
-        IList<string> dependents = new List<string>(GetCellsToRecalculate(name));
-        Cells[name] = new Cell(formula, string.Empty);
-        _dependencies.ReplaceDependees(name, formula.GetVariables());
-
-        _newFormulaPair = null;
-        return dependents;
+        try
+        {
+            _newFormulaPair = (name, formula);
+            IList<string> dependents = new List<string>(GetCellsToRecalculate(name));
+            Cells[name] = new Cell(formula, string.Empty);
+            _dependencies.ReplaceDependees(name, formula.GetVariables());
+            return dependents;
+        }
+        finally
+        {
+            _newFormulaPair = null;
+        }
     }
 
     /// <summary>
@@ -606,7 +601,11 @@ public class Spreadsheet
         if (_newFormulaPair is not null && ((Formula)_newFormulaPair?.Item2!).GetVariables().Contains(name))
         {
             directDependents.Add(_newFormulaPair?.Item1!);
-        }
+        } 
+        // else if (_newFormulaPair is not null && directDependents.Contains(_newFormulaPair?.Item1!))
+        // {
+        //     directDependents.Remove(_newFormulaPair?.Item1!);
+        // }
 
         return directDependents;
     }
@@ -683,7 +682,7 @@ public class Spreadsheet
     private void Visit(string start, string name, OrderedDictionary<string, bool> changed)
     {
         changed.TryAdd(name, true);
-
+        
         foreach (string n in GetDirectDependents(name))
         {
             // if one of the first cell's eventual dependents is itself, throw a CircularException
@@ -733,7 +732,7 @@ public class Spreadsheet
                 }
                 break;
         }
-        throw new ArgumentException("No valid value found");
+        throw new ArgumentException("Invalid value");
     }
 
     /// <summary>

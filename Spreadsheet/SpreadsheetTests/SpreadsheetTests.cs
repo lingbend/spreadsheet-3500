@@ -932,7 +932,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    // [Timeout(4000)]
+    [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_StressTest_Valid()
     {
@@ -951,31 +951,25 @@ public sealed class SpreadsheetTests
         }
     }
 
-    // [Timeout(4000)]
+    [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_DependencyStressTest_Valid()
     {
-        // Stopwatch timer = new Stopwatch();
-        // long update = 0;
-        // long json = 0;
 
         Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
         try
         {
             sheet.Save("placeholder15.json");
 
-            // timer.Start();
             for (int i = 0; i < 1000; i++)
             {
                 _ = new Spreadsheet("placeholder15.json");
             }
-            // timer.Stop();
         }
         finally
         {
             File.Delete("placeholder15.json");
         }
-        // Debug.WriteLine($"Elapsed Milliseconds: {timer.ElapsedMilliseconds}");
     }
 
     [Timeout(4000)]
@@ -1145,6 +1139,16 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile25.json");
         }
+    }
+
+    [TestMethod]
+    public void blah()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "B2");
+        sheet.SetContentsOfCell("B2", "chicken");
+        sheet.SetContentsOfCell("B22", "A1");
+        sheet.SetContentsOfCell("B2", "A11");
     }
 
     [TestMethod]
