@@ -444,8 +444,10 @@ public class Formula
     /// <returns> Either a double or a FormulaError, based on evaluating the formula.</returns>
     public object Evaluate(Lookup lookup)
     {
-        Stack<Token> valueStack = new Stack<Token>();
-        Stack<Token> operatorStack = new Stack<Token>();
+        //try prelooking up all variables concurrently with evaluation... also fail fast
+        // try eliminating div by 0 checker and instead catching divzeroexception and letting argugment exception pass through
+        Stack<Token> valueStack = new Stack<Token>(_cleanOrderedObjTokens.Count/2);
+        Stack<Token> operatorStack = new Stack<Token>(_cleanOrderedObjTokens.Count/2);
 
         for (int index = 0; index < _cleanOrderedObjTokens.Count; index++)
         {
@@ -465,7 +467,7 @@ public class Formula
                     if (operatorStack.TryPeek(out Token? top1) && top1.Contents is "*" or "/")
                     {
                         valueStack.Push(token);
-                        if (!TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err))
+                        if (!TopOpTop2ValsWithErr(ref valueStack, ref operatorStack, out FormulaError err))
                         {
                             return err;
                         }
@@ -482,7 +484,7 @@ public class Formula
                     {
                         if (operatorStack.TryPeek(out Token? top2) && top2.Contents is "+" or "-")
                         {
-                            TopOpTop2Vals(ref valueStack, ref operatorStack, out _);
+                            TopOpTop2Vals(ref valueStack, ref operatorStack);
                         }
                     }
 
@@ -491,13 +493,13 @@ public class Formula
                 case Token.Type.CloseParen:
                     if (operatorStack.TryPeek(out Token? top3) && top3.Contents is "+" or "-")
                     {
-                        TopOpTop2Vals(ref valueStack, ref operatorStack, out _);
+                        TopOpTop2Vals(ref valueStack, ref operatorStack);
                     }
 
                     operatorStack.Pop();
                     if (operatorStack.TryPeek(out Token? top4) && top4.Contents is "*" or "/")
                     {
-                        if (!TopOpTop2Vals(ref valueStack, ref operatorStack, out FormulaError err))
+                        if (!TopOpTop2ValsWithErr(ref valueStack, ref operatorStack, out FormulaError err))
                         {
                             return err;
                         }
@@ -507,9 +509,9 @@ public class Formula
             }
         }
 
-        if (operatorStack.Count != 0)
+        if (operatorStack.Any())
         {
-            TopOpTop2Vals(ref valueStack, ref operatorStack, out _);
+            TopOpTop2Vals(ref valueStack, ref operatorStack);
         }
 
         return double.Parse(valueStack.Pop().Contents);
@@ -563,7 +565,14 @@ public class Formula
     /// <param name="operatorStack"> A reference to the stack of operator Tokens </param>
     /// <param name="err"> a variable for "returning" a FormulaError object </param>
     /// <returns>a boolean of whether the operation was successful </returns>
-    private bool TopOpTop2Vals(ref Stack<Token> valueStack, ref Stack<Token> operatorStack, out FormulaError err)
+    private void TopOpTop2Vals(ref Stack<Token> valueStack, ref Stack<Token> operatorStack)
+    {
+        Token num1 = valueStack.Pop();
+
+        valueStack.Push(Token.Operate(valueStack.Pop(), operatorStack.Pop(), num1));
+    }
+    
+    private bool TopOpTop2ValsWithErr(ref Stack<Token> valueStack, ref Stack<Token> operatorStack, out FormulaError err)
     {
         err = new FormulaError(String.Empty);
 

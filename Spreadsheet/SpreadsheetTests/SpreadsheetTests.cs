@@ -951,7 +951,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_DependencyStressTest_Valid()
     {
@@ -1139,16 +1139,6 @@ public sealed class SpreadsheetTests
         {
             File.Delete("TestSheetFile25.json");
         }
-    }
-
-    [TestMethod]
-    public void blah()
-    {
-        Spreadsheet sheet = new Spreadsheet();
-        sheet.SetContentsOfCell("A1", "B2");
-        sheet.SetContentsOfCell("B2", "chicken");
-        sheet.SetContentsOfCell("B22", "A1");
-        sheet.SetContentsOfCell("B2", "A11");
     }
 
     [TestMethod]

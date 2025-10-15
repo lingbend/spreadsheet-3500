@@ -173,7 +173,7 @@ public class Spreadsheet
 
             LinkedList<string> formulaCellNames = new LinkedList<string>();
 
-            Parallel.ForEach(newCells, (pair, index) =>
+            Parallel.ForEach(newCells, pair =>
             {
                 string name = NormalizeName(pair.Key);
                 if (!CheckCellNameValidity(name))
@@ -257,10 +257,10 @@ public class Spreadsheet
         ValidateFileName(filename);
         try
         {
-            LinkedList<string> cellJsons = new LinkedList<string>();
-            Parallel.ForEach(Cells, (cell, state) =>
+            string[] cellJsons = new string[Cells.Count];
+            Parallel.ForEach(Cells, (cell, state, index) =>
             {
-                cellJsons.AddLast("\"" + cell.Key + "\":" + JsonSerializer.Serialize(cell.Value, SpreadsheetSerializerContext.Default.Cell));
+                cellJsons[index]=$""" "{cell.Key}":{JsonSerializer.Serialize(cell.Value, SpreadsheetSerializerContext.Default.Cell)}""";
             });
             File.WriteAllText(filename, "{\"Cells\": {" + string.Join(',', cellJsons) + "}}");
             Changed = false;
@@ -717,18 +717,19 @@ public class Spreadsheet
 
     private double CellLookup(string cellName)
     {
-        Cells.TryGetValue(cellName, out Cell? cell);
-        switch (cell?.Contents)
+        switch(Cells.GetValueOrDefault(cellName))
         {
-            case double d:
+            case {Value:FormulaError}:
+            case {Contents: string}:
+            case null:
+                throw new ArgumentException("Invalid value");
+            case {Value: double d}:
                 return d;
-            case Formula when cell.Value is double:
-                return (double) cell.Value;
-            case Formula f:
+            case {Contents: Formula f}:
                 switch (f.Evaluate(CellLookup))
                 {
-                    case double dd:
-                        return dd;
+                    case double d:
+                        return d;
                 }
                 break;
         }
