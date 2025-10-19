@@ -172,9 +172,13 @@ public class Spreadsheet
                     throw new InvalidNameException();
                 }
 
-                if (pair.Value?.Value is not null)
+                if (double.TryParse(pair.Value?.StringForm, out double num))
                 {
-                    Cells.AddOrUpdate(name, pair.Value, (_, value) => value);
+                    Cells.TryAdd(name, new Cell(num, num));
+                }
+                else if (!pair.Value?.StringForm.StartsWith('=') ?? false)
+                {
+                    Cells.TryAdd(name, new Cell(pair.Value!.StringForm, pair.Value?.StringForm));
                 }
                 else
                 {
@@ -705,22 +709,9 @@ public class Spreadsheet
     /// </exception>
     private double CellLookup(string cellName)
     {
-        switch (Cells.GetValueOrDefault(cellName))
+        if (Cells.TryGetValue(cellName, out Cell? cell) && cell!.Value is double)
         {
-            case { Value: FormulaError }:
-            case { Contents: string }:
-            case null:
-                throw new ArgumentException("Invalid value");
-            case { Value: double d }:
-                return d;
-            case { Contents: Formula f }:
-                switch (f.Evaluate(CellLookup))
-                {
-                    case double d:
-                        return d;
-                }
-
-                break;
+            return (double)cell.Value;
         }
 
         throw new ArgumentException("Invalid value");

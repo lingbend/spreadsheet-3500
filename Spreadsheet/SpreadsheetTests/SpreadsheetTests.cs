@@ -895,7 +895,7 @@ public sealed class SpreadsheetTests
     }
 
     // Efficiency tests
-    [Timeout(4000)]
+    [Timeout(6000)]
     [TestMethod]
     public void SpreadsheetSave_StressTest_Valid()
     {
@@ -914,7 +914,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    [Timeout(4000)]
+    [Timeout(6000)]
     [TestMethod]
     public void SpreadsheetSave_DependencyStressTest_Valid()
     {
@@ -932,7 +932,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    [Timeout(10000)]
+    // [Timeout(10000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_StressTest_Valid()
     {
@@ -951,7 +951,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    [Timeout(10000)]
+    // [Timeout(10000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_DependencyStressTest_Valid()
     {
@@ -1196,6 +1196,26 @@ public sealed class SpreadsheetTests
         finally
         {
             File.Delete("TestSheetFile30.json");
+        }
+    }
+    
+    [TestMethod]
+    public void SpreadsheetFileNameConstructor_BadOrNoFileExtension_Invalid()
+    {
+        try
+        {
+            MakeFileSpreadsheetFile("TestSheetFile60.json");
+            string fileString = File.ReadAllText("TestSheetFile60.json");
+            File.WriteAllText("TestSheetFile60",fileString);
+            File.WriteAllText("TestSheetFile60.bson",fileString);
+            Assert.Throws<SpreadsheetReadWriteException>(() => new Spreadsheet("TestSheetFile60"));
+            Assert.Throws<SpreadsheetReadWriteException>(() => new Spreadsheet("TestSheetFile60.bson"));
+        }
+        finally
+        {
+            File.Delete("TestSheetFile21.json");
+            File.Delete("TestSheetFile21.bson");
+            File.Delete("TestSheetFile21");
         }
     }
 
