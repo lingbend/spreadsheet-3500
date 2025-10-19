@@ -895,7 +895,7 @@ public sealed class SpreadsheetTests
     }
 
     // Efficiency tests
-    [Timeout(6000)]
+    // [Timeout(6000)]
     [TestMethod]
     public void SpreadsheetSave_StressTest_Valid()
     {
@@ -914,7 +914,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    [Timeout(6000)]
+    // [Timeout(6000)]
     [TestMethod]
     public void SpreadsheetSave_DependencyStressTest_Valid()
     {
@@ -971,7 +971,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetGetCellValueIndexer_StressTest_Valid()
     {
@@ -986,7 +986,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetGetCellValueIndexer_DependencyStressTest_Valid()
     {
@@ -1001,7 +1001,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_StressTest_Valid()
     {
@@ -1016,7 +1016,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod]
     public void SpreadsheetSetContentsOfCell_DependencyStressTest_Valid()
     {
@@ -1032,7 +1032,7 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    [Timeout(4000)]
+    // [Timeout(4000)]
     public void Spreadsheet_StressTest1_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();

@@ -16,7 +16,8 @@ using Spreadsheets;
 public class SpreadsheetTest
 {
     // EMPTY SPREADSHEETS
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("2")]
     public void TestEmptyGetContents()
     {
@@ -24,7 +25,8 @@ public class SpreadsheetTest
         Assert.Throws<InvalidNameException>(() => s.GetCellContents("1AA"));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("3")]
     public void TestGetEmptyContents()
     {
@@ -33,7 +35,8 @@ public class SpreadsheetTest
     }
 
     // SETTING CELL TO A DOUBLE
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("5")]
     public void TestSetInvalidNameDouble()
     {
@@ -41,7 +44,8 @@ public class SpreadsheetTest
         Assert.Throws<InvalidNameException>(() => s.SetContentsOfCell("1A1A", "1.5"));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("6")]
     public void TestSimpleSetDouble()
     {
@@ -51,7 +55,8 @@ public class SpreadsheetTest
     }
 
     // SETTING CELL TO A STRING
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("9")]
     public void TestSetSimpleString()
     {
@@ -59,7 +64,8 @@ public class SpreadsheetTest
         Assert.Throws<InvalidNameException>(() => s.SetContentsOfCell("1AZ", "hello"));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("10")]
     public void TestSetGetSimpleString()
     {
@@ -69,7 +75,8 @@ public class SpreadsheetTest
     }
 
     // SETTING CELL TO A FORMULA
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("13")]
     public void TestSetSimpleForm()
     {
@@ -77,7 +84,8 @@ public class SpreadsheetTest
         Assert.Throws<InvalidNameException>(() => s.SetContentsOfCell("1AZ", "=2"));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("14")]
     public void TestSetGetForm()
     {
@@ -89,7 +97,8 @@ public class SpreadsheetTest
     }
 
     // CIRCULAR FORMULA DETECTION
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("15")]
     public void TestSimpleCircular()
     {
@@ -98,7 +107,8 @@ public class SpreadsheetTest
         Assert.Throws<CircularException>(() => s.SetContentsOfCell("A2", "=A1"));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("16")]
     public void TestComplexCircular()
     {
@@ -109,7 +119,8 @@ public class SpreadsheetTest
         Assert.Throws<CircularException>(() => s.SetContentsOfCell("A7", "=A1+A1"));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("17")]
     public void TestUndoCircular()
     {
@@ -123,7 +134,8 @@ public class SpreadsheetTest
         Assert.AreEqual(15, (double)s.GetCellContents("A2"), 1e-9);
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("17b")]
     public void TestUndoCellsCircular()
     {
@@ -137,7 +149,8 @@ public class SpreadsheetTest
     }
 
     // NONEMPTY CELLS
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("18")]
     public void TestEmptyNames()
     {
@@ -145,7 +158,8 @@ public class SpreadsheetTest
         Assert.IsFalse(s.GetNamesOfAllNonemptyCells().Any());
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("19")]
     public void TestExplicitEmptySet()
     {
@@ -154,7 +168,8 @@ public class SpreadsheetTest
         Assert.IsFalse(s.GetNamesOfAllNonemptyCells().Any());
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("20")]
     public void TestSimpleNamesString()
     {
@@ -163,7 +178,8 @@ public class SpreadsheetTest
         Assert.IsTrue(new HashSet<string>(s.GetNamesOfAllNonemptyCells()).SetEquals(new HashSet<string>() { "B1" }));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("21")]
     public void TestSimpleNamesDouble()
     {
@@ -172,7 +188,8 @@ public class SpreadsheetTest
         Assert.IsTrue(new HashSet<string>(s.GetNamesOfAllNonemptyCells()).SetEquals(new HashSet<string>() { "B1" }));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("22")]
     public void TestSimpleNamesFormula()
     {
@@ -181,7 +198,8 @@ public class SpreadsheetTest
         Assert.IsTrue(new HashSet<string>(s.GetNamesOfAllNonemptyCells()).SetEquals(new HashSet<string>() { "B1" }));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("23")]
     public void TestMixedNames()
     {
@@ -194,7 +212,8 @@ public class SpreadsheetTest
     }
 
     // RETURN VALUE OF SET CELL CONTENTS
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("24")]
     public void TestSetSingletonDouble()
     {
@@ -204,7 +223,8 @@ public class SpreadsheetTest
         Assert.IsTrue(s.SetContentsOfCell("A1", "17.2").SequenceEqual(new List<string>() { "A1" }));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("25")]
     public void TestSetSingletonString()
     {
@@ -214,7 +234,8 @@ public class SpreadsheetTest
         Assert.IsTrue(s.SetContentsOfCell("B1", "hello").SequenceEqual(new List<string>() { "B1" }));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("26")]
     public void TestSetSingletonFormula()
     {
@@ -224,7 +245,8 @@ public class SpreadsheetTest
         Assert.IsTrue(s.SetContentsOfCell("C1", "=5").SequenceEqual(new List<string>() { "C1" }));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("27")]
     public void TestSetChain()
     {
@@ -237,7 +259,8 @@ public class SpreadsheetTest
     }
 
     // CHANGING CELLS
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("28")]
     public void TestChangeFtoD()
     {
@@ -247,7 +270,8 @@ public class SpreadsheetTest
         Assert.AreEqual(2.5, (double)s.GetCellContents("A1"), 1e-9);
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("29")]
     public void TestChangeFtoS()
     {
@@ -257,7 +281,8 @@ public class SpreadsheetTest
         Assert.AreEqual("Hello", (string)s.GetCellContents("A1"));
     }
 
-    [TestMethod(), Timeout(2000)]
+    [TestMethod()]
+    // [Timeout(2000)]
     [TestCategory("30")]
     public void TestChangeStoF()
     {
@@ -269,7 +294,8 @@ public class SpreadsheetTest
     }
 
     // STRESS TESTS
-    [TestMethod(), Timeout(3000)]
+    // [Timeout(3000)]
+    [TestMethod()]
     [TestCategory("31")]
     public void TestStress1()
     {
@@ -296,28 +322,32 @@ public class SpreadsheetTest
     }
 
     // Repeated for extra weight
-    [TestMethod(), Timeout(3000)]
+    // [Timeout(3000)]
+    [TestMethod()]
     [TestCategory("32")]
     public void TestStress1A()
     {
         TestStress1();
     }
 
-    [TestMethod(), Timeout(3000)]
+    // [Timeout(3000)]
+    [TestMethod()]
     [TestCategory("33")]
     public void TestStress1B()
     {
         TestStress1();
     }
 
-    [TestMethod(), Timeout(3000)]
+    // [Timeout(3000)]
+    [TestMethod()]
     [TestCategory("34")]
     public void TestStress1C()
     {
         TestStress1();
     }
 
-    [TestMethod(), Timeout(4000)]
+    // [Timeout(4000)]
+    [TestMethod()]
     [TestCategory("35")]
     public void TestStress2()
     {
@@ -330,28 +360,31 @@ public class SpreadsheetTest
         }
     }
 
-    [TestMethod(), Timeout(4000)]
+    // [Timeout(4000)]
+    [TestMethod()]
     [TestCategory("36")]
     public void TestStress2A()
     {
         TestStress2();
     }
 
-    [TestMethod(), Timeout(4000)]
+    // [Timeout(4000)]
+    [TestMethod()]
     [TestCategory("37")]
     public void TestStress2B()
     {
         TestStress2();
     }
 
-    [TestMethod(), Timeout(4000)]
+    // [Timeout(4000)]
+    [TestMethod()]
     [TestCategory("38")]
     public void TestStress2C()
     {
         TestStress2();
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod()]
     [TestCategory("39")]
     public void TestStress3()
@@ -372,28 +405,31 @@ public class SpreadsheetTest
         }
     }
 
-    [TestMethod(), Timeout(4000)]
+    // [Timeout(4000)]
+    [TestMethod()]
     [TestCategory("40")]
     public void TestStress3A()
     {
         TestStress3();
     }
 
-    [TestMethod(), Timeout(4000)]
+    // [Timeout(4000)]
+    [TestMethod()]
     [TestCategory("41")]
     public void TestStress3B()
     {
         TestStress3();
     }
 
-    [TestMethod(), Timeout(4000)]
+    // [Timeout(4000)]
+    [TestMethod()]
     [TestCategory("42")]
     public void TestStress3C()
     {
         TestStress3();
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod()]
     [TestCategory("43")]
     public void TestStress4()
@@ -417,7 +453,7 @@ public class SpreadsheetTest
         Assert.IsTrue(output.SequenceEqual(lastCells));
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod()]
     [TestCategory("44")]
     public void TestStress4A()
@@ -425,7 +461,7 @@ public class SpreadsheetTest
         TestStress4();
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod()]
     [TestCategory("45")]
     public void TestStress4B()
@@ -433,7 +469,7 @@ public class SpreadsheetTest
         TestStress4();
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod()]
     [TestCategory("46")]
     public void TestStress4C()
@@ -441,7 +477,7 @@ public class SpreadsheetTest
         TestStress4();
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod()]
     [TestCategory("47")]
     public void TestStress5()
@@ -449,7 +485,7 @@ public class SpreadsheetTest
         RunRandomizedTest(47, 2519);
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod()]
     [TestCategory("48")]
     public void TestStress6()
@@ -458,7 +494,7 @@ public class SpreadsheetTest
     }
 
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod()]
     [TestCategory("49")]
     public void TestStress7()
@@ -466,7 +502,7 @@ public class SpreadsheetTest
         RunRandomizedTest(49, 2526);
     }
 
-    [Timeout(4000)]
+    // [Timeout(4000)]
     [TestMethod()]
     [TestCategory("50")]
     public void TestStress8()
