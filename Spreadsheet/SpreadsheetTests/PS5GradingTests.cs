@@ -118,7 +118,7 @@ public class SpreadsheetTest
         s.SetContentsOfCell("A2", "15");
         s.SetContentsOfCell("A3", "30");
         Assert.Throws<CircularException>(() => s.SetContentsOfCell("A2", "=A3*A1"));
-        
+
         // Make sure the undo happened
         Assert.AreEqual(15, (double)s.GetCellContents("A2"), 1e-9);
     }
@@ -130,7 +130,7 @@ public class SpreadsheetTest
         Spreadsheet s = new Spreadsheet();
         s.SetContentsOfCell("A1", "=A2");
         Assert.Throws<CircularException>(() => s.SetContentsOfCell("A2", "=A1"));
-            
+
         // Make sure the undo happened
         Assert.AreEqual("", s.GetCellContents("A2"));
         Assert.IsTrue(new HashSet<string> { "A1" }.SetEquals(s.GetNamesOfAllNonemptyCells()));
@@ -393,7 +393,7 @@ public class SpreadsheetTest
         TestStress3();
     }
 
-    // [Timeout(4000)]
+    [Timeout(4000)]
     [TestMethod()]
     [TestCategory("43")]
     public void TestStress4()
@@ -411,13 +411,13 @@ public class SpreadsheetTest
             firstCells.AddFirst("A1" + i);
             lastCells.AddFirst("A1" + (i + 250));
         }
-        
+
         Assert.IsTrue(s.SetContentsOfCell("A1249", "25.0").SequenceEqual(firstCells));
         var output = s.SetContentsOfCell("A1499", "0");
         Assert.IsTrue(output.SequenceEqual(lastCells));
     }
 
-    // [Timeout(4000)]
+    [Timeout(4000)]
     [TestMethod()]
     [TestCategory("44")]
     public void TestStress4A()
@@ -425,7 +425,7 @@ public class SpreadsheetTest
         TestStress4();
     }
 
-    // [Timeout(4000)]
+    [Timeout(4000)]
     [TestMethod()]
     [TestCategory("45")]
     public void TestStress4B()
@@ -433,7 +433,7 @@ public class SpreadsheetTest
         TestStress4();
     }
 
-    // [Timeout(4000)]
+    [Timeout(4000)]
     [TestMethod()]
     [TestCategory("46")]
     public void TestStress4C()
@@ -441,7 +441,7 @@ public class SpreadsheetTest
         TestStress4();
     }
 
-    // [Timeout(4000)]
+    [Timeout(4000)]
     [TestMethod()]
     [TestCategory("47")]
     public void TestStress5()
@@ -449,7 +449,7 @@ public class SpreadsheetTest
         RunRandomizedTest(47, 2519);
     }
 
-    // [Timeout(4000)]
+    [Timeout(4000)]
     [TestMethod()]
     [TestCategory("48")]
     public void TestStress6()
@@ -457,8 +457,8 @@ public class SpreadsheetTest
         RunRandomizedTest(48, 2521);
     }
 
-    
-    // [Timeout(4000)]
+
+    [Timeout(4000)]
     [TestMethod()]
     [TestCategory("49")]
     public void TestStress7()
@@ -466,7 +466,7 @@ public class SpreadsheetTest
         RunRandomizedTest(49, 2526);
     }
 
-    // [Timeout(4000)]
+    [Timeout(4000)]
     [TestMethod()]
     [TestCategory("50")]
     public void TestStress8()

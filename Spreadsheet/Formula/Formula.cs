@@ -16,27 +16,23 @@
 // </authors>
 // </summary>
 
-using System.Diagnostics;
-using System.Runtime.InteropServices;
-
 namespace Formula;
 
 using System.Text.RegularExpressions;
 
 internal static partial class CompiledRegex
 {
-    const string  lpPattern = @"\(";
-    const string rpPattern = @"\)";
-    const string opPattern = @"[\+\-*/]";
-    const string doublePattern = @"(?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?";
-    const string spacePattern = @"\s+?";
-    const string variablePattern = @"[a-zA-Z]+?\d+";
+    const string OpParenPattern = @"[\(\)\+\-*/]";
+    const string DoublePattern = @"(?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?";
+    const string SpacePattern = @"\s+?";
+    const string VariablePattern = @"[a-zA-Z]+?\d+";
 
     // Overall pattern
-    const string pattern = 
-        $"({lpPattern}) | ({rpPattern}) | ({opPattern}) | ({variablePattern}) | ({doublePattern}) | ({spacePattern})";
-    
-    [GeneratedRegex(pattern, RegexOptions.IgnorePatternWhitespace | RegexOptions.NonBacktracking)]
+    const string Pattern =
+        $"({OpParenPattern}) | ({VariablePattern}) | ({DoublePattern}) | (?:{SpacePattern})";
+
+
+    [GeneratedRegex(Pattern, RegexOptions.IgnorePatternWhitespace | RegexOptions.NonBacktracking)]
     internal static partial Regex TokenRegex();
 }
 
@@ -329,7 +325,6 @@ public class Formula
         return Regex.IsMatch(token, standaloneVarPattern);
     }
 
-
     /// <summary>
     ///   <para>
     ///     Given an expression, enumerates the tokens that compose it.
@@ -351,14 +346,13 @@ public class Formula
     /// </summary>
     /// <param name="formula"> A string representing an infix formula such as 1*B1/3.0. </param>
     /// <returns> The ordered list of tokens in the formula. </returns>
-    private static LinkedList<string> GetTokenStrings(string formula)
+    private static IEnumerable<string> GetTokenStrings(string formula)
     {
         LinkedList<string> results = new LinkedList<string>();
-
         // Enumerate matching tokens that don't consist solely of white space.
         foreach (string s in CompiledRegex.TokenRegex().Split(formula))
         {
-            if (!Regex.IsMatch(s, @"^\s*$", RegexOptions.Singleline))
+            if (s.Length != 0)
             {
                 results.AddLast(s);
             }
@@ -444,10 +438,8 @@ public class Formula
     /// <returns> Either a double or a FormulaError, based on evaluating the formula.</returns>
     public object Evaluate(Lookup lookup)
     {
-        //try prelooking up all variables concurrently with evaluation... also fail fast
-        // try eliminating div by 0 checker and instead catching divzeroexception and letting argugment exception pass through
-        Stack<Token> valueStack = new Stack<Token>(_cleanOrderedObjTokens.Count/2);
-        Stack<Token> operatorStack = new Stack<Token>(_cleanOrderedObjTokens.Count/2);
+        Stack<Token> valueStack = new Stack<Token>(_cleanOrderedObjTokens.Count / 2);
+        Stack<Token> operatorStack = new Stack<Token>(_cleanOrderedObjTokens.Count / 2);
 
         for (int index = 0; index < _cleanOrderedObjTokens.Count; index++)
         {
@@ -558,12 +550,11 @@ public class Formula
     /// <summary>
     ///   <para>
     ///     Performs the operation of the top operation Token on the top 2 value Tokens and stores the result as a
-    ///     Token on the value stack. Checks if operation is impossible via dividing by Zero.
+    ///     Token on the value stack.
     ///   </para>
     /// </summary>
     /// <param name="valueStack"> A reference to the stack of values Tokens </param>
     /// <param name="operatorStack"> A reference to the stack of operator Tokens </param>
-    /// <param name="err"> a variable for "returning" a FormulaError object </param>
     /// <returns>a boolean of whether the operation was successful </returns>
     private void TopOpTop2Vals(ref Stack<Token> valueStack, ref Stack<Token> operatorStack)
     {
@@ -571,7 +562,17 @@ public class Formula
 
         valueStack.Push(Token.Operate(valueStack.Pop(), operatorStack.Pop(), num1));
     }
-    
+
+    /// <summary>
+    ///   <para>
+    ///     Performs the operation of the top operation Token on the top 2 value Tokens and stores the result as a
+    ///     Token on the value stack. Checks if operation is impossible via dividing by Zero.
+    ///   </para>
+    /// </summary>
+    /// <param name="valueStack"> A reference to the stack of values Tokens </param>
+    /// <param name="operatorStack"> A reference to the stack of operator Tokens </param>
+    /// <param name="err"> a variable for "returning" a FormulaError object </param>
+    /// <returns>a boolean of whether the operation was successful </returns>
     private bool TopOpTop2ValsWithErr(ref Stack<Token> valueStack, ref Stack<Token> operatorStack, out FormulaError err)
     {
         err = new FormulaError(String.Empty);
@@ -631,7 +632,7 @@ public class Formula
         /// <summary>
         ///   This enum is used to quickly identify what kind a <see cref="Token"/> is.
         /// </summary>
-        public enum Type
+        internal enum Type
         {
             OpenParen,
             CloseParen,
@@ -644,12 +645,12 @@ public class Formula
         /// <summary>
         ///   This parameter stores the <see cref="Type"/> value for the <see cref="Token"/>.
         /// </summary>
-        public Type TokenType { get; private set; }
+        internal Type TokenType { get; private set; }
 
         /// <summary>
         ///   This parameter stores the string value for the <see cref="Token"/>.
         /// </summary>
-        public string Contents { get; private set; }
+        internal string Contents { get; private set; }
 
         /// <summary>
         ///   This variable stores the numeric value of the Token, if any.
@@ -665,7 +666,7 @@ public class Formula
         ///   </para>
         /// </summary>
         /// <param name="input"> The string representation of the token </param>
-        public Token(string input)
+        internal Token(string input)
         {
             Contents = input;
             TokenType = GetTokenType(input);
@@ -706,7 +707,7 @@ public class Formula
         /// <param name="op"> An operator Token</param>
         /// <param name="token2"> The second number Token</param>
         /// <returns> a Token object corresponding to the operations result </returns>
-        public static Token Operate(Token token1, Token op, Token token2)
+        internal static Token Operate(Token token1, Token op, Token token2)
         {
             switch (op.Contents)
             {
@@ -762,13 +763,13 @@ public class Formula
     ///     </item>
     ///   </list>
     /// </summary>
-    static class SyntaxRules
+    private static class SyntaxRules
     {
         /// <summary>
         ///   This is the delegate type for syntax rules. It takes in a list of <see cref="Token"/> and
         ///   returns a string.
         /// </summary>
-        public delegate string SyntaxRule(List<Token> tokens);
+        internal delegate string SyntaxRule(List<Token> tokens);
 
         /// <summary>
         ///   This is an index of the <see cref="SyntaxRule"/> delegates for syntax checking.
@@ -783,7 +784,7 @@ public class Formula
         ///   This method is a getter for the variable <see cref="RuleTestIndex"/>
         /// </summary>
         /// <returns> a list of <see cref="SyntaxRule"/> delegates </returns>
-        public static List<SyntaxRule> Get()
+        internal static List<SyntaxRule> Get()
         {
             return RuleTestIndex;
         }

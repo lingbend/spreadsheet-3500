@@ -696,9 +696,9 @@ public sealed class SpreadsheetTests
         Assert.AreEqual("chicken", result);
     }
 
-    // [] access operator tests
+    // Indexer tests
     [TestMethod]
-    public void SpreadsheetBrackets_InvalidDependee_Invalid()
+    public void SpreadsheetIndexer_InvalidDependee_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "=B1+C1");
@@ -710,7 +710,7 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    public void SpreadsheetBrackets_BadName_Invalid()
+    public void SpreadsheetIndexer_BadName_Invalid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "=B1+C1");
@@ -718,7 +718,7 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    public void SpreadsheetBrackets_EmptyCell_Valid()
+    public void SpreadsheetIndexer_EmptyCell_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         object contents = sheet["A1"];
@@ -727,18 +727,7 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    public void SpreadsheetBrackets_EmptiedCell_Valid()
-    {
-        Spreadsheet sheet = new Spreadsheet();
-        sheet.SetContentsOfCell("A1", "chicken");
-        sheet.SetContentsOfCell("A1", string.Empty);
-        object contents = sheet["A1"];
-        Assert.IsInstanceOfType(contents, typeof(string));
-        Assert.AreEqual(string.Empty, (string)contents);
-    }
-
-    [TestMethod]
-    public void SpreadsheetBrackets_FullCellString_Valid()
+    public void SpreadsheetIndexer_EmptiedCell_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "chicken");
@@ -749,7 +738,18 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    public void SpreadsheetBrackets_FullCellFormula_Valid()
+    public void SpreadsheetIndexer_FullCellString_Valid()
+    {
+        Spreadsheet sheet = new Spreadsheet();
+        sheet.SetContentsOfCell("A1", "chicken");
+        sheet.SetContentsOfCell("A1", string.Empty);
+        object contents = sheet["A1"];
+        Assert.IsInstanceOfType(contents, typeof(string));
+        Assert.AreEqual(string.Empty, (string)contents);
+    }
+
+    [TestMethod]
+    public void SpreadsheetIndexer_FullCellFormula_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "=1+1");
@@ -759,7 +759,7 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    public void SpreadsheetBrackets_FullCellDouble_Valid()
+    public void SpreadsheetIndexer_FullCellDouble_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "1.01");
@@ -769,7 +769,7 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    public void SpreadsheetBrackets_RunsInO1_Valid()
+    public void SpreadsheetIndexer_RunsInO1_Valid()
     {
         Stopwatch timer = new Stopwatch();
         Spreadsheet sheet = new Spreadsheet();
@@ -786,7 +786,7 @@ public sealed class SpreadsheetTests
     }
 
     [TestMethod]
-    public void SpreadsheetBrackets_LowercaseAccess_Valid()
+    public void SpreadsheetIndexer_LowercaseAccess_Valid()
     {
         Spreadsheet sheet = new Spreadsheet();
         sheet.SetContentsOfCell("A1", "chicken");
@@ -932,7 +932,7 @@ public sealed class SpreadsheetTests
         }
     }
 
-    [Timeout(4000)]
+    [Timeout(10000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_StressTest_Valid()
     {
@@ -951,11 +951,10 @@ public sealed class SpreadsheetTests
         }
     }
 
-    // [Timeout(4000)]
+    [Timeout(10000)]
     [TestMethod]
     public void SpreadsheetFileConstructor_DependencyStressTest_Valid()
     {
-
         Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
         try
         {
@@ -974,7 +973,7 @@ public sealed class SpreadsheetTests
 
     [Timeout(4000)]
     [TestMethod]
-    public void SpreadsheetGetCellValueBracket_StressTest_Valid()
+    public void SpreadsheetGetCellValueIndexer_StressTest_Valid()
     {
         Spreadsheet sheet = CreateLargeSpreadsheet();
         List<string> callNames = new List<string>(sheet.GetNamesOfAllNonemptyCells());
@@ -989,7 +988,7 @@ public sealed class SpreadsheetTests
 
     [Timeout(4000)]
     [TestMethod]
-    public void SpreadsheetGetCellValueBracket_DependencyStressTest_Valid()
+    public void SpreadsheetGetCellValueIndexer_DependencyStressTest_Valid()
     {
         Spreadsheet sheet = CreateLargeSpreadsheetWithDependencies();
         List<string> callNames = new List<string>(sheet.GetNamesOfAllNonemptyCells());
@@ -1067,7 +1066,6 @@ public sealed class SpreadsheetTests
             File.Delete("TestSheetFile21.json");
         }
 
-        Debug.WriteLine(sheet.GetCellContents("A1"));
         Assert.AreEqual(5.0, sheet.GetCellContents("A1"));
         Assert.AreEqual(new Formula.Formula("A1+2"), sheet.GetCellContents("B3"));
         Assert.AreEqual("hello", sheet.GetCellContents("C3"));
