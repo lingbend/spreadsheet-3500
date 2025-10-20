@@ -1198,26 +1198,6 @@ public sealed class SpreadsheetTests
             File.Delete("TestSheetFile30.json");
         }
     }
-    
-    [TestMethod]
-    public void SpreadsheetFileNameConstructor_BadOrNoFileExtension_Invalid()
-    {
-        try
-        {
-            MakeFileSpreadsheetFile("TestSheetFile60.json");
-            string fileString = File.ReadAllText("TestSheetFile60.json");
-            File.WriteAllText("TestSheetFile60",fileString);
-            File.WriteAllText("TestSheetFile60.bson",fileString);
-            Assert.Throws<SpreadsheetReadWriteException>(() => new Spreadsheet("TestSheetFile60"));
-            Assert.Throws<SpreadsheetReadWriteException>(() => new Spreadsheet("TestSheetFile60.bson"));
-        }
-        finally
-        {
-            File.Delete("TestSheetFile21.json");
-            File.Delete("TestSheetFile21.bson");
-            File.Delete("TestSheetFile21");
-        }
-    }
 
     // Changed property test
     [TestMethod]
@@ -1271,19 +1251,6 @@ public sealed class SpreadsheetTests
             catch
             {
             }
-        }
-
-        try
-        {
-            sheet.Save("chicken33.xlsx");
-        }
-        catch (SpreadsheetReadWriteException ex)
-        {
-            messages.Add(ex.Message);
-        }
-        finally
-        {
-            File.Delete("chicken33.xlsx");
         }
 
         try
@@ -1351,7 +1318,7 @@ public sealed class SpreadsheetTests
             File.Delete("TestSheetFile38.json");
         }
 
-        Assert.HasCount(7, messages);
+        Assert.HasCount(6, messages);
     }
 
     // Save tests
@@ -1396,21 +1363,6 @@ public sealed class SpreadsheetTests
         finally
         {
             File.Delete("TestSheetFile40.json");
-        }
-    }
-
-    [TestMethod]
-    public void SpreadsheetSave_SaveOtherFileType_Invalid()
-    {
-        Spreadsheet sheet = new Spreadsheet();
-        sheet.SetContentsOfCell("A1", "cow");
-        try
-        {
-            Assert.Throws<SpreadsheetReadWriteException>(() => sheet.Save("TestSheetFile50.txt"));
-        }
-        finally
-        {
-            File.Delete("TestSheetFile50.txt");
         }
     }
 

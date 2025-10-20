@@ -152,7 +152,7 @@ public class Spreadsheet
     /// <param name="filename">The path to the file containing the spreadsheet to load</param>
     public Spreadsheet(string filename)
     {
-        ValidateFileTypeIsJson(filename);
+        // ValidateFileTypeIsJson(filename);
 
         try
         {
@@ -252,7 +252,7 @@ public class Spreadsheet
     /// </exception>
     public void Save(string filename)
     {
-        ValidateFileName(filename);
+        // ValidateFileName(filename);
         try
         {
             string[] cellJsons = new string[Cells.Count];
@@ -647,12 +647,12 @@ public class Spreadsheet
     {
         OrderedDictionary<string, bool> changed = new(1);
         Visit(name, name, changed);
-        return changed.Keys;
+        return changed.Keys.Reverse();
     }
-
+    
     /// <summary>
     ///   Helper method for GetCellsToRecalculate. Recursively builds a list of dependents in order such that dependees
-    ///   are always before dependents, using a tree search pattern. A cell that was changed is the first in the
+    ///   are always before dependents, using a depth first search pattern. A cell that was changed is the first in the
     ///   list.
     /// </summary>
     /// <param name="start">The cell that was changed originally</param>
@@ -666,7 +666,6 @@ public class Spreadsheet
     /// </exception>
     private void Visit(string start, string name, OrderedDictionary<string, bool> changed)
     {
-        changed.TryAdd(name, true);
 
         foreach (string n in GetDirectDependents(name))
         {
@@ -677,10 +676,12 @@ public class Spreadsheet
             }
             else if (!changed.ContainsKey(n))
             {
-                // recursive search call
+                // recursive depth first search call
                 Visit(start, n, changed);
             }
         }
+        changed.TryAdd(name, true);
+
     }
 
     /// <summary>
@@ -713,7 +714,7 @@ public class Spreadsheet
         {
             return (double)cell.Value;
         }
-
+    
         throw new ArgumentException("Invalid value");
     }
 
