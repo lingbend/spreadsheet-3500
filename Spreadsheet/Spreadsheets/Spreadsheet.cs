@@ -152,8 +152,6 @@ public class Spreadsheet
     /// <param name="filename">The path to the file containing the spreadsheet to load</param>
     public Spreadsheet(string filename)
     {
-        // ValidateFileTypeIsJson(filename);
-
         try
         {
             ConcurrentDictionary<string, Cell?> newCells;
@@ -203,33 +201,6 @@ public class Spreadsheet
     }
 
     /// <summary>
-    ///   Validates that a file ends in .json using Regex
-    /// </summary>
-    /// <param name="fileName">string name of the file</param>
-    /// <exception cref="SpreadsheetReadWriteException">Thrown if the file name is invalid</exception>
-    private void ValidateFileTypeIsJson(string fileName)
-    {
-        if (!Regex.IsMatch(fileName, @"^.*\.json$"))
-        {
-            throw new SpreadsheetReadWriteException("Cannot open invalid file type");
-        }
-    }
-
-    /// <summary>
-    ///   Validates that a file ends in .json or nothing using Regex
-    /// </summary>
-    /// <param name="fileName">string name of the file</param>
-    /// <exception cref="SpreadsheetReadWriteException">Thrown if the file name is invalid</exception>
-    private void ValidateFileName(string fileName)
-    {
-        if (!Regex.IsMatch(fileName, @"^[^\.]*(?:\.json)?$"))
-        {
-            throw new SpreadsheetReadWriteException("Invalid file name");
-        }
-    }
-
-
-    /// <summary>
     ///   Provides a copy of the normalized names of all the <see cref="Cell"/>s in the <see cref="Spreadsheet"/>
     ///   that contain information (i.e., non-empty cells).
     /// </summary>
@@ -252,7 +223,6 @@ public class Spreadsheet
     /// </exception>
     public void Save(string filename)
     {
-        // ValidateFileName(filename);
         try
         {
             string[] cellJsons = new string[Cells.Count];
